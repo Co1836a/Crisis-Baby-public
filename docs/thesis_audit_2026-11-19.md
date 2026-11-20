@@ -94,12 +94,21 @@ dates and log contents, and is to be confirmed in Step 0.2.
 11. **Minor.** Table 3's control rows (implicate 1) differ slightly from a fit at the stated lambda
     (some college, pre-2008: 0.394 in the thesis, 0.425 here) although the experience rows match.
 
+12. **Return timing is one year behind the description (added 20 Nov).** In the hand-built series, the row
+    labelled y holds the return from January y-1 to January y. The code takes row t-1 as the most recent
+    return for a survey in year t, so histories end in January of the year before the survey. For the 2010
+    wave the most recent return is -35.6% (2008); the 2009 rebound of +29.8% is in nobody's history. The
+    thesis text says histories run to the year before the survey. Malmendier and Nagel's code uses the same
+    indexing, but their return file is not in the package, so their labelling cannot be checked from it.
+13. **`supas.dta` is not Malmendier and Nagel's data** (added 20 Nov). It is an unrelated teaching dataset
+    (years of education and wages by region and year of birth) that sat next to their code in the old folder.
+
 ## 5. What this changes in the plan
 
 - **Gate 0.** The target is the thesis coding. Build the education coding as a switch and reproduce the
   thesis first; `reproduce_thesis_core.py` is the reference.
-- **Phase 1 gains four fixes** ahead of Step 1.1: education coding, single deflation, risk-tolerance scale,
-  retirement equity from `RETEQ`. Apply them one at a time and record each in a bridge table.
+- **Phase 1 gains five fixes** ahead of Step 1.1: education coding, single deflation, risk-tolerance scale,
+  retirement equity from `RETEQ`, return timing. Apply them one at a time and record each in a bridge table.
 - **Steps 0.4 and 0.5** are answered, subject to a Stata confirmation.
 - **Step 0.3.** A hand-written weighted probit takes 0.18 seconds per cold-start fit on a small two-core
   machine (N = 44,473, 97 regressors), so the 305,000-fit bootstrap is about 15 core-hours before warm starts.

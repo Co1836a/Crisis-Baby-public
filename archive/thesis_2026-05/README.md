@@ -13,7 +13,7 @@ contain absolute paths to a folder that no longer exists (`...\Desktop\EME`).
 | `data_cleaned/` | `Dataset/Cleaned/` | `scf_final.dta`, `scf_final_grid.dta` (rebuilt 28 Apr 2026), `macro_lags.dta`, `Shiller_cleaned.csv` |
 | `data_temp/` | `Dataset/Temp/` | Per-wave cleaned files and `scf_pooled.dta`. `scf_with_lags.dta` (285 MB) was not copied; it can be rebuilt |
 | `data_shiller_manual/` | `Dataset/Raw/Shiller/` | The hand-made Excel steps from `Shiller.xls` to `Shiller_cleaned.csv` |
-| `mn2011_package/` | top level | Malmendier and Nagel's own code and `supas.dta` |
+| `mn2011_package/` | top level | Malmendier and Nagel's own code. `supas.dta` is an unrelated teaching dataset that sat next to it |
 | `writing/` | `Writing/` and top-level drafts | Proposal, literature notes, first draft, year-end slides |
 
 Not copied: `Code/ALP`, `Dataset/Stata/American Life Panel`, `Dataset/Stata/UK Data Service` (other projects),
