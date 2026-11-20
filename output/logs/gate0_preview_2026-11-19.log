@@ -1,0 +1,20 @@
+
+Education coding: thesis
+                                   beta (se), Rubin   N imp.1       LL imp.1    thesis: beta (se), N, LL (Table 10)
+  Table 2 pooled, lambda 1.0         7.991 (1.689)    44,473    -78,378,424    7.991 (1.689)   44,473   -78,378,424
+  Table 3 pre-2008, lambda 1.2       8.985 (2.199)    23,686    -48,335,999    8.985 (2.199)   23,686   -48,335,999
+  Table 3 post-2008, lambda 0.0      3.410 (2.538)    20,787    -29,693,306    3.410 (2.538)   20,787   -29,693,306
+
+Education coding: corrected
+                                   beta (se), Rubin   N imp.1       LL imp.1    thesis: beta (se), N, LL (Table 10)
+  Table 2 pooled, lambda 1.0         8.534 (1.691)    44,473    -77,849,283    7.991 (1.689)   44,473   -78,378,424
+  Table 3 pre-2008, lambda 1.2       9.683 (2.209)    23,686    -47,941,439    8.985 (2.199)   23,686   -48,335,999
+  Table 3 post-2008, lambda 0.0      3.732 (2.549)    20,787    -29,546,873    3.410 (2.538)   20,787   -29,693,306
+
+LR statistic in Section 5.3 (thesis: 162.01). Implicate 1, pre lambda 1.2, post lambda 0.0
+  weights=no  pooled lambda=0.6:  LR =         162.01
+  weights=no  pooled lambda=1.0:  LR =         157.09
+  weights=yes pooled lambda=0.6:  LR =     736,921.94  =   170.48 with weights rescaled to mean one
+  weights=yes pooled lambda=1.0:  LR =     698,239.75  =   161.53 with weights rescaled to mean one
+
+Timing: 0.18 s per cold-start fit (N=44,473, k=97)

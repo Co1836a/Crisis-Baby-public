@@ -1,0 +1,13 @@
+* text=auto
+*.do  text eol=crlf
+*.py  text eol=lf
+*.md  text eol=lf
+*.dta binary
+*.pdf binary
+*.docx binary
+*.xls binary
+*.xlsx binary
+*.png binary
+
+# The thesis archive is a record: store it byte-for-byte.
+archive/** -text

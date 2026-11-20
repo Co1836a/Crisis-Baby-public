@@ -1,0 +1,43 @@
+# Data never goes into git: raw files are re-downloaded, derived files are rebuilt by code.
+data/raw/**
+data/derived/**
+data/sealed/**
+!data/README.md
+!data/**/.gitkeep
+
+# The thesis archive keeps its code, logs and small outputs in git, but not its datasets.
+archive/**/*.dta
+archive/**/data_cleaned/**
+archive/**/data_temp/**
+archive/**/mn2011_package/supas.dta
+
+# Literature PDFs are copyrighted; keep them local.
+docs/literature/**
+!docs/literature/.gitkeep
+
+# Stata, Python, LaTeX and OS clutter
+*.smcl
+*.stswp
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+*.out
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+
+# Personal or third-party material: kept locally, never published.
+docs/thesis/EC331 Thesis Feedback Form*.docx
+archive/**/writing/**
+archive/**/mn2011_package/**
+
+# Raw Shiller download: a copy is in data/raw/shiller/.
+archive/**/data_shiller_manual/Shiller.xls
