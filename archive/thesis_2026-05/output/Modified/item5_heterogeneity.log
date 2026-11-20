@@ -1,0 +1,768 @@
+--------------------------------------------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\item5_heterogeneity.log
+  log type:  text
+ opened on:  25 Apr 2026, 13:55:06
+
+. 
+. timer clear
+
+. timer on 99
+
+. 
+. set scheme s2mono
+
+. graph set window fontface "Times New Roman"
+
+. 
+. /*==============================================================================
+>     LOAD DATA AND BUILD COHORT/QUARTILE VARIABLES
+> ==============================================================================*/
+. 
+. use "${cleaned}\scf_final_grid.dta", clear
+
+. 
+. capture drop implicate
+
+. gen implicate = mod(y1, 10)
+
+. 
+. capture drop age_sq log_income_sq log_liq_sq married_d
+
+. gen age_sq        = age^2
+
+. gen log_income_sq = log_income^2
+
+. gen log_liq_sq    = log_liq^2
+
+. gen married_d     = (married == 1)
+
+. 
+. * --- Birth cohort (Silent / Boomer / Gen X / Millennial) ---
+. gen birth_year = year - age
+
+. capture drop cohort
+
+. gen cohort = .
+(222,368 missing values generated)
+
+. replace cohort = 1 if birth_year <= 1945               // Silent (pre-1945)
+(55,060 real changes made)
+
+. replace cohort = 2 if birth_year >= 1946 & birth_year <= 1964  // Boomer
+(102,629 real changes made)
+
+. replace cohort = 3 if birth_year >= 1965 & birth_year <= 1980  // Gen X
+(50,119 real changes made)
+
+. replace cohort = 4 if birth_year >= 1981 & birth_year <= 1996  // Millennial
+(14,560 real changes made)
+
+. label define coh 1 "Silent (<=1945)" 2 "Boomer (1946-64)" 3 "Gen X (1965-80)" 4 "Millennial (1981-96)"
+
+. label values cohort coh
+
+. 
+. * --- Wealth quartiles (by implicate-1 within-year distribution) ---
+. * Use log liquid assets for the split because that is the main wealth control
+. capture drop wealth_q
+
+. gen wealth_q = .
+(222,368 missing values generated)
+
+. forvalues y_val = 1989(3)2019 {
+  2.     capture xtile tempq = log_liq if year == `y_val' & implicate == 1 [aw=wgt], n(4)
+  3.     if _rc == 0 {
+  4.         quietly replace wealth_q = tempq if year == `y_val' & implicate == 1
+  5.         capture drop tempq
+  6.     }
+  7. }
+
+. * Propagate the implicate-1 quartile to all other implicates for the same hhid
+. gen hhid = floor(y1 / 10)
+
+. bysort hhid (implicate): replace wealth_q = wealth_q[1]
+(205,160 real changes made)
+
+. drop hhid
+
+. 
+. label define wq 1 "Q1 (bottom)" 2 "Q2" 3 "Q3" 4 "Q4 (top)"
+
+. label values wealth_q wq
+
+. 
+. * --- Education level (already in dataset: educ_hs, educ_somecol, educ_college) ---
+. capture drop educ_level
+
+. gen educ_level = 1                                  // Less than HS
+
+. replace educ_level = 2 if educ_hs == 1              // HS
+(53,203 real changes made)
+
+. replace educ_level = 3 if educ_somecol == 1         // Some college
+(28,089 real changes made)
+
+. replace educ_level = 4 if educ_college == 1         // College+
+(19,803 real changes made)
+
+. label define el 1 "<High School" 2 "High School" 3 "Some College" 4 "College+"
+
+. label values educ_level el
+
+. 
+. tab cohort
+
+              cohort |      Freq.     Percent        Cum.
+---------------------+-----------------------------------
+     Silent (<=1945) |     55,060       24.76       24.76
+    Boomer (1946-64) |    102,629       46.15       70.91
+     Gen X (1965-80) |     50,119       22.54       93.45
+Millennial (1981-96) |     14,560        6.55      100.00
+---------------------+-----------------------------------
+               Total |    222,368      100.00
+
+. tab wealth_q
+
+   wealth_q |      Freq.     Percent        Cum.
+------------+-----------------------------------
+Q1 (bottom) |     44,783       20.14       20.14
+         Q2 |     43,216       19.43       39.57
+         Q3 |     46,790       21.04       60.62
+   Q4 (top) |     87,579       39.38      100.00
+------------+-----------------------------------
+      Total |    222,368      100.00
+
+. tab educ_level
+
+  educ_level |      Freq.     Percent        Cum.
+-------------+-----------------------------------
+<High School |    121,273       54.54       54.54
+ High School |     53,203       23.93       78.46
+Some College |     28,089       12.63       91.09
+    College+ |     19,803        8.91      100.00
+-------------+-----------------------------------
+       Total |    222,368      100.00
+
+. 
+. /*==============================================================================
+>     HELPER PROGRAM: grid_search_for_subsample
+>     
+>     Given an `if` condition, run the full 51-point grid on implicate 1 to find
+>     lambda*, then compute Rubin's Rules beta at lambda* across 5 implicates.
+>     
+>     Controls adjusted depending on which dummies are collinear with the subsample.
+> ==============================================================================*/
+. 
+. capture program drop _lambda_for_subsample
+
+. program define _lambda_for_subsample, rclass
+  1.     syntax , CONDition(string) [DROPEDUC DROPWEALTH]
+  2.     
+.     local base "log_income log_income_sq i.age married_d kids kids_sq race_white retired self_employed has_db_pens
+> ion has_dc_pension i.year"
+  3.     
+.     * Education dummies: drop if subsample is defined by education
+.     local educ_ctrl "educ_hs educ_somecol educ_college"
+  4.     if "`dropeduc'" != "" local educ_ctrl ""
+  5.     
+.     * Wealth controls: use simpler form (no year interactions) if subsample is wealth-defined
+.     local wealth_ctrl "i.year#c.log_liq i.year#c.log_liq_sq"
+  6.     if "`dropwealth'" != "" local wealth_ctrl "log_liq log_liq_sq"
+  7.     
+.     local controls "`base' `educ_ctrl' `wealth_ctrl'"
+  8.     
+.     * --- Step 1: Grid search on implicate 1 ---
+.     local best_ll = -1e30
+  9.     local best_lam = .
+ 10.     
+.     forvalues lam10 = 0/50 {
+ 11.         local lam = `lam10' / 10
+ 12.         local lamn = subinstr("`lam'", ".", "_", .)
+ 13.         
+.         capture confirm variable experience_`lamn'
+ 14.         if _rc != 0 continue
+ 15.         
+.         capture quietly probit stock_participation experience_`lamn' ///
+>             `controls' if implicate == 1 & (`condition') [pw=wgt], robust
+ 16.         if _rc != 0 continue
+ 17.         
+.         local ll = e(ll)
+ 18.         if `ll' > `best_ll' {
+ 19.             local best_ll = `ll'
+ 20.             local best_lam = `lam'
+ 21.         }
+ 22.     }
+ 23.     
+.     if missing(`best_lam') {
+ 24.         di as error "  GRID SEARCH FAILED for condition: `condition'"
+ 25.         return local best_lam = .
+ 26.         return local beta_rr  = .
+ 27.         return local se_rr    = .
+ 28.         return local n_obs    = 0
+ 29.         return local edge     = .
+ 30.         exit
+ 31.     }
+ 32.     
+.     * --- Step 2: Rubin's Rules at best_lam across 5 implicates ---
+.     local bestn = subinstr("`best_lam'", ".", "_", .)
+ 33.     matrix B = J(5, 1, .)
+ 34.     matrix V = J(5, 1, .)
+ 35.     local N_avg = 0
+ 36.     
+.     forvalues m = 1/5 {
+ 37.         capture quietly probit stock_participation experience_`bestn' ///
+>             `controls' if implicate == `m' & (`condition') [pw=wgt], robust
+ 38.         if _rc == 0 {
+ 39.             matrix B[`m', 1] = _b[experience_`bestn']
+ 40.             matrix V[`m', 1] = (_se[experience_`bestn'])^2
+ 41.             local N_avg = `N_avg' + e(N)
+ 42.         }
+ 43.     }
+ 44.     local N_avg = `N_avg' / 5
+ 45.     
+.     mata: st_local("b_rr", strofreal(mean(st_matrix("B"))))
+ 46.     mata: st_local("W_rr", strofreal(mean(st_matrix("V"))))
+ 47.     mata: st_local("BB_rr", strofreal(variance(st_matrix("B"))))
+ 48.     local V_rr = `W_rr' + (1 + 1/5) * `BB_rr'
+ 49.     local se_rr = sqrt(`V_rr')
+ 50.     
+.     * Edge flag: did optimum hit the grid boundary?
+.     local edge_flag = 0
+ 51.     if abs(`best_lam' - 0) < 1e-6 | abs(`best_lam' - 5) < 1e-6 local edge_flag = 1
+ 52.     
+.     return local best_lam = `best_lam'
+ 53.     return local beta_rr  = `b_rr'
+ 54.     return local se_rr    = `se_rr'
+ 55.     return local n_obs    = `N_avg'
+ 56.     return local edge     = `edge_flag'
+ 57. end
+
+. 
+. /*==============================================================================
+>     (A) ROLLING 3-WAVE WINDOWS
+> ==============================================================================*/
+. 
+. di as text _newline "====================================================="
+
+=====================================================
+
+. di as text "  (A) ROLLING 3-WAVE WINDOWS"
+  (A) ROLLING 3-WAVE WINDOWS
+
+. di as text "====================================================="
+=====================================================
+
+. 
+. tempname windows
+
+. postfile `windows' window_id start_year mid_year end_year ///
+>     lambda_star beta_rr se_rr tstat n_obs edge_flag ///
+>     using "${output}\item5_lambda_by_window.dta", replace
+
+. 
+. * Windows: {1989,92,95}, {1992,95,98}, ..., {2013,16,19}
+. local wave_list "1989 1992 1995 1998 2001 2004 2007 2010 2013 2016 2019"
+
+. local n_waves : word count `wave_list'
+
+. local n_windows = `n_waves' - 2
+
+. 
+. forvalues w = 1/`n_windows' {
+  2.     local y1 : word `w' of `wave_list'
+  3.     local y2 : word `=`w'+1' of `wave_list'
+  4.     local y3 : word `=`w'+2' of `wave_list'
+  5.     
+.     local condition "year == `y1' | year == `y2' | year == `y3'"
+  6.     
+.     di as text _newline "  Window `w': {`y1', `y2', `y3'}"
+  7.     
+.     _lambda_for_subsample, condition("`condition'")
+  8.     
+.     local lam_w  = r(best_lam)
+  9.     local beta_w = r(beta_rr)
+ 10.     local se_w   = r(se_rr)
+ 11.     local n_w    = r(n_obs)
+ 12.     local edge_w = r(edge)
+ 13.     local t_w = `beta_w' / `se_w'
+ 14.     
+.     di as text "    lambda* = " %4.1f `lam_w' ///
+>         "  beta = " %6.3f `beta_w' ///
+>         "  se = " %5.3f `se_w' ///
+>         "  t = " %5.2f `t_w' ///
+>         "  N/imp = " %6.0f `n_w' ///
+>         "  edge = `edge_w'"
+ 15.     
+.     post `windows' (`w') (`y1') (`y2') (`y3') ///
+>         (`lam_w') (`beta_w') (`se_w') (`t_w') (`n_w') (`edge_w')
+ 16. }
+
+  Window 1: {1989, 1992, 1995}
+    lambda* =  1.0  beta = 10.871  se = 7.540  t =  1.44  N/imp =   9136  edge = 0
+
+  Window 2: {1992, 1995, 1998}
+    lambda* =  1.5  beta = 10.253  se = 4.668  t =  2.20  N/imp =  10098  edge = 0
+
+  Window 3: {1995, 1998, 2001}
+    lambda* =  3.1  beta = 13.837  se = 4.959  t =  2.79  N/imp =  10615  edge = 0
+
+  Window 4: {1998, 2001, 2004}
+    lambda* =  0.6  beta = 15.369  se = 5.880  t =  2.61  N/imp =  10899  edge = 0
+
+  Window 5: {2001, 2004, 2007}
+    lambda* =  2.2  beta =  7.051  se = 2.230  t =  3.16  N/imp =  11049  edge = 0
+
+  Window 6: {2004, 2007, 2010}
+    lambda* =  1.1  beta =  4.765  se = 4.246  t =  1.12  N/imp =  12747  edge = 0
+
+  Window 7: {2007, 2010, 2013}
+    lambda* =  0.1  beta =  4.835  se = 5.374  t =  0.90  N/imp =  13997  edge = 0
+
+  Window 8: {2010, 2013, 2016}
+    lambda* =  0.3  beta =  7.769  se = 5.220  t =  1.49  N/imp =  15764  edge = 0
+
+  Window 9: {2013, 2016, 2019}
+    lambda* =  2.1  beta =  6.004  se = 4.154  t =  1.45  N/imp =  15430  edge = 0
+
+. 
+. postclose `windows'
+
+. 
+. /*==============================================================================
+>     (B) BIRTH-COHORT SPLITS
+> ==============================================================================*/
+. 
+. di as text _newline "====================================================="
+
+=====================================================
+
+. di as text "  (B) BIRTH-COHORT SPLITS"
+  (B) BIRTH-COHORT SPLITS
+
+. di as text "====================================================="
+=====================================================
+
+. 
+. tempname cohorts
+
+. postfile `cohorts' cohort_id str25 cohort_label ///
+>     lambda_star beta_rr se_rr tstat n_obs edge_flag ///
+>     using "${output}\item5_lambda_by_cohort.dta", replace
+
+. 
+. local coh_labels `" "Silent (<=1945)" "Boomer (1946-64)" "Gen X (1965-80)" "Millennial (1981-96)" "'
+
+. 
+. forvalues c = 1/4 {
+  2.     local clabel : word `c' of `coh_labels'
+  3.     
+.     di as text _newline "  Cohort `c': `clabel'"
+  4.     
+.     _lambda_for_subsample, condition("cohort == `c'")
+  5.     
+.     local lam_c  = r(best_lam)
+  6.     local beta_c = r(beta_rr)
+  7.     local se_c   = r(se_rr)
+  8.     local n_c    = r(n_obs)
+  9.     local edge_c = r(edge)
+ 10.     local t_c = `beta_c' / `se_c'
+ 11.     
+.     di as text "    lambda* = " %4.1f `lam_c' ///
+>         "  beta = " %6.3f `beta_c' ///
+>         "  se = " %5.3f `se_c' ///
+>         "  t = " %5.2f `t_c' ///
+>         "  N/imp = " %6.0f `n_c' ///
+>         "  edge = `edge_c'"
+ 12.     
+.     post `cohorts' (`c') ("`clabel'") ///
+>         (`lam_c') (`beta_c') (`se_c') (`t_c') (`n_c') (`edge_c')
+ 13. }
+
+  Cohort 1: Silent (<=1945)
+    lambda* =  5.0  beta = 25.923  se = 10.779  t =  2.41  N/imp =  11012  edge = 1
+
+  Cohort 2: Boomer (1946-64)
+    lambda* =  0.0  beta = -4.566  se = 4.572  t = -1.00  N/imp =  20526  edge = 1
+
+  Cohort 3: Gen X (1965-80)
+    lambda* =  3.8  beta = -8.053  se = 4.872  t = -1.65  N/imp =  10024  edge = 0
+
+  Cohort 4: Millennial (1981-96)
+    lambda* =  1.5  beta = 15.156  se = 20.657  t =  0.73  N/imp =   2912  edge = 0
+
+. 
+. postclose `cohorts'
+
+. 
+. /*==============================================================================
+>     (C) WEALTH QUARTILES
+> ==============================================================================*/
+. 
+. di as text _newline "====================================================="
+
+=====================================================
+
+. di as text "  (C) WEALTH QUARTILES"
+  (C) WEALTH QUARTILES
+
+. di as text "====================================================="
+=====================================================
+
+. 
+. tempname wealth_res
+
+. postfile `wealth_res' quartile_id str20 quartile_label ///
+>     lambda_star beta_rr se_rr tstat n_obs edge_flag ///
+>     using "${output}\item5_lambda_by_wealth.dta", replace
+
+. 
+. local wq_labels `" "Q1 (bottom)" "Q2" "Q3" "Q4 (top)" "'
+
+. 
+. forvalues q = 1/4 {
+  2.     local qlabel : word `q' of `wq_labels'
+  3.     
+.     di as text _newline "  Wealth Q`q': `qlabel'"
+  4.     
+.     _lambda_for_subsample, condition("wealth_q == `q'") dropwealth
+  5.     
+.     local lam_q  = r(best_lam)
+  6.     local beta_q = r(beta_rr)
+  7.     local se_q   = r(se_rr)
+  8.     local n_q    = r(n_obs)
+  9.     local edge_q = r(edge)
+ 10.     local t_q = `beta_q' / `se_q'
+ 11.     
+.     di as text "    lambda* = " %4.1f `lam_q' ///
+>         "  beta = " %6.3f `beta_q' ///
+>         "  se = " %5.3f `se_q' ///
+>         "  t = " %5.2f `t_q' ///
+>         "  N/imp = " %6.0f `n_q' ///
+>         "  edge = `edge_q'"
+ 12.     
+.     post `wealth_res' (`q') ("`qlabel'") ///
+>         (`lam_q') (`beta_q') (`se_q') (`t_q') (`n_q') (`edge_q')
+ 13. }
+
+  Wealth Q1: Q1 (bottom)
+    lambda* =  1.3  beta =  6.632  se = 3.311  t =  2.00  N/imp =   8957  edge = 0
+
+  Wealth Q2: Q2
+    lambda* =  0.9  beta =  7.810  se = 3.662  t =  2.13  N/imp =   8643  edge = 0
+
+  Wealth Q3: Q3
+    lambda* =  0.9  beta =  7.803  se = 3.832  t =  2.04  N/imp =   9358  edge = 0
+
+  Wealth Q4: Q4 (top)
+    lambda* =  1.4  beta =  7.118  se = 2.537  t =  2.81  N/imp =  17516  edge = 0
+
+. 
+. postclose `wealth_res'
+
+. 
+. /*==============================================================================
+>     (D) EDUCATION LEVELS
+> ==============================================================================*/
+. 
+. di as text _newline "====================================================="
+
+=====================================================
+
+. di as text "  (D) EDUCATION LEVELS"
+  (D) EDUCATION LEVELS
+
+. di as text "====================================================="
+=====================================================
+
+. 
+. tempname educ_res
+
+. postfile `educ_res' educ_id str20 educ_label ///
+>     lambda_star beta_rr se_rr tstat n_obs edge_flag ///
+>     using "${output}\item5_lambda_by_education.dta", replace
+
+. 
+. local ed_labels `" "<High School" "High School" "Some College" "College+" "'
+
+. 
+. forvalues e = 1/4 {
+  2.     local elabel : word `e' of `ed_labels'
+  3.     
+.     di as text _newline "  Education `e': `elabel'"
+  4.     
+.     _lambda_for_subsample, condition("educ_level == `e'") dropeduc
+  5.     
+.     local lam_e  = r(best_lam)
+  6.     local beta_e = r(beta_rr)
+  7.     local se_e   = r(se_rr)
+  8.     local n_e    = r(n_obs)
+  9.     local edge_e = r(edge)
+ 10.     local t_e = `beta_e' / `se_e'
+ 11.     
+.     di as text "    lambda* = " %4.1f `lam_e' ///
+>         "  beta = " %6.3f `beta_e' ///
+>         "  se = " %5.3f `se_e' ///
+>         "  t = " %5.2f `t_e' ///
+>         "  N/imp = " %6.0f `n_e' ///
+>         "  edge = `edge_e'"
+ 12.     
+.     post `educ_res' (`e') ("`elabel'") ///
+>         (`lam_e') (`beta_e') (`se_e') (`t_e') (`n_e') (`edge_e')
+ 13. }
+
+  Education 1: <High School
+    lambda* =  1.0  beta =  9.340  se = 2.035  t =  4.59  N/imp =  24255  edge = 0
+
+  Education 2: High School
+    lambda* =  0.7  beta =  6.429  se = 3.799  t =  1.69  N/imp =  10641  edge = 0
+
+  Education 3: Some College
+    lambda* =  0.0  beta = -2.789  se = 3.852  t = -0.72  N/imp =   5618  edge = 1
+
+  Education 4: College+
+    lambda* =  0.9  beta = 15.498  se = 12.080  t =  1.28  N/imp =   3961  edge = 0
+
+. 
+. postclose `educ_res'
+
+. 
+. /*==============================================================================
+>     CONSOLIDATE AND EXPORT
+> ==============================================================================*/
+. 
+. * Combine all four sources into a single CSV for the thesis
+. use "${output}\item5_lambda_by_window.dta", clear
+
+. gen split_type = "window"
+
+. gen group_id = window_id
+
+. gen group_label = "{" + string(start_year) + "," + string(mid_year) + "," + string(end_year) + "}"
+
+. keep split_type group_id group_label lambda_star beta_rr se_rr tstat n_obs edge_flag
+
+. tempfile all_windows
+
+. save `all_windows'
+file C:\Users\chb26\AppData\Local\Temp\ST_6778_000001.tmp saved as .dta format
+
+. 
+. use "${output}\item5_lambda_by_cohort.dta", clear
+
+. gen split_type = "cohort"
+
+. rename cohort_id group_id
+
+. rename cohort_label group_label
+
+. keep split_type group_id group_label lambda_star beta_rr se_rr tstat n_obs edge_flag
+
+. tempfile all_cohorts
+
+. save `all_cohorts'
+file C:\Users\chb26\AppData\Local\Temp\ST_6778_000002.tmp saved as .dta format
+
+. 
+. use "${output}\item5_lambda_by_wealth.dta", clear
+
+. gen split_type = "wealth"
+
+. rename quartile_id group_id
+
+. rename quartile_label group_label
+
+. keep split_type group_id group_label lambda_star beta_rr se_rr tstat n_obs edge_flag
+
+. tempfile all_wealth
+
+. save `all_wealth'
+file C:\Users\chb26\AppData\Local\Temp\ST_6778_000003.tmp saved as .dta format
+
+. 
+. use "${output}\item5_lambda_by_education.dta", clear
+
+. gen split_type = "education"
+
+. rename educ_id group_id
+
+. rename educ_label group_label
+
+. keep split_type group_id group_label lambda_star beta_rr se_rr tstat n_obs edge_flag
+
+. 
+. append using `all_wealth' `all_cohorts' `all_windows'
+(variable group_label was str20, now str25 to accommodate using data's values)
+
+. order split_type group_id group_label
+
+. sort split_type group_id
+
+. 
+. export delimited using "${output}\item5_lambda_heterogeneity.csv", replace
+file C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\item5_lambda_heterogeneity.csv saved
+
+. 
+. di as text _newline "====================================================="
+
+=====================================================
+
+. di as text "    ITEM 5: LAMBDA HETEROGENEITY SUMMARY"
+    ITEM 5: LAMBDA HETEROGENEITY SUMMARY
+
+. di as text "====================================================="
+=====================================================
+
+. list split_type group_label lambda_star beta_rr se_rr tstat n_obs edge_flag, ///
+>     sepby(split_type) noobs clean
+
+    split_t~e            group_label   lambda~r     beta_rr      se_rr       tstat     n_obs   edge_f~g  
+       cohort        Silent (<=1945)          5    25.92331    10.7787     2.40505     11012          1  
+       cohort       Boomer (1946-64)          0   -4.565512   4.571891   -.9986048   20525.8          1  
+       cohort        Gen X (1965-80)        3.8   -8.052815   4.871987   -1.652881   10023.8          0  
+       cohort   Millennial (1981-96)        1.5    15.15638   20.65699    .7337169      2912          0  
+    education           <High School          1    9.340144   2.034919    4.589934   24254.6          0  
+    education            High School         .7    6.428596   3.799051    1.692158   10640.6          0  
+    education           Some College          0   -2.789249    3.85156   -.7241868    5617.8          1  
+    education               College+         .9    15.49822   12.08006    1.282959    3960.6          0  
+       wealth            Q1 (bottom)        1.3    6.632153   3.311339    2.002861    8956.6          0  
+       wealth                     Q2         .9    7.809959   3.661656    2.132904    8643.2          0  
+       wealth                     Q3         .9    7.802758   3.831829    2.036301      9358          0  
+       wealth               Q4 (top)        1.4    7.118464   2.536613    2.806286   17515.8          0  
+       window       {1989,1992,1995}          1    10.87098   7.540219    1.441733    9136.4          0  
+       window       {1992,1995,1998}        1.5     10.2528   4.668321     2.19625   10097.8          0  
+       window       {1995,1998,2001}        3.1    13.83695   4.958581    2.790506     10615          0  
+       window       {1998,2001,2004}         .6    15.36893   5.880173    2.613687   10898.6          0  
+       window       {2001,2004,2007}        2.2    7.051128   2.230371    3.161415   11048.8          0  
+       window       {2004,2007,2010}        1.1    4.765064   4.246267    1.122177   12747.2          0  
+       window       {2007,2010,2013}         .1    4.834709   5.373903    .8996643   13997.4          0  
+       window       {2010,2013,2016}         .3     7.76895   5.220106    1.488274   15763.6          0  
+       window       {2013,2016,2019}        2.1    6.004009   4.154328    1.445242     15430          0  
+
+. 
+. /*==============================================================================
+>     FIGURES
+> ==============================================================================*/
+. 
+. * --- Figure: rolling-window lambda trajectory ---
+. use "${output}\item5_lambda_by_window.dta", clear
+
+. 
+. twoway (connected lambda_star mid_year, ///
+>         lcolor(navy) mcolor(navy) msymbol(circle) msize(small) lwidth(medthin)), ///
+>     title("") ///
+>     ytitle("Optimal {&lambda}*", size(medsmall)) ///
+>     xtitle("Middle year of rolling 3-wave window", size(medsmall)) ///
+>     xlabel(1992(3)2016, labsize(small)) ///
+>     ylabel(0(0.5)5, labsize(small) angle(horizontal) ///
+>         grid glcolor(gs14) glpattern(solid)) ///
+>     yline(1.2, lcolor(cranberry) lpattern(dash) lwidth(thin)) ///
+>     text(1.3 1993 "Pooled point estimate ({&lambda} = 1.2)", ///
+>         size(vsmall) color(cranberry) place(ne)) ///
+>     graphregion(color(white) margin(small)) ///
+>     plotregion(color(white) margin(medsmall))
+
+. graph export "${output}\item5_lambda_by_window.png", replace width(1800)
+file C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\item5_lambda_by_window.png saved as PNG format
+
+. 
+. /*    note("Notes: Each point is the optimal {&lambda} from a grid search on a 3-wave rolling window." ///
+>          "x-axis = middle survey year of the window. Implicate 1 for the grid search," ///
+>          "Rubin's Rules for the reported {&beta} at {&lambda}*.", ///
+>          size(vsmall) color(gs6)) /// */
+. 
+. * --- Figure: lambda by cohort ---
+. use "${output}\item5_lambda_by_cohort.dta", clear
+
+. 
+. twoway (bar lambda_star cohort_id, ///
+>         fcolor(navy) lcolor(navy) barw(0.6)), ///
+>     title("") ///
+>     ytitle("Optimal {&lambda}*", size(medsmall)) ///
+>     xtitle("Birth cohort", size(medsmall)) ///
+>     xlabel(1 "Silent" 2 "Boomer" 3 "Gen X" 4 "Millennial", labsize(small)) ///
+>     ylabel(0(0.5)5, labsize(small) angle(horizontal) ///
+>         grid glcolor(gs14) glpattern(solid)) ///
+>     yline(1.2, lcolor(cranberry) lpattern(dash) lwidth(thin)) ///
+>     text(1.3 0.6 "Pooled ({&lambda}=1.2)", ///
+>         size(vsmall) color(cranberry) place(ne)) ///
+>     graphregion(color(white) margin(small)) ///
+>     plotregion(color(white) margin(medsmall))
+
+. graph export "${output}\item5_lambda_by_cohort.png", replace width(1800)
+file C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\item5_lambda_by_cohort.png saved as PNG format
+
+. 
+. /*    note("Notes: Optimal {&lambda} from grid search within each birth cohort." ///
+>          "Implicate 1 for the grid search.", ///
+>          size(vsmall) color(gs6)) /// */
+. 
+. * --- Figure: lambda by wealth quartile ---
+. use "${output}\item5_lambda_by_wealth.dta", clear
+
+. 
+. twoway (bar lambda_star quartile_id, ///
+>         fcolor(navy) lcolor(navy) barw(0.6)), ///
+>     title("") ///
+>     ytitle("Optimal {&lambda}*", size(medsmall)) ///
+>     xtitle("Liquid-assets quartile (within-year)", size(medsmall)) ///
+>     xlabel(1 "Q1" 2 "Q2" 3 "Q3" 4 "Q4", labsize(small)) ///
+>     ylabel(0(0.5)5, labsize(small) angle(horizontal) ///
+>         grid glcolor(gs14) glpattern(solid)) ///
+>     yline(1.2, lcolor(cranberry) lpattern(dash) lwidth(thin)) ///
+>     graphregion(color(white) margin(small)) ///
+>     plotregion(color(white) margin(medsmall))
+
+. graph export "${output}\item5_lambda_by_wealth.png", replace width(1800)
+file C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\item5_lambda_by_wealth.png saved as PNG format
+
+. 
+. /*    note("Notes: Optimal {&lambda} from grid search within each liquid-assets quartile." ///
+>          "Quartiles assigned using the implicate-1 within-year distribution.", ///
+>          size(vsmall) color(gs6)) /// */
+. 
+. * --- Figure: lambda by education ---
+. use "${output}\item5_lambda_by_education.dta", clear
+
+. 
+. twoway (bar lambda_star educ_id, ///
+>         fcolor(navy) lcolor(navy) barw(0.6)), ///
+>     title("") ///
+>     ytitle("Optimal {&lambda}*", size(medsmall)) ///
+>     xtitle("Education level", size(medsmall)) ///
+>     xlabel(1 "<HS" 2 "HS" 3 "Some Coll" 4 "College+", labsize(small)) ///
+>     ylabel(0(0.5)5, labsize(small) angle(horizontal) ///
+>         grid glcolor(gs14) glpattern(solid)) ///
+>     yline(1.2, lcolor(cranberry) lpattern(dash) lwidth(thin)) ///
+>     graphregion(color(white) margin(small)) ///
+>     plotregion(color(white) margin(medsmall))
+
+. graph export "${output}\item5_lambda_by_education.png", replace width(1800)
+file C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\item5_lambda_by_education.png saved as PNG format
+
+. 
+. /*    note("Notes: Optimal {&lambda} from grid search within each education level." ///
+>          "Education dummies dropped from the control set to avoid collinearity.", ///
+>          size(vsmall) color(gs6)) /// */
+. 
+. timer off 99
+
+. quietly timer list 99
+
+. di as text _newline "====================================================="
+
+=====================================================
+
+. di as text "    ITEM 5 COMPLETE  (total runtime: " %6.1f r(t99) " seconds)"
+    ITEM 5 COMPLETE  (total runtime:  697.9 seconds)
+
+. di as text "====================================================="
+=====================================================
+
+. 
+. log close
+      name:  <unnamed>
+       log:  C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\item5_heterogeneity.log
+  log type:  text
+ closed on:  25 Apr 2026, 14:06:44
+--------------------------------------------------------------------------------------------------------------------

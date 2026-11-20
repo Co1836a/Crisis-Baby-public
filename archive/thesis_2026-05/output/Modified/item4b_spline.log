@@ -1,0 +1,4451 @@
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\item4b_spline.log
+  log type:  text
+ opened on:  23 Apr 2026, 21:35:36
+
+. 
+. set scheme s2mono
+
+. graph set window fontface "Times New Roman"
+
+. 
+. timer clear
+
+. timer on 99
+
+. 
+. /*==============================================================================
+>     STEP 1: LOAD RETURNS
+> ==============================================================================*/
+. 
+. local returns_file "${cleaned}\Shiller_cleaned.csv"
+
+. 
+. tempfile rets
+
+. import delimited "`returns_file'", clear varnames(1)
+(encoding automatically selected: ISO-8859-1)
+(9 vars, 154 obs)
+
+. gen year = floor(date)
+
+. keep year realstockreturn
+
+. rename realstockreturn real_ret
+
+. drop if missing(year) | missing(real_ret)
+(0 observations deleted)
+
+. rename year ret_year
+
+. rename real_ret r
+
+. sort ret_year
+
+. save `rets'
+file C:\Users\chb26\AppData\Local\Temp\ST_7a7c_000001.tmp saved as .dta format
+
+. 
+. /*==============================================================================
+>     STEP 2: BUILD THREE SPLINE-BASIS EXPERIENCE VARIABLES
+>     
+>     For each (age, year) cell:
+>       1. Generate the vector of lags k = 1, ..., age-1.
+>       2. Construct 3 RCS basis functions over the lag k using Stata's
+>          mkspline ... cubic. Knots placed at 10th/50th/70th/95th percentile
+>          of (1, ..., 74) which is our maximum age-1.
+>       3. For each basis j, compute exp_spj = sum_k basis_j(k) * r_{t-k}.
+> ==============================================================================*/
+. 
+. * First, compute the knots based on the full possible lag range.
+. * Maximum age-1 in our sample is 74, minimum is (25 - 1) = 24.
+. * Use knots at 10th, 50th, 70th, 95th percentiles of the integer range 1..74:
+. *   ~= 8, 37, 52, 70.
+. 
+. local k_knot1 = 8
+
+. local k_knot2 = 37
+
+. local k_knot3 = 52
+
+. local k_knot4 = 70
+
+. 
+. di as text "  RCS knots (4-knot): `k_knot1', `k_knot2', `k_knot3', `k_knot4'"
+  RCS knots (4-knot): 8, 37, 52, 70
+
+. 
+. * Precompute the 3 RCS basis functions on a lag grid 1..74 via mkspline.
+. * This produces the general RCS form; we'll use the same basis for all
+. * (age, year) cells, just truncated at (age - 1).
+. clear
+
+. set obs 74
+Number of observations (_N) was 0, now 74.
+
+. gen lag = _n
+
+. mkspline ksp = lag, cubic knots(`k_knot1' `k_knot2' `k_knot3' `k_knot4')
+
+. * mkspline with `cubic` creates K-1 basis variables (ksp1, ksp2, ksp3 for K=4 knots)
+. 
+. list lag ksp1 ksp2 ksp3 if lag < 10 | lag > 65, clean noobs
+
+    lag   ksp1       ksp2       ksp3  
+      1      1          0          0  
+      2      2          0          0  
+      3      3          0          0  
+      4      4          0          0  
+      5      5          0          0  
+      6      6          0          0  
+      7      7          0          0  
+      8      8          0          0  
+      9      9   .0002601          0  
+     66     66   48.29876   5.035987  
+     67     67   50.40427   5.414282  
+     68     68   52.52122   5.796479  
+     69     69    54.6458   6.181278  
+     70     70   56.77419   6.567378  
+     71     71   58.90322   6.953694  
+     72     72   61.03226   7.340011  
+     73     73   63.16129   7.726327  
+     74     74   65.29032   8.112643  
+
+. 
+. tempfile basis
+
+. save `basis'
+file C:\Users\chb26\AppData\Local\Temp\ST_7a7c_000002.tmp saved as .dta format
+
+. 
+. /*==============================================================================
+>     STEP 3: BUILD EXPERIENCE VARIABLES BY (age, year) CELL
+>     
+>     For each cell:
+>       - Pull lags 1..(age-1) with their returns from `rets'.
+>       - Merge basis values on lag.
+>       - Compute sum(basis_j * r) for each j.
+> ==============================================================================*/
+. 
+. use "${cleaned}\scf_final_grid.dta", clear
+
+. capture drop implicate
+
+. gen implicate = mod(y1, 10)
+
+. capture drop age_sq log_income_sq log_liq_sq married_d post2008
+
+. gen age_sq        = age^2
+
+. gen log_income_sq = log_income^2
+
+. gen log_liq_sq    = log_liq^2
+
+. gen married_d     = (married == 1)
+
+. gen post2008      = (year >= 2010)
+
+. 
+. tempfile main
+
+. save `main'
+file C:\Users\chb26\AppData\Local\Temp\ST_7a7c_000003.tmp saved as .dta format
+
+. 
+. use `main', clear
+
+. keep age year
+
+. duplicates drop
+
+Duplicates in terms of all variables
+
+(221,807 observations deleted)
+
+. local Ncells = _N
+
+. di as text "  Unique (age, year) cells: `Ncells'"
+  Unique (age, year) cells: 561
+
+. 
+. gen exp_sp1 = .
+(561 missing values generated)
+
+. gen exp_sp2 = .
+(561 missing values generated)
+
+. gen exp_sp3 = .
+(561 missing values generated)
+
+. 
+. forvalues i = 1/`Ncells' {
+  2.     if mod(`i', 50) == 0 di as text "    cell `i' / `Ncells'"
+  3.     
+.     local a_i = age[`i']
+  4.     local y_i = year[`i']
+  5.     local fy_i = `y_i' - `a_i' + 1
+  6.     local ly_i = `y_i' - 1
+  7.     
+.     preserve
+  8.         use `rets', clear
+  9.         keep if ret_year >= `fy_i' & ret_year <= `ly_i'
+ 10.         gen lag = `y_i' - ret_year
+ 11.         keep lag r
+ 12.         merge 1:1 lag using `basis', keep(match) nogen
+ 13.         
+.         quietly gen r_ksp1 = r * ksp1
+ 14.         quietly gen r_ksp2 = r * ksp2
+ 15.         quietly gen r_ksp3 = r * ksp3
+ 16.         
+.         quietly summ r_ksp1, meanonly
+ 17.         local sp1_sum = r(sum)
+ 18.         quietly summ r_ksp2, meanonly
+ 19.         local sp2_sum = r(sum)
+ 20.         quietly summ r_ksp3, meanonly
+ 21.         local sp3_sum = r(sum)
+ 22.     restore
+ 23.     
+.     quietly replace exp_sp1 = `sp1_sum' in `i'
+ 24.     quietly replace exp_sp2 = `sp2_sum' in `i'
+ 25.     quietly replace exp_sp3 = `sp3_sum' in `i'
+ 26. }
+(115 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                39  
+    -----------------------------------------
+(104 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                50  
+    -----------------------------------------
+(127 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                27  
+    -----------------------------------------
+(123 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                31  
+    -----------------------------------------
+(122 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                32  
+    -----------------------------------------
+(103 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                51  
+    -----------------------------------------
+(120 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                34  
+    -----------------------------------------
+(128 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                26  
+    -----------------------------------------
+(112 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                42  
+    -----------------------------------------
+(99 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                55  
+    -----------------------------------------
+(85 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                69  
+    -----------------------------------------
+(105 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                49  
+    -----------------------------------------
+(80 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                74  
+    -----------------------------------------
+(91 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                63  
+    -----------------------------------------
+(117 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                37  
+    -----------------------------------------
+(125 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                29  
+    -----------------------------------------
+(93 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                61  
+    -----------------------------------------
+(114 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                40  
+    -----------------------------------------
+(86 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                68  
+    -----------------------------------------
+(124 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                30  
+    -----------------------------------------
+(108 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                46  
+    -----------------------------------------
+(87 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                67  
+    -----------------------------------------
+(98 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                56  
+    -----------------------------------------
+(130 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                24  
+    -----------------------------------------
+(100 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                54  
+    -----------------------------------------
+(119 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                35  
+    -----------------------------------------
+(90 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                64  
+    -----------------------------------------
+(95 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                59  
+    -----------------------------------------
+(82 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                72  
+    -----------------------------------------
+(84 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                70  
+    -----------------------------------------
+(96 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                58  
+    -----------------------------------------
+(121 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                33  
+    -----------------------------------------
+(118 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                36  
+    -----------------------------------------
+(101 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                53  
+    -----------------------------------------
+(88 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                66  
+    -----------------------------------------
+(109 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                45  
+    -----------------------------------------
+(113 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                41  
+    -----------------------------------------
+(94 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                60  
+    -----------------------------------------
+(110 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                44  
+    -----------------------------------------
+(129 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                25  
+    -----------------------------------------
+(116 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                38  
+    -----------------------------------------
+(97 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                57  
+    -----------------------------------------
+(126 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                28  
+    -----------------------------------------
+(83 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                71  
+    -----------------------------------------
+(89 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                65  
+    -----------------------------------------
+(92 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                62  
+    -----------------------------------------
+(107 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                47  
+    -----------------------------------------
+(106 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                48  
+    -----------------------------------------
+(111 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                43  
+    -----------------------------------------
+    cell 50 / 561
+(102 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                52  
+    -----------------------------------------
+(81 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                73  
+    -----------------------------------------
+(116 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                38  
+    -----------------------------------------
+(103 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                51  
+    -----------------------------------------
+(112 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                42  
+    -----------------------------------------
+(109 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                45  
+    -----------------------------------------
+(86 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                68  
+    -----------------------------------------
+(108 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                46  
+    -----------------------------------------
+(105 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                49  
+    -----------------------------------------
+(96 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                58  
+    -----------------------------------------
+(85 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                69  
+    -----------------------------------------
+(123 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                31  
+    -----------------------------------------
+(95 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                59  
+    -----------------------------------------
+(97 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                57  
+    -----------------------------------------
+(98 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                56  
+    -----------------------------------------
+(114 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                40  
+    -----------------------------------------
+(94 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                60  
+    -----------------------------------------
+(106 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                48  
+    -----------------------------------------
+(125 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                29  
+    -----------------------------------------
+(113 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                41  
+    -----------------------------------------
+(127 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                27  
+    -----------------------------------------
+(92 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                62  
+    -----------------------------------------
+(118 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                36  
+    -----------------------------------------
+(84 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                70  
+    -----------------------------------------
+(110 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                44  
+    -----------------------------------------
+(88 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                66  
+    -----------------------------------------
+(111 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                43  
+    -----------------------------------------
+(128 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                26  
+    -----------------------------------------
+(83 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                71  
+    -----------------------------------------
+(87 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                67  
+    -----------------------------------------
+(104 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                50  
+    -----------------------------------------
+(107 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                47  
+    -----------------------------------------
+(100 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                54  
+    -----------------------------------------
+(93 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                61  
+    -----------------------------------------
+(82 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                72  
+    -----------------------------------------
+(117 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                37  
+    -----------------------------------------
+(101 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                53  
+    -----------------------------------------
+(81 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                73  
+    -----------------------------------------
+(102 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                52  
+    -----------------------------------------
+(91 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                63  
+    -----------------------------------------
+(122 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                32  
+    -----------------------------------------
+(115 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                39  
+    -----------------------------------------
+(90 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                64  
+    -----------------------------------------
+(80 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                74  
+    -----------------------------------------
+(124 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                30  
+    -----------------------------------------
+(120 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                34  
+    -----------------------------------------
+(126 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                28  
+    -----------------------------------------
+(99 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                55  
+    -----------------------------------------
+(89 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                65  
+    -----------------------------------------
+(119 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                35  
+    -----------------------------------------
+    cell 100 / 561
+(129 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                25  
+    -----------------------------------------
+(121 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                33  
+    -----------------------------------------
+(130 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                24  
+    -----------------------------------------
+(80 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                74  
+    -----------------------------------------
+(127 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                27  
+    -----------------------------------------
+(110 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                44  
+    -----------------------------------------
+(124 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                30  
+    -----------------------------------------
+(101 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                53  
+    -----------------------------------------
+(120 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                34  
+    -----------------------------------------
+(118 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                36  
+    -----------------------------------------
+(121 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                33  
+    -----------------------------------------
+(84 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                70  
+    -----------------------------------------
+(81 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                73  
+    -----------------------------------------
+(83 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                71  
+    -----------------------------------------
+(128 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                26  
+    -----------------------------------------
+(107 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                47  
+    -----------------------------------------
+(123 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                31  
+    -----------------------------------------
+(108 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                46  
+    -----------------------------------------
+(112 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                42  
+    -----------------------------------------
+(111 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                43  
+    -----------------------------------------
+(115 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                39  
+    -----------------------------------------
+(94 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                60  
+    -----------------------------------------
+(100 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                54  
+    -----------------------------------------
+(106 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                48  
+    -----------------------------------------
+(91 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                63  
+    -----------------------------------------
+(90 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                64  
+    -----------------------------------------
+(93 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                61  
+    -----------------------------------------
+(102 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                52  
+    -----------------------------------------
+(129 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                25  
+    -----------------------------------------
+(89 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                65  
+    -----------------------------------------
+(119 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                35  
+    -----------------------------------------
+(104 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                50  
+    -----------------------------------------
+(95 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                59  
+    -----------------------------------------
+(96 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                58  
+    -----------------------------------------
+(125 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                29  
+    -----------------------------------------
+(86 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                68  
+    -----------------------------------------
+(105 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                49  
+    -----------------------------------------
+(113 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                41  
+    -----------------------------------------
+(122 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                32  
+    -----------------------------------------
+(114 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                40  
+    -----------------------------------------
+(98 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                56  
+    -----------------------------------------
+(99 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                55  
+    -----------------------------------------
+(117 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                37  
+    -----------------------------------------
+(97 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                57  
+    -----------------------------------------
+(88 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                66  
+    -----------------------------------------
+(116 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                38  
+    -----------------------------------------
+(87 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                67  
+    -----------------------------------------
+(103 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                51  
+    -----------------------------------------
+(82 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                72  
+    -----------------------------------------
+(109 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                45  
+    -----------------------------------------
+    cell 150 / 561
+(85 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                69  
+    -----------------------------------------
+(92 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                62  
+    -----------------------------------------
+(126 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                28  
+    -----------------------------------------
+(130 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                24  
+    -----------------------------------------
+(90 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                64  
+    -----------------------------------------
+(93 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                61  
+    -----------------------------------------
+(97 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                57  
+    -----------------------------------------
+(104 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                50  
+    -----------------------------------------
+(113 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                41  
+    -----------------------------------------
+(102 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                52  
+    -----------------------------------------
+(106 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                48  
+    -----------------------------------------
+(111 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                43  
+    -----------------------------------------
+(85 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                69  
+    -----------------------------------------
+(128 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                26  
+    -----------------------------------------
+(100 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                54  
+    -----------------------------------------
+(109 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                45  
+    -----------------------------------------
+(114 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                40  
+    -----------------------------------------
+(112 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                42  
+    -----------------------------------------
+(117 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                37  
+    -----------------------------------------
+(110 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                44  
+    -----------------------------------------
+(120 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                34  
+    -----------------------------------------
+(125 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                29  
+    -----------------------------------------
+(129 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                25  
+    -----------------------------------------
+(95 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                59  
+    -----------------------------------------
+(98 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                56  
+    -----------------------------------------
+(116 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                38  
+    -----------------------------------------
+(84 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                70  
+    -----------------------------------------
+(105 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                49  
+    -----------------------------------------
+(122 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                32  
+    -----------------------------------------
+(94 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                60  
+    -----------------------------------------
+(118 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                36  
+    -----------------------------------------
+(115 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                39  
+    -----------------------------------------
+(99 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                55  
+    -----------------------------------------
+(87 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                67  
+    -----------------------------------------
+(119 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                35  
+    -----------------------------------------
+(130 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                24  
+    -----------------------------------------
+(121 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                33  
+    -----------------------------------------
+(103 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                51  
+    -----------------------------------------
+(82 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                72  
+    -----------------------------------------
+(108 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                46  
+    -----------------------------------------
+(88 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                66  
+    -----------------------------------------
+(86 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                68  
+    -----------------------------------------
+(81 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                73  
+    -----------------------------------------
+(96 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                58  
+    -----------------------------------------
+(83 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                71  
+    -----------------------------------------
+(89 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                65  
+    -----------------------------------------
+(92 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                62  
+    -----------------------------------------
+(101 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                53  
+    -----------------------------------------
+(123 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                31  
+    -----------------------------------------
+(126 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                28  
+    -----------------------------------------
+    cell 200 / 561
+(107 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                47  
+    -----------------------------------------
+(91 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                63  
+    -----------------------------------------
+(127 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                27  
+    -----------------------------------------
+(124 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                30  
+    -----------------------------------------
+(80 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                74  
+    -----------------------------------------
+(108 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                46  
+    -----------------------------------------
+(97 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                57  
+    -----------------------------------------
+(90 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                64  
+    -----------------------------------------
+(116 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                38  
+    -----------------------------------------
+(106 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                48  
+    -----------------------------------------
+(123 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                31  
+    -----------------------------------------
+(87 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                67  
+    -----------------------------------------
+(99 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                55  
+    -----------------------------------------
+(114 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                40  
+    -----------------------------------------
+(126 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                28  
+    -----------------------------------------
+(92 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                62  
+    -----------------------------------------
+(110 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                44  
+    -----------------------------------------
+(83 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                71  
+    -----------------------------------------
+(105 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                49  
+    -----------------------------------------
+(130 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                24  
+    -----------------------------------------
+(124 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                30  
+    -----------------------------------------
+(104 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                50  
+    -----------------------------------------
+(119 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                35  
+    -----------------------------------------
+(95 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                59  
+    -----------------------------------------
+(102 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                52  
+    -----------------------------------------
+(82 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                72  
+    -----------------------------------------
+(107 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                47  
+    -----------------------------------------
+(91 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                63  
+    -----------------------------------------
+(98 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                56  
+    -----------------------------------------
+(122 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                32  
+    -----------------------------------------
+(96 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                58  
+    -----------------------------------------
+(101 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                53  
+    -----------------------------------------
+(115 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                39  
+    -----------------------------------------
+(111 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                43  
+    -----------------------------------------
+(94 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                60  
+    -----------------------------------------
+(85 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                69  
+    -----------------------------------------
+(100 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                54  
+    -----------------------------------------
+(84 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                70  
+    -----------------------------------------
+(120 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                34  
+    -----------------------------------------
+(113 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                41  
+    -----------------------------------------
+(121 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                33  
+    -----------------------------------------
+(81 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                73  
+    -----------------------------------------
+(117 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                37  
+    -----------------------------------------
+(93 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                61  
+    -----------------------------------------
+(103 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                51  
+    -----------------------------------------
+(125 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                29  
+    -----------------------------------------
+(86 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                68  
+    -----------------------------------------
+(127 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                27  
+    -----------------------------------------
+(112 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                42  
+    -----------------------------------------
+(80 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                74  
+    -----------------------------------------
+    cell 250 / 561
+(118 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                36  
+    -----------------------------------------
+(129 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                25  
+    -----------------------------------------
+(109 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                45  
+    -----------------------------------------
+(88 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                66  
+    -----------------------------------------
+(128 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                26  
+    -----------------------------------------
+(89 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                65  
+    -----------------------------------------
+(110 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                44  
+    -----------------------------------------
+(103 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                51  
+    -----------------------------------------
+(99 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                55  
+    -----------------------------------------
+(95 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                59  
+    -----------------------------------------
+(116 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                38  
+    -----------------------------------------
+(92 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                62  
+    -----------------------------------------
+(120 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                34  
+    -----------------------------------------
+(98 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                56  
+    -----------------------------------------
+(101 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                53  
+    -----------------------------------------
+(81 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                73  
+    -----------------------------------------
+(122 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                32  
+    -----------------------------------------
+(83 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                71  
+    -----------------------------------------
+(104 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                50  
+    -----------------------------------------
+(125 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                29  
+    -----------------------------------------
+(80 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                74  
+    -----------------------------------------
+(115 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                39  
+    -----------------------------------------
+(93 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                61  
+    -----------------------------------------
+(112 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                42  
+    -----------------------------------------
+(96 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                58  
+    -----------------------------------------
+(105 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                49  
+    -----------------------------------------
+(102 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                52  
+    -----------------------------------------
+(89 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                65  
+    -----------------------------------------
+(113 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                41  
+    -----------------------------------------
+(111 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                43  
+    -----------------------------------------
+(124 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                30  
+    -----------------------------------------
+(108 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                46  
+    -----------------------------------------
+(88 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                66  
+    -----------------------------------------
+(86 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                68  
+    -----------------------------------------
+(84 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                70  
+    -----------------------------------------
+(129 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                25  
+    -----------------------------------------
+(97 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                57  
+    -----------------------------------------
+(94 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                60  
+    -----------------------------------------
+(121 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                33  
+    -----------------------------------------
+(114 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                40  
+    -----------------------------------------
+(85 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                69  
+    -----------------------------------------
+(100 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                54  
+    -----------------------------------------
+(126 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                28  
+    -----------------------------------------
+(109 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                45  
+    -----------------------------------------
+(118 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                36  
+    -----------------------------------------
+(107 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                47  
+    -----------------------------------------
+(119 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                35  
+    -----------------------------------------
+(82 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                72  
+    -----------------------------------------
+(117 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                37  
+    -----------------------------------------
+(123 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                31  
+    -----------------------------------------
+    cell 300 / 561
+(106 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                48  
+    -----------------------------------------
+(127 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                27  
+    -----------------------------------------
+(91 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                63  
+    -----------------------------------------
+(128 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                26  
+    -----------------------------------------
+(130 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                24  
+    -----------------------------------------
+(90 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                64  
+    -----------------------------------------
+(87 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                67  
+    -----------------------------------------
+(108 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                46  
+    -----------------------------------------
+(99 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                55  
+    -----------------------------------------
+(105 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                49  
+    -----------------------------------------
+(94 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                60  
+    -----------------------------------------
+(129 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                25  
+    -----------------------------------------
+(93 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                61  
+    -----------------------------------------
+(106 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                48  
+    -----------------------------------------
+(90 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                64  
+    -----------------------------------------
+(115 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                39  
+    -----------------------------------------
+(101 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                53  
+    -----------------------------------------
+(125 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                29  
+    -----------------------------------------
+(122 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                32  
+    -----------------------------------------
+(112 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                42  
+    -----------------------------------------
+(126 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                28  
+    -----------------------------------------
+(95 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                59  
+    -----------------------------------------
+(103 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                51  
+    -----------------------------------------
+(86 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                68  
+    -----------------------------------------
+(98 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                56  
+    -----------------------------------------
+(107 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                47  
+    -----------------------------------------
+(111 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                43  
+    -----------------------------------------
+(110 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                44  
+    -----------------------------------------
+(116 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                38  
+    -----------------------------------------
+(109 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                45  
+    -----------------------------------------
+(104 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                50  
+    -----------------------------------------
+(88 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                66  
+    -----------------------------------------
+(120 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                34  
+    -----------------------------------------
+(119 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                35  
+    -----------------------------------------
+(89 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                65  
+    -----------------------------------------
+(87 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                67  
+    -----------------------------------------
+(127 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                27  
+    -----------------------------------------
+(102 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                52  
+    -----------------------------------------
+(121 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                33  
+    -----------------------------------------
+(97 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                57  
+    -----------------------------------------
+(130 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                24  
+    -----------------------------------------
+(114 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                40  
+    -----------------------------------------
+(113 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                41  
+    -----------------------------------------
+(84 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                70  
+    -----------------------------------------
+(128 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                26  
+    -----------------------------------------
+(96 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                58  
+    -----------------------------------------
+(100 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                54  
+    -----------------------------------------
+(91 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                63  
+    -----------------------------------------
+(123 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                31  
+    -----------------------------------------
+(83 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                71  
+    -----------------------------------------
+    cell 350 / 561
+(118 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                36  
+    -----------------------------------------
+(85 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                69  
+    -----------------------------------------
+(124 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                30  
+    -----------------------------------------
+(81 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                73  
+    -----------------------------------------
+(92 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                62  
+    -----------------------------------------
+(117 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                37  
+    -----------------------------------------
+(82 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                72  
+    -----------------------------------------
+(80 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                74  
+    -----------------------------------------
+(80 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                74  
+    -----------------------------------------
+(96 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                58  
+    -----------------------------------------
+(92 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                62  
+    -----------------------------------------
+(105 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                49  
+    -----------------------------------------
+(87 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                67  
+    -----------------------------------------
+(102 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                52  
+    -----------------------------------------
+(113 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                41  
+    -----------------------------------------
+(83 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                71  
+    -----------------------------------------
+(88 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                66  
+    -----------------------------------------
+(99 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                55  
+    -----------------------------------------
+(91 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                63  
+    -----------------------------------------
+(123 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                31  
+    -----------------------------------------
+(95 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                59  
+    -----------------------------------------
+(129 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                25  
+    -----------------------------------------
+(116 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                38  
+    -----------------------------------------
+(93 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                61  
+    -----------------------------------------
+(109 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                45  
+    -----------------------------------------
+(100 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                54  
+    -----------------------------------------
+(89 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                65  
+    -----------------------------------------
+(119 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                35  
+    -----------------------------------------
+(117 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                37  
+    -----------------------------------------
+(110 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                44  
+    -----------------------------------------
+(101 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                53  
+    -----------------------------------------
+(98 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                56  
+    -----------------------------------------
+(118 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                36  
+    -----------------------------------------
+(86 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                68  
+    -----------------------------------------
+(127 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                27  
+    -----------------------------------------
+(128 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                26  
+    -----------------------------------------
+(90 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                64  
+    -----------------------------------------
+(126 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                28  
+    -----------------------------------------
+(94 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                60  
+    -----------------------------------------
+(85 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                69  
+    -----------------------------------------
+(125 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                29  
+    -----------------------------------------
+(112 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                42  
+    -----------------------------------------
+(108 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                46  
+    -----------------------------------------
+(103 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                51  
+    -----------------------------------------
+(130 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                24  
+    -----------------------------------------
+(107 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                47  
+    -----------------------------------------
+(82 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                72  
+    -----------------------------------------
+(120 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                34  
+    -----------------------------------------
+(97 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                57  
+    -----------------------------------------
+(111 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                43  
+    -----------------------------------------
+    cell 400 / 561
+(124 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                30  
+    -----------------------------------------
+(104 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                50  
+    -----------------------------------------
+(106 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                48  
+    -----------------------------------------
+(114 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                40  
+    -----------------------------------------
+(122 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                32  
+    -----------------------------------------
+(115 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                39  
+    -----------------------------------------
+(121 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                33  
+    -----------------------------------------
+(84 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                70  
+    -----------------------------------------
+(81 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                73  
+    -----------------------------------------
+(102 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                52  
+    -----------------------------------------
+(107 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                47  
+    -----------------------------------------
+(98 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                56  
+    -----------------------------------------
+(92 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                62  
+    -----------------------------------------
+(109 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                45  
+    -----------------------------------------
+(120 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                34  
+    -----------------------------------------
+(124 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                30  
+    -----------------------------------------
+(123 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                31  
+    -----------------------------------------
+(105 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                49  
+    -----------------------------------------
+(101 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                53  
+    -----------------------------------------
+(127 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                27  
+    -----------------------------------------
+(106 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                48  
+    -----------------------------------------
+(87 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                67  
+    -----------------------------------------
+(86 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                68  
+    -----------------------------------------
+(93 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                61  
+    -----------------------------------------
+(97 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                57  
+    -----------------------------------------
+(111 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                43  
+    -----------------------------------------
+(114 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                40  
+    -----------------------------------------
+(100 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                54  
+    -----------------------------------------
+(110 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                44  
+    -----------------------------------------
+(104 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                50  
+    -----------------------------------------
+(85 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                69  
+    -----------------------------------------
+(118 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                36  
+    -----------------------------------------
+(122 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                32  
+    -----------------------------------------
+(128 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                26  
+    -----------------------------------------
+(125 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                29  
+    -----------------------------------------
+(95 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                59  
+    -----------------------------------------
+(115 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                39  
+    -----------------------------------------
+(103 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                51  
+    -----------------------------------------
+(112 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                42  
+    -----------------------------------------
+(130 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                24  
+    -----------------------------------------
+(113 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                41  
+    -----------------------------------------
+(80 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                74  
+    -----------------------------------------
+(91 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                63  
+    -----------------------------------------
+(90 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                64  
+    -----------------------------------------
+(121 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                33  
+    -----------------------------------------
+(126 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                28  
+    -----------------------------------------
+(84 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                70  
+    -----------------------------------------
+(81 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                73  
+    -----------------------------------------
+(89 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                65  
+    -----------------------------------------
+(83 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                71  
+    -----------------------------------------
+    cell 450 / 561
+(94 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                60  
+    -----------------------------------------
+(129 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                25  
+    -----------------------------------------
+(119 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                35  
+    -----------------------------------------
+(116 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                38  
+    -----------------------------------------
+(82 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                72  
+    -----------------------------------------
+(99 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                55  
+    -----------------------------------------
+(117 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                37  
+    -----------------------------------------
+(108 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                46  
+    -----------------------------------------
+(88 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                66  
+    -----------------------------------------
+(96 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                58  
+    -----------------------------------------
+(84 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                70  
+    -----------------------------------------
+(125 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                29  
+    -----------------------------------------
+(122 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                32  
+    -----------------------------------------
+(114 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                40  
+    -----------------------------------------
+(130 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                24  
+    -----------------------------------------
+(126 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                28  
+    -----------------------------------------
+(107 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                47  
+    -----------------------------------------
+(93 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                61  
+    -----------------------------------------
+(110 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                44  
+    -----------------------------------------
+(87 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                67  
+    -----------------------------------------
+(91 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                63  
+    -----------------------------------------
+(94 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                60  
+    -----------------------------------------
+(100 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                54  
+    -----------------------------------------
+(128 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                26  
+    -----------------------------------------
+(81 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                73  
+    -----------------------------------------
+(113 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                41  
+    -----------------------------------------
+(105 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                49  
+    -----------------------------------------
+(104 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                50  
+    -----------------------------------------
+(98 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                56  
+    -----------------------------------------
+(115 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                39  
+    -----------------------------------------
+(96 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                58  
+    -----------------------------------------
+(90 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                64  
+    -----------------------------------------
+(97 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                57  
+    -----------------------------------------
+(112 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                42  
+    -----------------------------------------
+(124 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                30  
+    -----------------------------------------
+(111 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                43  
+    -----------------------------------------
+(99 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                55  
+    -----------------------------------------
+(86 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                68  
+    -----------------------------------------
+(123 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                31  
+    -----------------------------------------
+(88 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                66  
+    -----------------------------------------
+(80 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                74  
+    -----------------------------------------
+(108 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                46  
+    -----------------------------------------
+(120 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                34  
+    -----------------------------------------
+(89 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                65  
+    -----------------------------------------
+(102 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                52  
+    -----------------------------------------
+(109 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                45  
+    -----------------------------------------
+(82 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                72  
+    -----------------------------------------
+(127 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                27  
+    -----------------------------------------
+(85 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                69  
+    -----------------------------------------
+(117 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                37  
+    -----------------------------------------
+    cell 500 / 561
+(106 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                48  
+    -----------------------------------------
+(103 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                51  
+    -----------------------------------------
+(95 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                59  
+    -----------------------------------------
+(121 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                33  
+    -----------------------------------------
+(92 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                62  
+    -----------------------------------------
+(101 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                53  
+    -----------------------------------------
+(129 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                25  
+    -----------------------------------------
+(116 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                38  
+    -----------------------------------------
+(118 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                36  
+    -----------------------------------------
+(83 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                71  
+    -----------------------------------------
+(119 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                35  
+    -----------------------------------------
+(80 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                74  
+    -----------------------------------------
+(105 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                49  
+    -----------------------------------------
+(102 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                52  
+    -----------------------------------------
+(126 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                28  
+    -----------------------------------------
+(108 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                46  
+    -----------------------------------------
+(127 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                27  
+    -----------------------------------------
+(103 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                51  
+    -----------------------------------------
+(84 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                70  
+    -----------------------------------------
+(100 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                54  
+    -----------------------------------------
+(93 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                61  
+    -----------------------------------------
+(88 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                66  
+    -----------------------------------------
+(98 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                56  
+    -----------------------------------------
+(89 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                65  
+    -----------------------------------------
+(91 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                63  
+    -----------------------------------------
+(86 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                68  
+    -----------------------------------------
+(97 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                57  
+    -----------------------------------------
+(116 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                38  
+    -----------------------------------------
+(104 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                50  
+    -----------------------------------------
+(92 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                62  
+    -----------------------------------------
+(107 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                47  
+    -----------------------------------------
+(124 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                30  
+    -----------------------------------------
+(120 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                34  
+    -----------------------------------------
+(110 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                44  
+    -----------------------------------------
+(87 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                67  
+    -----------------------------------------
+(99 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                55  
+    -----------------------------------------
+(111 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                43  
+    -----------------------------------------
+(114 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                40  
+    -----------------------------------------
+(94 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                60  
+    -----------------------------------------
+(125 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                29  
+    -----------------------------------------
+(119 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                35  
+    -----------------------------------------
+(96 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                58  
+    -----------------------------------------
+(115 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                39  
+    -----------------------------------------
+(90 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                64  
+    -----------------------------------------
+(101 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                53  
+    -----------------------------------------
+(123 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                31  
+    -----------------------------------------
+(106 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                48  
+    -----------------------------------------
+(95 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                59  
+    -----------------------------------------
+(112 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                42  
+    -----------------------------------------
+(81 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                73  
+    -----------------------------------------
+    cell 550 / 561
+(121 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                33  
+    -----------------------------------------
+(82 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                72  
+    -----------------------------------------
+(85 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                69  
+    -----------------------------------------
+(118 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                36  
+    -----------------------------------------
+(83 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                71  
+    -----------------------------------------
+(113 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                41  
+    -----------------------------------------
+(122 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                32  
+    -----------------------------------------
+(109 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                45  
+    -----------------------------------------
+(129 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                25  
+    -----------------------------------------
+(117 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                37  
+    -----------------------------------------
+(130 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                24  
+    -----------------------------------------
+(128 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                26  
+    -----------------------------------------
+
+. 
+. keep age year exp_sp1 exp_sp2 exp_sp3
+
+. tempfile splinevars
+
+. save `splinevars'
+file C:\Users\chb26\AppData\Local\Temp\ST_7a7c_0000gl.tmp saved as .dta format
+
+. 
+. use `main', clear
+
+. merge m:1 age year using `splinevars', keep(match) nogen
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                           222,368  
+    -----------------------------------------
+
+. 
+. /*==============================================================================
+>     STEP 4: ESTIMATE THE SPLINE MODEL (implicate 1, three samples)
+> ==============================================================================*/
+. 
+. global controls_part "log_income log_income_sq i.year#c.log_liq i.year#c.log_liq_sq i.age educ_hs educ_somecol educ_college married_d kids kids_sq race_white retired self_employed has_db_pension has_dc_pension 
+> i.year"
+
+. 
+. tempname sp_results
+
+. postfile `sp_results' str10 sample b1 se1 b2 se2 b3 se3 ll ///
+>     using "${output}\item4b_spline_results.dta", replace
+
+. 
+. local sample_list "pooled pre post"
+
+. 
+. foreach samp of local sample_list {
+  2.     
+.     if "`samp'" == "pooled" local if_cond "1"
+  3.     if "`samp'" == "pre"    local if_cond "post2008 == 0"
+  4.     if "`samp'" == "post"   local if_cond "post2008 == 1"
+  5.     
+.     di as text _newline "====================================================="
+  6.     di as text "  SAMPLE: `samp'"
+  7.     di as text "====================================================="
+  8.     
+.     quietly probit stock_participation exp_sp1 exp_sp2 exp_sp3 ///
+>         $controls_part if implicate == 1 & `if_cond' [pw=wgt], robust
+  9.     
+.     local b1 = _b[exp_sp1]
+ 10.     local s1 = _se[exp_sp1]
+ 11.     local b2 = _b[exp_sp2]
+ 12.     local s2 = _se[exp_sp2]
+ 13.     local b3 = _b[exp_sp3]
+ 14.     local s3 = _se[exp_sp3]
+ 15.     local ll_sp = e(ll)
+ 16.     
+.     di as text "  beta_1 = " %7.3f `b1' " (" %5.3f `s1' ")  t = " %5.2f `b1'/`s1'
+ 17.     di as text "  beta_2 = " %7.3f `b2' " (" %5.3f `s2' ")  t = " %5.2f `b2'/`s2'
+ 18.     di as text "  beta_3 = " %7.3f `b3' " (" %5.3f `s3' ")  t = " %5.2f `b3'/`s3'
+ 19.     di as text "  LL    = " %10.2f `ll_sp'
+ 20.     
+.     * Joint Wald test of all three spline coefficients
+.     quietly test exp_sp1 exp_sp2 exp_sp3
+ 21.     di as text "  Joint test (all 3 = 0): chi2(" r(df) ") = " %7.2f r(chi2) ///
+>         "  p = " %5.4f r(p)
+ 22.     
+.     post `sp_results' ("`samp'") (`b1') (`s1') (`b2') (`s2') (`b3') (`s3') (`ll_sp')
+ 23. }
+
+=====================================================
+  SAMPLE: pooled
+=====================================================
+  beta_1 =   0.001 (0.002)  t =  0.52
+  beta_2 =  -0.005 (0.007)  t = -0.76
+  beta_3 =   0.034 (0.044)  t =  0.76
+  LL    =  -7.84e+07
+  Joint test (all 3 = 0): chi2(3) =    0.95  p = 0.8142
+
+=====================================================
+  SAMPLE: pre
+=====================================================
+  beta_1 =   0.002 (0.002)  t =  1.00
+  beta_2 =  -0.015 (0.009)  t = -1.62
+  beta_3 =   0.097 (0.061)  t =  1.59
+  LL    =  -4.84e+07
+  Joint test (all 3 = 0): chi2(3) =    3.79  p = 0.2847
+
+=====================================================
+  SAMPLE: post
+=====================================================
+  beta_1 =  -0.003 (0.005)  t = -0.64
+  beta_2 =   0.015 (0.014)  t =  1.05
+  beta_3 =  -0.075 (0.080)  t = -0.93
+  LL    =  -2.97e+07
+  Joint test (all 3 = 0): chi2(3) =    4.04  p = 0.2574
+
+. 
+. postclose `sp_results'
+
+. 
+. /*==============================================================================
+>     STEP 5: CONSTRUCT IMPLIED w_hat(k) FROM COEFFICIENTS
+>     
+>     For each sample, compute w_hat(k) = b1 * basis_1(k) + b2 * basis_2(k) + b3 * basis_3(k)
+>     over k = 1..74. Normalise so that max = 1 for easy visual comparison with
+>     the M&N power function.
+> ==============================================================================*/
+. 
+. * Rename lag->k in basis file so the merge key matches
+. use `basis', clear
+
+. rename lag k
+
+. tempfile basis2
+
+. save `basis2'
+file C:\Users\chb26\AppData\Local\Temp\ST_7a7c_0000gm.tmp saved as .dta format
+
+. 
+. use "${output}\item4b_spline_results.dta", clear
+
+. expand 74
+(219 observations created)
+
+. bysort sample: gen k = _n
+
+. merge m:1 k using `basis2', keep(match) nogen
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                               222  
+    -----------------------------------------
+
+. 
+. gen w_hat = b1 * ksp1 + b2 * ksp2 + b3 * ksp3
+
+. 
+. /*==============================================================================
+>     STEP 6: COMPUTE M&N POWER FUNCTION ON SAME GRID
+>     
+>     For visual comparison. Use a representative "age" = 50, lag k = 1..49.
+>     Power weights: w(k, lambda) = (age - k)^lambda / sum
+> ==============================================================================*/
+. 
+. gen w_power_pooled = .
+(222 missing values generated)
+
+. gen w_power_pre    = .
+(222 missing values generated)
+
+. gen w_power_post   = .
+(222 missing values generated)
+
+. 
+. * age = 50 means max k = 49. For k > 49, set to missing / zero.
+. local age_ref = 50
+
+. 
+. local lam_pool = 1.0
+
+. local lam_pre  = 1.2
+
+. local lam_post = 0.0
+
+. 
+. * Compute denominator for each lambda
+. scalar denom_pooled = 0
+
+. scalar denom_pre    = 0
+
+. scalar denom_post   = 0
+
+. forvalues k = 1/`=`age_ref' - 1' {
+  2.     scalar denom_pooled = denom_pooled + (`age_ref' - `k')^`lam_pool'
+  3.     scalar denom_pre    = denom_pre    + (`age_ref' - `k')^`lam_pre'
+  4.     scalar denom_post   = denom_post   + (`age_ref' - `k')^`lam_post'
+  5. }
+
+. 
+. replace w_power_pooled = ((`age_ref' - k)^`lam_pool') / denom_pooled if k >= 1 & k <= `age_ref' - 1
+(147 real changes made)
+
+. replace w_power_pre    = ((`age_ref' - k)^`lam_pre' ) / denom_pre    if k >= 1 & k <= `age_ref' - 1
+(147 real changes made)
+
+. replace w_power_post   = ((`age_ref' - k)^`lam_post') / denom_post   if k >= 1 & k <= `age_ref' - 1
+(147 real changes made)
+
+. 
+. * Normalise w_hat so that mean matches the power function mean over the shared support
+. * (this makes visual comparison about SHAPE not SCALE)
+. bysort sample: egen w_hat_sum = total(w_hat) if k <= `age_ref' - 1
+(75 missing values generated)
+
+. replace w_hat = w_hat / w_hat_sum if k <= `age_ref' - 1
+(147 real changes made)
+
+. 
+. keep sample k w_hat w_power_pooled w_power_pre w_power_post
+
+. save "${output}\item4b_spline_weights.dta", replace
+file C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\item4b_spline_weights.dta saved
+
+. 
+. /*==============================================================================
+>     STEP 7: PLOT w_hat(k) VS POWER-FUNCTION w(k) BY SAMPLE
+> ==============================================================================*/
+. 
+. use "${output}\item4b_spline_weights.dta", clear
+
+. keep if k <= 49
+(75 observations deleted)
+
+. 
+. * Plot each sample's w_hat against its corresponding power-function baseline.
+. * Build three figures, one per sample, then combine.
+. 
+. foreach samp in pooled pre post {
+  2.     
+.     if "`samp'" == "pooled" local lam_ref = 1.0
+  3.     if "`samp'" == "pre"    local lam_ref = 1.2
+  4.     if "`samp'" == "post"   local lam_ref = 0.0
+  5.     
+.     local w_ref "w_power_`samp'"
+  6.     
+.     preserve
+  7.         keep if sample == "`samp'"
+  8.         
+.         twoway (connected w_hat k, ///
+>                 lcolor(navy) mcolor(navy) msymbol(circle) msize(tiny) lwidth(medthick)) ///
+>                (connected `w_ref' k, ///
+>                 lcolor(cranberry) mcolor(cranberry) msymbol(triangle) msize(tiny) ///
+>                 lwidth(medthick) lpattern(dash)), ///
+>             title("") ///
+>             ytitle("Weight (normalised)", size(medsmall)) ///
+>             xtitle("Lag k (years before survey)", size(medsmall)) ///
+>             xlabel(1 10 20 30 40 49, labsize(small)) ///
+>             ylabel(, labsize(small) angle(horizontal) ///
+>                 format(%5.3f) grid glcolor(gs14) glpattern(solid)) ///
+>             legend(order(1 "Spline estimate" ///
+>                          2 "M&N power ({&lambda} = `lam_ref')") ///
+>                 rows(1) size(small) region(lcolor(white)) ring(0) position(2)) ///
+>             note("Notes: Spline-estimated weighting function w_hat(k) compared to M&N power weighting. Sample: `samp'. age = 50.", ///
+>                  size(vsmall) color(gs6)) ///
+>             graphregion(color(white) margin(small)) ///
+>             plotregion(color(white) margin(medsmall)) ///
+>             saving("${output}\item4b_spline_weights_`samp'", replace)
+  9.     restore
+ 10. }
+(98 observations deleted)
+(file C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\item4b_spline_weights_pooled.gph not found)
+file C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\item4b_spline_weights_pooled.gph saved
+(98 observations deleted)
+(file C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\item4b_spline_weights_pre.gph not found)
+file C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\item4b_spline_weights_pre.gph saved
+(98 observations deleted)
+(file C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\item4b_spline_weights_post.gph not found)
+file C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\item4b_spline_weights_post.gph saved
+
+. 
+. graph combine ///
+>     "${output}\item4b_spline_weights_pooled" ///
+>     "${output}\item4b_spline_weights_pre" ///
+>     "${output}\item4b_spline_weights_post", ///
+>     cols(1) ///
+>     graphregion(color(white) margin(small)) ///
+>     title("Spline vs Power-Function Weights, by Sample", size(medium))
+
+. graph export "${output}\item4b_spline_weights.png", replace width(2400)
+(file C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\item4b_spline_weights.png not found)
+file C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\item4b_spline_weights.png saved as PNG format
+
+. 
+. timer off 99
+
+. quietly timer list 99
+
+. di as text _newline "====================================================="
+
+=====================================================
+
+. di as text "  ITEM 4b COMPLETE"
+  ITEM 4b COMPLETE
+
+. di as text "  Total runtime: " %6.1f r(t99) " seconds"
+  Total runtime:   15.7 seconds
+
+. di as text "====================================================="
+=====================================================
+
+. 
+. log close
+      name:  <unnamed>
+       log:  C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\item4b_spline.log
+  log type:  text
+ closed on:  23 Apr 2026, 21:35:51
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

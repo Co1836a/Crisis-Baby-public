@@ -1,0 +1,316 @@
+--------------------------------------------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  C:\Users\chb26\OneDrive\Desktop\EME\Output\table1_summary_stats.log
+  log type:  text
+ opened on:  24 Mar 2026, 16:40:37
+
+. 
+. di as text _newline "============================================================"
+
+============================================================
+
+. di as text "    TABLE 1: SUMMARY STATISTICS (M&N Table I Replication)"
+    TABLE 1: SUMMARY STATISTICS (M&N Table I Replication)
+
+. di as text "    Sample: SCF 1989-2019, Household heads aged 25-75"
+    Sample: SCF 1989-2019, Household heads aged 25-75
+
+. di as text "============================================================"
+============================================================
+
+. 
+. *--- PANEL A: ALL HOUSEHOLDS ---
+. 
+. di as text _newline "============================================================"
+
+============================================================
+
+. di as text "    PANEL A: ALL HOUSEHOLDS"
+    PANEL A: ALL HOUSEHOLDS
+
+. di as text "============================================================"
+============================================================
+
+. 
+. di as text _newline "--- Age ---"
+
+--- Age ---
+
+. _pctile age [aw=wgt], p(10 50 90)
+
+. di as text "  p10=" %4.0f r(r1) "  p50=" %4.0f r(r2) "  p90=" %4.0f r(r3)
+  p10=  30  p50=  48  p90=  68
+
+. quietly summarize age [aw=wgt]
+
+. di as text "  Mean=" %5.1f r(mean) "  SD=" %5.1f r(sd) "  N=" r(N)
+  Mean= 48.4  SD= 13.8  N=44473
+
+. 
+. di as text _newline "--- Liquid Assets (Real 2019 $) ---"
+
+--- Liquid Assets (Real 2019 $) ---
+
+. _pctile real_liq [aw=wgt], p(10 50 90)
+
+. di as text "  p10=" %12.0fc r(r1) "  p50=" %12.0fc r(r2) "  p90=" %12.0fc r(r3)
+  p10=         398  p50=       7,469  p90=      90,661
+
+. quietly summarize real_liq [aw=wgt]
+
+. di as text "  Mean=" %12.0fc r(mean) "  SD=" %12.0fc r(sd)
+  Mean=      39,303  SD=     100,104
+
+. 
+. di as text _newline "--- Total Financial Assets (Real 2019 $) ---"
+
+--- Total Financial Assets (Real 2019 $) ---
+
+. _pctile real_fin [aw=wgt], p(10 50 90)
+
+. di as text "  p10=" %12.0fc r(r1) "  p50=" %12.0fc r(r2) "  p90=" %12.0fc r(r3)
+  p10=         865  p50=      50,151  p90=     788,163
+
+. quietly summarize real_fin [aw=wgt]
+
+. di as text "  Mean=" %12.0fc r(mean) "  SD=" %12.0fc r(sd)
+  Mean=     411,947  SD=   2,598,218
+
+. 
+. di as text _newline "--- Income (Real 2019 $) ---"
+
+--- Income (Real 2019 $) ---
+
+. _pctile real_income [aw=wgt], p(10 50 90)
+
+. di as text "  p10=" %12.0fc r(r1) "  p50=" %12.0fc r(r2) "  p90=" %12.0fc r(r3)
+  p10=      29,506  p50=     101,573  p90=     290,208
+
+. quietly summarize real_income [aw=wgt]
+
+. di as text "  Mean=" %12.0fc r(mean) "  SD=" %12.0fc r(sd)
+  Mean=     149,099  SD=     172,111
+
+. 
+. di as text _newline "--- Stock Market Participation ---"
+
+--- Stock Market Participation ---
+
+. quietly summarize stock_participation [aw=wgt]
+
+. di as text "  Mean=" %6.3f r(mean) "  (M&N 1960-2007: 0.342)"
+  Mean= 0.541  (M&N 1960-2007: 0.342)
+
+. 
+. di as text _newline "--- Taxable Stock Participation ---"
+
+--- Taxable Stock Participation ---
+
+. quietly summarize taxable_participation [aw=wgt]
+
+. di as text "  Mean=" %6.3f r(mean)
+  Mean= 0.245
+
+. 
+. di as text _newline "--- Retirement Stock Participation ---"
+
+--- Retirement Stock Participation ---
+
+. quietly summarize retirement_participation [aw=wgt]
+
+. di as text "  Mean=" %6.3f r(mean)
+  Mean= 0.499
+
+. 
+. di as text _newline "--- Risk Tolerance (1=Low, 4=High) ---"
+
+--- Risk Tolerance (1=Low, 4=High) ---
+
+. _pctile risk_tol [aw=wgt], p(10 50 90)
+
+. di as text "  p10=" %3.1f r(r1) "  p50=" %3.1f r(r2) "  p90=" %3.1f r(r3)
+  p10=1.0  p50=2.0  p90=3.0
+
+. quietly summarize risk_tol [aw=wgt]
+
+. di as text "  Mean=" %5.3f r(mean) "  SD=" %5.3f r(sd)
+  Mean=1.867  SD=0.834
+
+. di as text "  (M&N full sample mean: 1.826)"
+  (M&N full sample mean: 1.826)
+
+. 
+. di as text _newline "--- Experienced Stock Return (lambda=1.5) ---"
+
+--- Experienced Stock Return (lambda=1.5) ---
+
+. _pctile experience_1_5 [aw=wgt], p(10 50 90)
+
+. di as text "  p10=" %6.4f r(r1) "  p50=" %6.4f r(r2) "  p90=" %6.4f r(r3)
+  p10=0.0614  p50=0.0807  p90=0.1047
+
+. quietly summarize experience_1_5 [aw=wgt]
+
+. di as text "  Mean=" %6.4f r(mean) "  SD=" %6.4f r(sd)
+  Mean=0.0812  SD=0.0182
+
+. di as text "  (M&N p10=0.062, p90=0.119)"
+  (M&N p10=0.062, p90=0.119)
+
+. 
+. *--- PANEL B: STOCK MARKET PARTICIPANTS ---
+. 
+. di as text _newline "============================================================"
+
+============================================================
+
+. di as text "    PANEL B: STOCK MARKET PARTICIPANTS"
+    PANEL B: STOCK MARKET PARTICIPANTS
+
+. di as text "============================================================"
+============================================================
+
+. 
+. preserve
+
+. keep if stock_participation == 1
+(16,257 observations deleted)
+
+. 
+. di as text _newline "--- N ---"
+
+--- N ---
+
+. di as text "  Observations: " _N
+  Observations: 28216
+
+. 
+. di as text _newline "--- Liquid Assets (Real 2019 $) ---"
+
+--- Liquid Assets (Real 2019 $) ---
+
+. _pctile real_liq [aw=wgt], p(10 50 90)
+
+. di as text "  p10=" %12.0fc r(r1) "  p50=" %12.0fc r(r2) "  p90=" %12.0fc r(r3)
+  p10=       1,507  p50=      15,214  p90=     145,808
+
+. quietly summarize real_liq [aw=wgt]
+
+. di as text "  Mean=" %12.0fc r(mean) "  (M&N median: $51,567)"
+  Mean=      59,106  (M&N median: $51,567)
+
+. 
+. di as text _newline "--- Income (Real 2019 $) ---"
+
+--- Income (Real 2019 $) ---
+
+. _pctile real_income [aw=wgt], p(10 50 90)
+
+. di as text "  p10=" %12.0fc r(r1) "  p50=" %12.0fc r(r2) "  p90=" %12.0fc r(r3)
+  p10=      54,420  p50=     141,083  p90=     383,647
+
+. quietly summarize real_income [aw=wgt]
+
+. di as text "  Mean=" %12.0fc r(mean)
+  Mean=     200,493
+
+. 
+. di as text _newline "--- Risky Share (Equity / Total Financial Assets) ---"
+
+--- Risky Share (Equity / Total Financial Assets) ---
+
+. _pctile risky_share [aw=wgt], p(10 50 90)
+
+. di as text "  p10=" %6.3f r(r1) "  p50=" %6.3f r(r2) "  p90=" %6.3f r(r3)
+  p10= 0.075  p50= 0.433  p90= 0.880
+
+. quietly summarize risky_share [aw=wgt]
+
+. di as text "  Mean=" %6.3f r(mean) "  SD=" %6.3f r(sd)
+  Mean= 0.450  SD= 0.286
+
+. di as text "  (M&N p10=0.071, p90=0.900)"
+  (M&N p10=0.071, p90=0.900)
+
+. 
+. di as text _newline "--- Risk Tolerance (Participants) ---"
+
+--- Risk Tolerance (Participants) ---
+
+. quietly summarize risk_tol [aw=wgt]
+
+. di as text "  Mean=" %5.3f r(mean) "  (M&N participants: 2.103)"
+  Mean=2.121  (M&N participants: 2.103)
+
+. 
+. di as text _newline "--- Experienced Stock Return (lambda=1.5, Participants) ---"
+
+--- Experienced Stock Return (lambda=1.5, Participants) ---
+
+. _pctile experience_1_5 [aw=wgt], p(10 50 90)
+
+. di as text "  p10=" %6.4f r(r1) "  p50=" %6.4f r(r2) "  p90=" %6.4f r(r3)
+  p10=0.0610  p50=0.0812  p90=0.1073
+
+. quietly summarize experience_1_5 [aw=wgt]
+
+. di as text "  Mean=" %6.4f r(mean) "  SD=" %6.4f r(sd)
+  Mean=0.0821  SD=0.0186
+
+. 
+. restore
+
+. 
+. *--- PARTICIPATION RATES BY YEAR ---
+. 
+. di as text _newline "============================================================"
+
+============================================================
+
+. di as text "    PARTICIPATION RATES BY YEAR (Weighted)"
+    PARTICIPATION RATES BY YEAR (Weighted)
+
+. di as text "============================================================"
+============================================================
+
+. 
+. preserve
+
+. collapse (mean) stock_participation taxable_participation retirement_participation ///
+>     risky_share real_income real_liq [aw=wgt], by(year)
+
+.     
+. format stock_participation taxable_participation retirement_participation risky_share %6.3f
+
+. format real_income real_liq %12.0fc
+
+. 
+. list year stock_participation taxable_participation retirement_participation ///
+>     risky_share real_income real_liq, clean
+
+       year   stock_~n   taxabl~n   retire~n   risky_~e   real_i~e   real_liq  
+  1.   1989      0.390      0.226      0.288      0.124    207,838     48,707  
+  2.   1992      0.441      0.234      0.370      0.166    167,811     39,522  
+  3.   1995      0.484      0.251      0.428      0.216    157,333     31,186  
+  4.   1998      0.573      0.315      0.528      0.285    158,951     38,770  
+  5.   2001      0.608      0.335      0.569      0.326    171,551     43,359  
+  6.   2004      0.575      0.306      0.534      0.273    157,627     42,640  
+  7.   2007      0.602      0.261      0.566      0.280    154,395     36,574  
+  8.   2010      0.560      0.203      0.533      0.243    130,835     38,759  
+  9.   2013      0.553      0.195      0.530      0.247    124,094     36,682  
+ 10.   2016      0.551      0.193      0.530      0.238    123,890     38,959  
+ 11.   2019      0.555      0.203      0.528      0.247    119,719     38,770  
+
+. 
+. export delimited using "${output}\table1_by_year.csv", replace
+file C:\Users\chb26\OneDrive\Desktop\EME\Output\table1_by_year.csv saved
+
+. restore
+
+. 
+. log close
+      name:  <unnamed>
+       log:  C:\Users\chb26\OneDrive\Desktop\EME\Output\table1_summary_stats.log
+  log type:  text
+ closed on:  24 Mar 2026, 16:40:37
+--------------------------------------------------------------------------------------------------------------------

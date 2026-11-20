@@ -1,0 +1,64 @@
+--------------------------------------------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\block_a.log
+  log type:  text
+ opened on:  30 Apr 2026, 10:35:40
+
+. use "${cleaned}\scf_final_grid.dta", clear
+
+. 
+. 
+. /*==============================================================================
+>     STEP 0: KEEP FIRST IMPLICATE
+> ==============================================================================*/
+. 
+. capture drop implicate
+
+. gen implicate = mod(y1, 10)
+
+. keep if implicate == 1
+(177,895 observations deleted)
+
+. drop implicate
+
+. 
+. di as text "Observations (first implicate): " _N
+Observations (first implicate): 44473
+
+. 
+. /*==============================================================================
+>     GRAPH SCHEME: QJE-style academic formatting
+>     
+>     - White background, minimal gridlines
+>     - Serif-adjacent fonts (Stata default maps well to print)
+>     - Restrained colour palette: navy, cranberry
+>     - No boxes around legends or plots
+>     - Thin axes, substantive labels
+> ==============================================================================*/
+. 
+. set scheme s2mono
+
+. graph set window fontface "Times New Roman"
+
+. 
+. /*==============================================================================
+>     STEP 1: PREPARE VARIABLES
+> ==============================================================================*/
+. 
+. gen risk_tol = 5 - risk_tolerance
+
+. label var risk_tol "Risk Tolerance (1=Low, 4=High)"
+
+. 
+. gen age_sq    = age^2
+
+. gen log_liq_sq = log_liq^2
+
+. gen married_d = (married == 1)
+
+. 
+. /*==============================================================================
+>     TABLE 1: SUMMARY STATISTICS
+> ==============================================================================*/
+. 
+. capture log close

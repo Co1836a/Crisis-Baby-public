@@ -1,0 +1,567 @@
+--------------------------------------------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\block_e.log
+  log type:  text
+ opened on:  31 Mar 2026, 14:47:13
+
+. 
+. /*==============================================================================
+>     Load Data and Prepare Variables
+> ==============================================================================*/
+. 
+. use "${cleaned}\scf_final_grid.dta", clear
+
+. 
+. capture drop implicate
+
+. gen implicate = mod(y1, 10)
+
+. 
+. capture drop age_sq log_income_sq log_liq_sq married_d
+
+. gen age_sq       = age^2
+
+. gen log_income_sq = log_income^2
+
+. gen log_liq_sq   = log_liq^2
+
+. gen married_d    = (married == 1)
+
+. 
+. * Controls — no pct_liq_in_dc (mechanically linked to participation)
+. global controls_part "log_income log_income_sq i.year#c.log_liq i.year#c.log_liq_sq i.age educ_hs educ_somecol edu
+> c_college married_d kids kids_sq race_white retired self_employed has_db_pension has_dc_pension i.year"
+
+. 
+. * Quick check of account split variables
+. di as text "=== ACCOUNT SPLIT SUMMARY (implicate 1) ==="
+=== ACCOUNT SPLIT SUMMARY (implicate 1) ===
+
+. summarize stock_participation taxable_participation retirement_participation ///
+>     if implicate == 1 [aw=wgt]
+
+    Variable |     Obs      Weight        Mean   Std. dev.       Min        Max
+-------------+-----------------------------------------------------------------
+stock_part~n |  44,473   192242263     .541122   .4983117          0          1
+taxable_pa~n |  44,473   192242263    .2445349    .429816          0          1
+retirement~n |  44,473   192242263    .4993987   .5000053          0          1
+
+. 
+. /*##############################################################################
+>     PART 1: ACCOUNT SPLIT — TAXABLE vs RETIREMENT PARTICIPATION
+>     
+>     Hypothesis: Experience effect should be STRONGER for taxable participation
+>     (active decisions) than for retirement participation (auto-enrolment).
+>     
+>     If auto-enrolment is diluting the experience effect post-2008, we should
+>     see: beta_taxable >> beta_retirement
+> ##############################################################################*/
+. 
+. di as text _newline "=========================================================="
+
+==========================================================
+
+. di as text "    PART 1: ACCOUNT SPLIT (Taxable vs Retirement)"
+    PART 1: ACCOUNT SPLIT (Taxable vs Retirement)
+
+. di as text "=========================================================="
+==========================================================
+
+. 
+. * --- A. TOTAL participation (baseline, for comparison) ---
+. di as text _newline "--- A. Total Participation (baseline) ---"
+
+--- A. Total Participation (baseline) ---
+
+. 
+. matrix b_total = J(5, 1, .)
+
+. matrix v_total = J(5, 1, .)
+
+. 
+. forvalues m = 1/5 {
+  2.     quietly probit stock_participation experience_1 ///
+>         $controls_part if implicate == `m' [pw=wgt], robust
+  3.     
+.     matrix b_total[`m', 1] = _b[experience_1]
+  4.     matrix v_total[`m', 1] = (_se[experience_1])^2
+  5.     
+.     if `m' == 1 {
+  6.         est store total_imp1
+  7.         local N_total = e(N)
+  8.     }
+  9. }
+
+. 
+. mata {
+>     b = st_matrix("b_total")
+>     v = st_matrix("v_total")
+>     b_bar = mean(b)
+>     W = mean(v)
+>     B = variance(b)
+>     V_total = W + (1 + 1/5) * B
+>     se_total = sqrt(V_total)
+>     st_local("b_total_final", strofreal(b_bar))
+>     st_local("se_total_final", strofreal(se_total))
+>     st_local("t_total_final", strofreal(b_bar / se_total))
+> }
+
+. 
+. di as text "  Total: beta = `b_total_final'  se = `se_total_final'  t = `t_total_final'"
+  Total: beta = 7.990977  se = 1.688806  t = 4.731732
+
+. 
+. * --- B. TAXABLE participation ---
+. di as text _newline "--- B. Taxable Participation Only ---"
+
+--- B. Taxable Participation Only ---
+
+. 
+. matrix b_tax = J(5, 1, .)
+
+. matrix v_tax = J(5, 1, .)
+
+. 
+. forvalues m = 1/5 {
+  2.     quietly probit taxable_participation experience_1 ///
+>         $controls_part if implicate == `m' [pw=wgt], robust
+  3.     
+.     matrix b_tax[`m', 1] = _b[experience_1]
+  4.     matrix v_tax[`m', 1] = (_se[experience_1])^2
+  5.     
+.     if `m' == 1 {
+  6.         est store taxable_imp1
+  7.         local N_tax = e(N)
+  8.     }
+  9.     
+.     di as text "  Implicate `m': beta = " %7.3f _b[experience_1] ///
+>         "  se = " %6.3f _se[experience_1]
+ 10. }
+  Implicate 1: beta =   3.212  se =  1.674
+  Implicate 2: beta =   3.213  se =  1.671
+  Implicate 3: beta =   3.065  se =  1.674
+  Implicate 4: beta =   3.442  se =  1.674
+  Implicate 5: beta =   3.483  se =  1.674
+
+. 
+. mata {
+>     b = st_matrix("b_tax")
+>     v = st_matrix("v_tax")
+>     b_bar = mean(b)
+>     W = mean(v)
+>     B = variance(b)
+>     V_total = W + (1 + 1/5) * B
+>     se_total = sqrt(V_total)
+>     st_local("b_tax_final", strofreal(b_bar))
+>     st_local("se_tax_final", strofreal(se_total))
+>     st_local("t_tax_final", strofreal(b_bar / se_total))
+> }
+
+. 
+. di as text _newline "  Taxable: beta = `b_tax_final'  se = `se_tax_final'  t = `t_tax_final'"
+
+  Taxable: beta = 3.283236  se = 1.684418  t = 1.949181
+
+. 
+. * --- C. RETIREMENT participation ---
+. di as text _newline "--- C. Retirement Participation Only ---"
+
+--- C. Retirement Participation Only ---
+
+. 
+. matrix b_ret = J(5, 1, .)
+
+. matrix v_ret = J(5, 1, .)
+
+. 
+. forvalues m = 1/5 {
+  2.     quietly probit retirement_participation experience_1 ///
+>         $controls_part if implicate == `m' [pw=wgt], robust
+  3.     
+.     matrix b_ret[`m', 1] = _b[experience_1]
+  4.     matrix v_ret[`m', 1] = (_se[experience_1])^2
+  5.     
+.     if `m' == 1 {
+  6.         est store retire_imp1
+  7.         local N_ret = e(N)
+  8.     }
+  9.     
+.     di as text "  Implicate `m': beta = " %7.3f _b[experience_1] ///
+>         "  se = " %6.3f _se[experience_1]
+ 10. }
+  Implicate 1: beta =   5.783  se =  1.672
+  Implicate 2: beta =   6.410  se =  1.688
+  Implicate 3: beta =   6.142  se =  1.689
+  Implicate 4: beta =   6.865  se =  1.682
+  Implicate 5: beta =   6.240  se =  1.685
+
+. 
+. mata {
+>     b = st_matrix("b_ret")
+>     v = st_matrix("v_ret")
+>     b_bar = mean(b)
+>     W = mean(v)
+>     B = variance(b)
+>     V_total = W + (1 + 1/5) * B
+>     se_total = sqrt(V_total)
+>     st_local("b_ret_final", strofreal(b_bar))
+>     st_local("se_ret_final", strofreal(se_total))
+>     st_local("t_ret_final", strofreal(b_bar / se_total))
+> }
+
+. 
+. di as text _newline "  Retirement: beta = `b_ret_final'  se = `se_ret_final'  t = `t_ret_final'"
+
+  Retirement: beta = 6.288211  se = 1.738088  t = 3.61789
+
+. 
+. /*##############################################################################
+>     PART 2: ACCOUNT SPLIT — PRE/POST 2008
+>     
+>     Does the experience effect on taxable participation survive post-2008
+>     even though total participation effect weakened?
+> ##############################################################################*/
+. 
+. di as text _newline "=========================================================="
+
+==========================================================
+
+. di as text "    PART 2: ACCOUNT SPLIT x PRE/POST 2008"
+    PART 2: ACCOUNT SPLIT x PRE/POST 2008
+
+. di as text "=========================================================="
+==========================================================
+
+. 
+. * --- Taxable Pre-2008 ---
+. di as text _newline "--- Taxable Pre-2008 ---"
+
+--- Taxable Pre-2008 ---
+
+. 
+. matrix b_tax_pre = J(5, 1, .)
+
+. matrix v_tax_pre = J(5, 1, .)
+
+. 
+. forvalues m = 1/5 {
+  2.     quietly probit taxable_participation experience_1 ///
+>         $controls_part if implicate == `m' & year <= 2007 [pw=wgt], robust
+  3.     
+.     matrix b_tax_pre[`m', 1] = _b[experience_1]
+  4.     matrix v_tax_pre[`m', 1] = (_se[experience_1])^2
+  5.     
+.     if `m' == 1 {
+  6.         est store tax_pre_imp1
+  7.         local N_tax_pre = e(N)
+  8.     }
+  9. }
+
+. 
+. mata {
+>     b = st_matrix("b_tax_pre")
+>     v = st_matrix("v_tax_pre")
+>     b_bar = mean(b)
+>     W = mean(v)
+>     B = variance(b)
+>     V_total = W + (1 + 1/5) * B
+>     st_local("b_tax_pre_final", strofreal(b_bar))
+>     st_local("se_tax_pre_final", strofreal(sqrt(V_total)))
+>     st_local("t_tax_pre_final", strofreal(b_bar / sqrt(V_total)))
+> }
+
+. 
+. di as text "  Taxable Pre-2008: beta = `b_tax_pre_final'  se = `se_tax_pre_final'  t = `t_tax_pre_final'"
+  Taxable Pre-2008: beta = 5.217654  se = 2.17379  t = 2.400257
+
+. 
+. * --- Taxable Post-2008 ---
+. di as text _newline "--- Taxable Post-2008 ---"
+
+--- Taxable Post-2008 ---
+
+. 
+. matrix b_tax_post = J(5, 1, .)
+
+. matrix v_tax_post = J(5, 1, .)
+
+. 
+. forvalues m = 1/5 {
+  2.     quietly probit taxable_participation experience_1 ///
+>         $controls_part if implicate == `m' & year >= 2010 [pw=wgt], robust
+  3.     
+.     matrix b_tax_post[`m', 1] = _b[experience_1]
+  4.     matrix v_tax_post[`m', 1] = (_se[experience_1])^2
+  5.     
+.     if `m' == 1 {
+  6.         est store tax_post_imp1
+  7.         local N_tax_post = e(N)
+  8.     }
+  9. }
+
+. 
+. mata {
+>     b = st_matrix("b_tax_post")
+>     v = st_matrix("v_tax_post")
+>     b_bar = mean(b)
+>     W = mean(v)
+>     B = variance(b)
+>     V_total = W + (1 + 1/5) * B
+>     st_local("b_tax_post_final", strofreal(b_bar))
+>     st_local("se_tax_post_final", strofreal(sqrt(V_total)))
+>     st_local("t_tax_post_final", strofreal(b_bar / sqrt(V_total)))
+> }
+
+. 
+. di as text "  Taxable Post-2008: beta = `b_tax_post_final'  se = `se_tax_post_final'  t = `t_tax_post_final'"
+  Taxable Post-2008: beta = 3.807688  se = 4.782538  t = .7961647
+
+. 
+. * --- Retirement Pre-2008 ---
+. di as text _newline "--- Retirement Pre-2008 ---"
+
+--- Retirement Pre-2008 ---
+
+. 
+. matrix b_ret_pre = J(5, 1, .)
+
+. matrix v_ret_pre = J(5, 1, .)
+
+. 
+. forvalues m = 1/5 {
+  2.     quietly probit retirement_participation experience_1 ///
+>         $controls_part if implicate == `m' & year <= 2007 [pw=wgt], robust
+  3.     
+.     matrix b_ret_pre[`m', 1] = _b[experience_1]
+  4.     matrix v_ret_pre[`m', 1] = (_se[experience_1])^2
+  5.     
+.     if `m' == 1 {
+  6.         est store ret_pre_imp1
+  7.         local N_ret_pre = e(N)
+  8.     }
+  9. }
+
+. 
+. mata {
+>     b = st_matrix("b_ret_pre")
+>     v = st_matrix("v_ret_pre")
+>     b_bar = mean(b)
+>     W = mean(v)
+>     B = variance(b)
+>     V_total = W + (1 + 1/5) * B
+>     st_local("b_ret_pre_final", strofreal(b_bar))
+>     st_local("se_ret_pre_final", strofreal(sqrt(V_total)))
+>     st_local("t_ret_pre_final", strofreal(b_bar / sqrt(V_total)))
+> }
+
+. 
+. di as text "  Retirement Pre-2008: beta = `b_ret_pre_final'  se = `se_ret_pre_final'  t = `t_ret_pre_final'"
+  Retirement Pre-2008: beta = 7.356874  se = 2.329073  t = 3.158713
+
+. 
+. * --- Retirement Post-2008 ---
+. di as text _newline "--- Retirement Post-2008 ---"
+
+--- Retirement Post-2008 ---
+
+. 
+. matrix b_ret_post = J(5, 1, .)
+
+. matrix v_ret_post = J(5, 1, .)
+
+. 
+. forvalues m = 1/5 {
+  2.     quietly probit retirement_participation experience_1 ///
+>         $controls_part if implicate == `m' & year >= 2010 [pw=wgt], robust
+  3.     
+.     matrix b_ret_post[`m', 1] = _b[experience_1]
+  4.     matrix v_ret_post[`m', 1] = (_se[experience_1])^2
+  5.     
+.     if `m' == 1 {
+  6.         est store ret_post_imp1
+  7.         local N_ret_post = e(N)
+  8.     }
+  9. }
+
+. 
+. mata {
+>     b = st_matrix("b_ret_post")
+>     v = st_matrix("v_ret_post")
+>     b_bar = mean(b)
+>     W = mean(v)
+>     B = variance(b)
+>     V_total = W + (1 + 1/5) * B
+>     st_local("b_ret_post_final", strofreal(b_bar))
+>     st_local("se_ret_post_final", strofreal(sqrt(V_total)))
+>     st_local("t_ret_post_final", strofreal(b_bar / sqrt(V_total)))
+> }
+
+. 
+. di as text "  Retirement Post-2008: beta = `b_ret_post_final'  se = `se_ret_post_final'  t = `t_ret_post_final'"
+  Retirement Post-2008: beta = 1.412397  se = 4.586422  t = .3079518
+
+. 
+. /*==============================================================================
+>     SUMMARY TABLES
+> ==============================================================================*/
+. 
+. di as text _newline "=========================================================="
+
+==========================================================
+
+. di as text "    TABLE 5: ACCOUNT SPLIT — EXPERIENCE EFFECT BY ACCOUNT TYPE"
+    TABLE 5: ACCOUNT SPLIT — EXPERIENCE EFFECT BY ACCOUNT TYPE
+
+. di as text "    (Probit, lambda=1, Rubin's Rules)"
+    (Probit, lambda=1, Rubin's Rules)
+
+. di as text "=========================================================="
+==========================================================
+
+. di as text ""
+
+
+. di as text "                      Total          Taxable        Retirement"
+                      Total          Taxable        Retirement
+
+. di as text "-------------------------------------------------------------------"
+-------------------------------------------------------------------
+
+. di as text "POOLED"
+POOLED
+
+. di as text "  beta               " %7.3f = real("`b_total_final'") "        " %7.3f = real("`b_tax_final'") "     
+>    " %7.3f = real("`b_ret_final'")
+  beta                 7.991          3.283          6.288
+
+. di as text "  se                (" %5.3f = real("`se_total_final'") ")      (" %5.3f = real("`se_tax_final'") ")  
+>     (" %5.3f = real("`se_ret_final'") ")"
+  se                (1.689)      (1.684)      (1.738)
+
+. di as text "  t                  " %7.2f = real("`t_total_final'") "        " %7.2f = real("`t_tax_final'") "     
+>    " %7.2f = real("`t_ret_final'")
+  t                     4.73           1.95           3.62
+
+. di as text "  N                  " %6.0f `N_total' "         " %6.0f `N_tax' "         " %6.0f `N_ret'
+  N                   44473          44473          44473
+
+. di as text ""
+
+
+. di as text "PRE-2008"
+PRE-2008
+
+. di as text "  beta                              " %7.3f = real("`b_tax_pre_final'") "        " %7.3f = real("`b_re
+> t_pre_final'")
+  beta                                5.218          7.357
+
+. di as text "  se                               (" %5.3f = real("`se_tax_pre_final'") ")      (" %5.3f = real("`se_
+> ret_pre_final'") ")"
+  se                               (2.174)      (2.329)
+
+. di as text "  t                                 " %7.2f = real("`t_tax_pre_final'") "        " %7.2f = real("`t_re
+> t_pre_final'")
+  t                                    2.40           3.16
+
+. di as text ""
+
+
+. di as text "POST-2008"
+POST-2008
+
+. di as text "  beta                              " %7.3f = real("`b_tax_post_final'") "        " %7.3f = real("`b_r
+> et_post_final'")
+  beta                                3.808          1.412
+
+. di as text "  se                               (" %5.3f = real("`se_tax_post_final'") ")      (" %5.3f = real("`se
+> _ret_post_final'") ")"
+  se                               (4.783)      (4.586)
+
+. di as text "  t                                 " %7.2f = real("`t_tax_post_final'") "        " %7.2f = real("`t_r
+> et_post_final'")
+  t                                    0.80           0.31
+
+. di as text "-------------------------------------------------------------------"
+-------------------------------------------------------------------
+
+. di as text "Controls and year FE: same as Table 2"
+Controls and year FE: same as Table 2
+
+. di as text "=========================================================="
+==========================================================
+
+. 
+. /*==============================================================================
+>     EXPORT
+> ==============================================================================*/
+. 
+. * Pooled account split
+. esttab total_imp1 taxable_imp1 retire_imp1 using "${output}\table5_account_split_pooled.rtf", ///
+>     cells(b(star fmt(3)) se(par fmt(3))) ///
+>     star(* 0.10 ** 0.05 *** 0.01) ///
+>     stats(N r2_p, fmt(0 3) labels("Observations" "Pseudo R²")) ///
+>     drop(*.year* *.age*) ///
+>     label replace ///
+>     title("Table 5a: Experience Effect by Account Type (Pooled)") ///
+>     mtitles("Total" "Taxable" "Retirement") ///
+>     addnotes("Robust SE. Year FE included." ///
+>              "All use lambda=1. Rubin's Rules in text." ///
+>              "*** p<0.01, ** p<0.05, * p<0.10")
+(output written to C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\table5_account_split_pooled.rtf)
+
+. 
+. * Pre/post account split
+. esttab tax_pre_imp1 tax_post_imp1 ret_pre_imp1 ret_post_imp1 ///
+>     using "${output}\table5_account_split_prepost.rtf", ///
+>     cells(b(star fmt(3)) se(par fmt(3))) ///
+>     star(* 0.10 ** 0.05 *** 0.01) ///
+>     stats(N r2_p, fmt(0 3) labels("Observations" "Pseudo R²")) ///
+>     drop(*.year* *.age*) ///
+>     label replace ///
+>     title("Table 5b: Account Split x Pre/Post 2008") ///
+>     mtitles("Tax Pre" "Tax Post" "Ret Pre" "Ret Post") ///
+>     addnotes("Robust SE. Year FE included." ///
+>              "All use lambda=1. Rubin's Rules in text." ///
+>              "*** p<0.01, ** p<0.05, * p<0.10")
+(output written to C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\table5_account_split_prepost.rtf)
+
+. 
+. /*==============================================================================
+>     SUMMARY
+> ==============================================================================*/
+. 
+. di as text _newline "=========================================================="
+
+==========================================================
+
+. di as text "    BLOCK E COMPLETE"
+    BLOCK E COMPLETE
+
+. di as text "=========================================================="
+==========================================================
+
+. di as text ""
+
+
+. di as text "Tables: ${output}\table5_account_split_pooled.rtf"
+Tables: C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\table5_account_split_pooled.rtf
+
+. di as text "        ${output}\table5_account_split_prepost.rtf"
+        C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\table5_account_split_prepost.rtf
+
+. di as text ""
+
+
+. di as text "ALL BLOCKS (A-E) NOW COMPLETE."
+ALL BLOCKS (A-E) NOW COMPLETE.
+
+. di as text "=========================================================="
+==========================================================
+
+. 
+. log close
+      name:  <unnamed>
+       log:  C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\block_e.log
+  log type:  text
+ closed on:  31 Mar 2026, 14:47:56
+--------------------------------------------------------------------------------------------------------------------

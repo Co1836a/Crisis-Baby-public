@@ -1,0 +1,19 @@
+sample,spec,hypothesis,chi2,df,pvalue
+pooled,halves,recent = earliest,11.137185,1,.00084614212
+pooled,halves,all segments equal,11.137185,1,.00084614212
+pooled,thirds,recent = earliest,12.889383,1,.00033045126
+pooled,thirds,all segments equal,13.664481,2,.0010784392
+pooled,quarts,recent = earliest,10.406421,1,.0012557788
+pooled,quarts,all segments equal,17.967899,3,.00044660579
+pre,halves,recent = earliest,6.934669,1,.0084540714
+pre,halves,all segments equal,6.934669,1,.0084540714
+pre,thirds,recent = earliest,4.9667859,1,.025838617
+pre,thirds,all segments equal,9.173974,2,.010183493
+pre,quarts,recent = earliest,3.1201534,1,.077329494
+pre,quarts,all segments equal,11.061616,3,.011397316
+post,halves,recent = earliest,7.3712754,1,.0066273916
+post,halves,all segments equal,7.3712754,1,.0066273916
+post,thirds,recent = earliest,.052409098,1,.81892306
+post,thirds,all segments equal,2.2545056,2,.32392189
+post,quarts,recent = earliest,.68396711,1,.40822402
+post,quarts,all segments equal,8.4633579,3,.037345968

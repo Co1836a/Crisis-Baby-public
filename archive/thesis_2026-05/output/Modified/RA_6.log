@@ -1,0 +1,498 @@
+--------------------------------------------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\RA_6.log
+  log type:  text
+ opened on:  31 Mar 2026, 15:07:33
+
+. 
+. 
+. use "${cleaned}\scf_final_grid.dta", clear
+
+. 
+. capture drop implicate
+
+. gen implicate = mod(y1, 10)
+
+. 
+. capture drop log_income_sq log_liq_sq married_d risk_tol
+
+. gen log_income_sq = log_income^2
+
+. gen log_liq_sq    = log_liq^2
+
+. gen married_d     = (married == 1)
+
+. gen risk_tol      = 5 - risk_tolerance
+
+. 
+. * FM-corrected controls
+. global controls_part "log_income log_income_sq i.year#c.log_liq i.year#c.log_liq_sq i.age educ_hs educ_somecol edu
+> c_college married_d kids kids_sq race_white retired self_employed has_db_pension has_dc_pension i.year"
+
+. 
+. global controls_full "log_income log_income_sq i.year#c.log_liq i.year#c.log_liq_sq i.age educ_hs educ_somecol edu
+> c_college married_d kids kids_sq race_white retired self_employed has_db_pension has_dc_pension pct_liq_in_dc i.ye
+> ar"
+
+. 
+. di as text _newline "=========================================================="
+
+==========================================================
+
+. di as text "    RA-6: AVERAGE MARGINAL EFFECTS (STANDALONE)"
+    RA-6: AVERAGE MARGINAL EFFECTS (STANDALONE)
+
+. di as text "=========================================================="
+==========================================================
+
+. 
+. 
+. /*==============================================================================
+>     1. BASELINE PARTICIPATION (Table 2, Col 1) — lambda = 1.0
+> ==============================================================================*/
+. 
+. di as text _newline "--- 1. Baseline Participation AME (lambda=1.0) ---"
+
+--- 1. Baseline Participation AME (lambda=1.0) ---
+
+. 
+. matrix ame_part = J(5, 1, .)
+
+. matrix ame_v_part = J(5, 1, .)
+
+. 
+. forvalues m = 1/5 {
+  2.     quietly probit stock_participation experience_1 ///
+>         $controls_part if implicate == `m' [pw=wgt], robust
+  3.     quietly margins, dydx(experience_1) post
+  4.     
+.     matrix ame_part[`m', 1] = _b[experience_1]
+  5.     matrix ame_v_part[`m', 1] = (_se[experience_1])^2
+  6.     
+.     di as text "  Implicate `m': AME = " %7.4f _b[experience_1] ///
+>         "  se = " %6.4f _se[experience_1]
+  7. }
+  Implicate 1: AME =  1.7476  se = 0.3803
+  Implicate 2: AME =  1.8655  se = 0.3828
+  Implicate 3: AME =  1.8211  se = 0.3843
+  Implicate 4: AME =  1.8751  se = 0.3803
+  Implicate 5: AME =  1.8406  se = 0.3831
+
+. 
+. mata {
+>     b = st_matrix("ame_part"); v = st_matrix("ame_v_part")
+>     b_bar = mean(b); W = mean(v); B = variance(b)
+>     V_total = W + (1 + 1/5) * B; se_total = sqrt(V_total)
+>     st_local("ame_part_final", strofreal(b_bar))
+>     st_local("ame_se_part_final", strofreal(se_total))
+>     st_local("ame_t_part_final", strofreal(b_bar / se_total))
+> }
+
+. 
+. di as text _newline "  BASELINE PARTICIPATION AME:"
+
+  BASELINE PARTICIPATION AME:
+
+. di as text "    dydx = `ame_part_final'  se = `ame_se_part_final'  t = `ame_t_part_final'"
+    dydx = 1.830005  se = .3861663  t = 4.738903
+
+. di as text "    Interpretation: 1 unit increase in exp. return -> " ///
+>     %5.3f = real("`ame_part_final'") " change in P(participation)"
+    Interpretation: 1 unit increase in exp. return -> 1.830 change in P(participation)
+
+. di as text "    Or: 1 pp increase -> " %6.4f = real("`ame_part_final'") * 0.01 " change in P(participation)"
+    Or: 1 pp increase -> 0.0183 change in P(participation)
+
+. di as text "    p10-p90 spread (~0.044): " %5.3f = real("`ame_part_final'") * 0.044 " pp change"
+    p10-p90 spread (~0.044): 0.081 pp change
+
+. 
+. 
+. /*==============================================================================
+>     2. PRE-2008 PARTICIPATION (Table 3, Col 1) — lambda = 1.2
+> ==============================================================================*/
+. 
+. di as text _newline "--- 2. Pre-2008 Participation AME (lambda=1.2) ---"
+
+--- 2. Pre-2008 Participation AME (lambda=1.2) ---
+
+. 
+. matrix ame_pre = J(5, 1, .)
+
+. matrix ame_v_pre = J(5, 1, .)
+
+. 
+. forvalues m = 1/5 {
+  2.     quietly probit stock_participation experience_1_2 ///
+>         $controls_part if implicate == `m' & year <= 2007 [pw=wgt], robust
+  3.     quietly margins, dydx(experience_1_2) post
+  4.     
+.     matrix ame_pre[`m', 1] = _b[experience_1_2]
+  5.     matrix ame_v_pre[`m', 1] = (_se[experience_1_2])^2
+  6. }
+
+. 
+. mata {
+>     b = st_matrix("ame_pre"); v = st_matrix("ame_v_pre")
+>     b_bar = mean(b); W = mean(v); B = variance(b)
+>     V_total = W + (1 + 1/5) * B; se_total = sqrt(V_total)
+>     st_local("ame_pre_final", strofreal(b_bar))
+>     st_local("ame_se_pre_final", strofreal(se_total))
+>     st_local("ame_t_pre_final", strofreal(b_bar / se_total))
+> }
+
+. 
+. di as text "  Pre-2008 AME: dydx = `ame_pre_final'  se = `ame_se_pre_final'  t = `ame_t_pre_final'"
+  Pre-2008 AME: dydx = 2.18705  se = .5351316  t = 4.086938
+
+. 
+. 
+. /*==============================================================================
+>     3. POST-2008 PARTICIPATION (Table 3, Col 2) — lambda = 0.0
+> ==============================================================================*/
+. 
+. di as text _newline "--- 3. Post-2008 Participation AME (lambda=0.0) ---"
+
+--- 3. Post-2008 Participation AME (lambda=0.0) ---
+
+. 
+. matrix ame_post = J(5, 1, .)
+
+. matrix ame_v_post = J(5, 1, .)
+
+. 
+. forvalues m = 1/5 {
+  2.     quietly probit stock_participation experience_0 ///
+>         $controls_part if implicate == `m' & year >= 2010 [pw=wgt], robust
+  3.     quietly margins, dydx(experience_0) post
+  4.     
+.     matrix ame_post[`m', 1] = _b[experience_0]
+  5.     matrix ame_v_post[`m', 1] = (_se[experience_0])^2
+  6. }
+
+. 
+. mata {
+>     b = st_matrix("ame_post"); v = st_matrix("ame_v_post")
+>     b_bar = mean(b); W = mean(v); B = variance(b)
+>     V_total = W + (1 + 1/5) * B; se_total = sqrt(V_total)
+>     st_local("ame_post_final", strofreal(b_bar))
+>     st_local("ame_se_post_final", strofreal(se_total))
+>     st_local("ame_t_post_final", strofreal(b_bar / se_total))
+> }
+
+. 
+. di as text "  Post-2008 AME: dydx = `ame_post_final'  se = `ame_se_post_final'  t = `ame_t_post_final'"
+  Post-2008 AME: dydx = .7047318  se = .5244322  t = 1.3438
+
+. 
+. 
+. /*==============================================================================
+>     4. ACCOUNT SPLIT — POOLED (Table 5a) — lambda = 1.0
+> ==============================================================================*/
+. 
+. di as text _newline "--- 4. Account Split AMEs (pooled, lambda=1.0) ---"
+
+--- 4. Account Split AMEs (pooled, lambda=1.0) ---
+
+. 
+. * Total participation
+. matrix ame_total = J(5, 1, .)
+
+. matrix ame_v_total = J(5, 1, .)
+
+. forvalues m = 1/5 {
+  2.     quietly probit stock_participation experience_1 ///
+>         $controls_part if implicate == `m' [pw=wgt], robust
+  3.     quietly margins, dydx(experience_1) post
+  4.     matrix ame_total[`m', 1] = _b[experience_1]
+  5.     matrix ame_v_total[`m', 1] = (_se[experience_1])^2
+  6. }
+
+. mata {
+>     b = st_matrix("ame_total"); v = st_matrix("ame_v_total")
+>     b_bar = mean(b); W = mean(v); B = variance(b)
+>     V_total = W + (1 + 1/5) * B; se_total = sqrt(V_total)
+>     st_local("ame_total_final", strofreal(b_bar))
+>     st_local("ame_se_total_final", strofreal(se_total))
+> }
+
+. di as text "  Total:      AME = `ame_total_final'  se = `ame_se_total_final'"
+  Total:      AME = 1.830005  se = .3861663
+
+. 
+. * Taxable participation
+. matrix ame_tax = J(5, 1, .)
+
+. matrix ame_v_tax = J(5, 1, .)
+
+. forvalues m = 1/5 {
+  2.     quietly probit taxable_participation experience_1 ///
+>         $controls_part if implicate == `m' [pw=wgt], robust
+  3.     quietly margins, dydx(experience_1) post
+  4.     matrix ame_tax[`m', 1] = _b[experience_1]
+  5.     matrix ame_v_tax[`m', 1] = (_se[experience_1])^2
+  6. }
+
+. mata {
+>     b = st_matrix("ame_tax"); v = st_matrix("ame_v_tax")
+>     b_bar = mean(b); W = mean(v); B = variance(b)
+>     V_total = W + (1 + 1/5) * B; se_total = sqrt(V_total)
+>     st_local("ame_tax_final", strofreal(b_bar))
+>     st_local("ame_se_tax_final", strofreal(se_total))
+> }
+
+. di as text "  Taxable:    AME = `ame_tax_final'  se = `ame_se_tax_final'"
+  Taxable:    AME = .7979249  se = .4091928
+
+. 
+. * Retirement participation
+. matrix ame_ret = J(5, 1, .)
+
+. matrix ame_v_ret = J(5, 1, .)
+
+. forvalues m = 1/5 {
+  2.     quietly probit retirement_participation experience_1 ///
+>         $controls_part if implicate == `m' [pw=wgt], robust
+  3.     quietly margins, dydx(experience_1) post
+  4.     matrix ame_ret[`m', 1] = _b[experience_1]
+  5.     matrix ame_v_ret[`m', 1] = (_se[experience_1])^2
+  6. }
+
+. mata {
+>     b = st_matrix("ame_ret"); v = st_matrix("ame_v_ret")
+>     b_bar = mean(b); W = mean(v); B = variance(b)
+>     V_total = W + (1 + 1/5) * B; se_total = sqrt(V_total)
+>     st_local("ame_ret_final", strofreal(b_bar))
+>     st_local("ame_se_ret_final", strofreal(se_total))
+> }
+
+. di as text "  Retirement: AME = `ame_ret_final'  se = `ame_se_ret_final'"
+  Retirement: AME = 1.4187  se = .390962
+
+. 
+. 
+. /*==============================================================================
+>     5. ACCOUNT SPLIT × PRE/POST (Table 5b) — lambda = 1.0
+> ==============================================================================*/
+. 
+. di as text _newline "--- 5. Account Split × Pre/Post AMEs ---"
+
+--- 5. Account Split × Pre/Post AMEs ---
+
+. 
+. * Taxable Pre-2008
+. matrix ame_tax_pre = J(5, 1, .)
+
+. matrix ame_v_tax_pre = J(5, 1, .)
+
+. forvalues m = 1/5 {
+  2.     quietly probit taxable_participation experience_1 ///
+>         $controls_part if implicate == `m' & year <= 2007 [pw=wgt], robust
+  3.     quietly margins, dydx(experience_1) post
+  4.     matrix ame_tax_pre[`m', 1] = _b[experience_1]
+  5.     matrix ame_v_tax_pre[`m', 1] = (_se[experience_1])^2
+  6. }
+
+. mata {
+>     b = st_matrix("ame_tax_pre"); v = st_matrix("ame_v_tax_pre")
+>     b_bar = mean(b); W = mean(v); B = variance(b)
+>     V_total = W + (1 + 1/5) * B; se_total = sqrt(V_total)
+>     st_local("ame_tax_pre_final", strofreal(b_bar))
+>     st_local("ame_se_tax_pre_final", strofreal(se_total))
+> }
+
+. di as text "  Tax Pre-2008:  AME = `ame_tax_pre_final'  se = `ame_se_tax_pre_final'"
+  Tax Pre-2008:  AME = 1.385209  se = .5767885
+
+. 
+. * Taxable Post-2008
+. matrix ame_tax_post = J(5, 1, .)
+
+. matrix ame_v_tax_post = J(5, 1, .)
+
+. forvalues m = 1/5 {
+  2.     quietly probit taxable_participation experience_1 ///
+>         $controls_part if implicate == `m' & year >= 2010 [pw=wgt], robust
+  3.     quietly margins, dydx(experience_1) post
+  4.     matrix ame_tax_post[`m', 1] = _b[experience_1]
+  5.     matrix ame_v_tax_post[`m', 1] = (_se[experience_1])^2
+  6. }
+
+. mata {
+>     b = st_matrix("ame_tax_post"); v = st_matrix("ame_v_tax_post")
+>     b_bar = mean(b); W = mean(v); B = variance(b)
+>     V_total = W + (1 + 1/5) * B; se_total = sqrt(V_total)
+>     st_local("ame_tax_post_final", strofreal(b_bar))
+>     st_local("ame_se_tax_post_final", strofreal(se_total))
+> }
+
+. di as text "  Tax Post-2008: AME = `ame_tax_post_final'  se = `ame_se_tax_post_final'"
+  Tax Post-2008: AME = .8011442  se = 1.006422
+
+. 
+. * Retirement Pre-2008
+. matrix ame_ret_pre = J(5, 1, .)
+
+. matrix ame_v_ret_pre = J(5, 1, .)
+
+. forvalues m = 1/5 {
+  2.     quietly probit retirement_participation experience_1 ///
+>         $controls_part if implicate == `m' & year <= 2007 [pw=wgt], robust
+  3.     quietly margins, dydx(experience_1) post
+  4.     matrix ame_ret_pre[`m', 1] = _b[experience_1]
+  5.     matrix ame_v_ret_pre[`m', 1] = (_se[experience_1])^2
+  6. }
+
+. mata {
+>     b = st_matrix("ame_ret_pre"); v = st_matrix("ame_v_ret_pre")
+>     b_bar = mean(b); W = mean(v); B = variance(b)
+>     V_total = W + (1 + 1/5) * B; se_total = sqrt(V_total)
+>     st_local("ame_ret_pre_final", strofreal(b_bar))
+>     st_local("ame_se_ret_pre_final", strofreal(se_total))
+> }
+
+. di as text "  Ret Pre-2008:  AME = `ame_ret_pre_final'  se = `ame_se_ret_pre_final'"
+  Ret Pre-2008:  AME = 1.749223  se = .5531955
+
+. 
+. * Retirement Post-2008
+. matrix ame_ret_post = J(5, 1, .)
+
+. matrix ame_v_ret_post = J(5, 1, .)
+
+. forvalues m = 1/5 {
+  2.     quietly probit retirement_participation experience_1 ///
+>         $controls_part if implicate == `m' & year >= 2010 [pw=wgt], robust
+  3.     quietly margins, dydx(experience_1) post
+  4.     matrix ame_ret_post[`m', 1] = _b[experience_1]
+  5.     matrix ame_v_ret_post[`m', 1] = (_se[experience_1])^2
+  6. }
+
+. mata {
+>     b = st_matrix("ame_ret_post"); v = st_matrix("ame_v_ret_post")
+>     b_bar = mean(b); W = mean(v); B = variance(b)
+>     V_total = W + (1 + 1/5) * B; se_total = sqrt(V_total)
+>     st_local("ame_ret_post_final", strofreal(b_bar))
+>     st_local("ame_se_ret_post_final", strofreal(se_total))
+> }
+
+. di as text "  Ret Post-2008: AME = `ame_ret_post_final'  se = `ame_se_ret_post_final'"
+  Ret Post-2008: AME = .2917852  se = .9480397
+
+. 
+. 
+. /*==============================================================================
+>     MASTER SUMMARY TABLE
+> ==============================================================================*/
+. 
+. di as text _newline "=========================================================="
+
+==========================================================
+
+. di as text "    RA-6: COMPLETE AME SUMMARY (Rubin's Rules)"
+    RA-6: COMPLETE AME SUMMARY (Rubin's Rules)
+
+. di as text "=========================================================="
+==========================================================
+
+. di as text ""
+
+
+. di as text "  Specification                AME        SE         t"
+  Specification                AME        SE         t
+
+. di as text "  ---------------------------------------------------------------"
+  ---------------------------------------------------------------
+
+. di as text "  BASELINE (Table 2)"
+  BASELINE (Table 2)
+
+. di as text "    Participation (lam=1.0)   " %7.3f = real("`ame_part_final'") "    " %7.3f = real("`ame_se_part_fin
+> al'") "    " %5.2f = real("`ame_t_part_final'")
+    Participation (lam=1.0)     1.830      0.386     4.74
+
+. di as text ""
+
+
+. di as text "  STRUCTURAL BREAK (Table 3)"
+  STRUCTURAL BREAK (Table 3)
+
+. di as text "    Pre-2008 (lam=1.2)        " %7.3f = real("`ame_pre_final'") "    " %7.3f = real("`ame_se_pre_final
+> '") "    " %5.2f = real("`ame_t_pre_final'")
+    Pre-2008 (lam=1.2)          2.187      0.535     4.09
+
+. di as text "    Post-2008 (lam=0.0)       " %7.3f = real("`ame_post_final'") "    " %7.3f = real("`ame_se_post_fin
+> al'") "    " %5.2f = real("`ame_t_post_final'")
+    Post-2008 (lam=0.0)         0.705      0.524     1.34
+
+. di as text ""
+
+
+. di as text "  ACCOUNT SPLIT POOLED (Table 5a)"
+  ACCOUNT SPLIT POOLED (Table 5a)
+
+. di as text "    Total                     " %7.3f = real("`ame_total_final'") "    " %7.3f = real("`ame_se_total_f
+> inal'")
+    Total                       1.830      0.386
+
+. di as text "    Taxable                   " %7.3f = real("`ame_tax_final'") "    " %7.3f = real("`ame_se_tax_final
+> '")
+    Taxable                     0.798      0.409
+
+. di as text "    Retirement                " %7.3f = real("`ame_ret_final'") "    " %7.3f = real("`ame_se_ret_final
+> '")
+    Retirement                  1.419      0.391
+
+. di as text ""
+
+
+. di as text "  ACCOUNT SPLIT x PRE/POST (Table 5b)"
+  ACCOUNT SPLIT x PRE/POST (Table 5b)
+
+. di as text "    Tax Pre-2008              " %7.3f = real("`ame_tax_pre_final'") "    " %7.3f = real("`ame_se_tax_p
+> re_final'")
+    Tax Pre-2008                1.385      0.577
+
+. di as text "    Tax Post-2008             " %7.3f = real("`ame_tax_post_final'") "    " %7.3f = real("`ame_se_tax_
+> post_final'")
+    Tax Post-2008               0.801      1.006
+
+. di as text "    Ret Pre-2008              " %7.3f = real("`ame_ret_pre_final'") "    " %7.3f = real("`ame_se_ret_p
+> re_final'")
+    Ret Pre-2008                1.749      0.553
+
+. di as text "    Ret Post-2008             " %7.3f = real("`ame_ret_post_final'") "    " %7.3f = real("`ame_se_ret_
+> post_final'")
+    Ret Post-2008               0.292      0.948
+
+. di as text "  ---------------------------------------------------------------"
+  ---------------------------------------------------------------
+
+. di as text ""
+
+
+. di as text "  INTERPRETATION NOTE:"
+  INTERPRETATION NOTE:
+
+. di as text "  AME = change in P(participation) for a 1-unit change in exp. return."
+  AME = change in P(participation) for a 1-unit change in exp. return.
+
+. di as text "  Since exp. return is measured as a proportion (e.g., 0.08 = 8%):"
+  Since exp. return is measured as a proportion (e.g., 0.08 = 8%):
+
+. di as text "    - 1 pp increase in exp. return = AME * 0.01"
+    - 1 pp increase in exp. return = AME * 0.01
+
+. di as text "    - p10-p90 spread (~0.044) = AME * 0.044"
+    - p10-p90 spread (~0.044) = AME * 0.044
+
+. di as text "=========================================================="
+==========================================================
+
+. 
+. log close
+      name:  <unnamed>
+       log:  C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\RA_6.log
+  log type:  text
+ closed on:  31 Mar 2026, 15:10:08
+--------------------------------------------------------------------------------------------------------------------

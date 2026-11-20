@@ -1,0 +1,681 @@
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\RA_3.log
+  log type:  text
+ opened on:  23 Apr 2026, 10:44:19
+
+. 
+. /*==============================================================================
+>     STEP 1: BUILD ANNUAL REAL STOCK-RETURN SERIES
+>     
+>     Loads Shiller_cleaned.csv and extracts the `Real Stock Return` column.
+>     The Date column is in YYYY.01 format; we parse out the year as an integer.
+>     
+>     Shiller_cleaned.csv columns:
+>       Date                   YYYY.01 (e.g. 1872.01, 2019.01)
+>       CPI                    CPI index
+>       10-Year Treasury Yield percent
+>       Real Total Return Price  index level
+>       Inflation              decimal
+>       Real Stock Return      decimal (this is what we use)
+>       Real Bond Return       decimal
+>       Pos_Ret                = Real Stock Return if positive, else 0
+>       Neg_Ret                = Real Stock Return if negative, else 0
+> ==============================================================================*/
+. 
+. local returns_file "${cleaned}\Shiller_cleaned.csv"
+
+. 
+. capture confirm file "`returns_file'"
+
+. if _rc != 0 {
+.     di as error "====================================================="
+.     di as error "  ERROR: Shiller returns file not found at:"
+.     di as error "    `returns_file'"
+.     di as error "  Place Shiller_cleaned.csv in the Cleaned folder."
+.     di as error "====================================================="
+.     exit 601
+. }
+
+. 
+. di as text "  Loading annual real return series from:"
+  Loading annual real return series from:
+
+. di as text "    `returns_file'"
+    C:\Users\chb26\OneDrive\Desktop\EME\Dataset\Cleaned\Shiller_cleaned.csv
+
+. 
+. tempfile rets
+
+. 
+. * Import the CSV — Stata auto-detects numeric columns and cleans variable names
+. * ("Real Stock Return" -> "realstockreturn", "Date" -> "date")
+. import delimited "`returns_file'", clear varnames(1)
+(encoding automatically selected: ISO-8859-1)
+(9 vars, 154 obs)
+
+. 
+. * Peek at variable names after import
+. di as text "  Variables after import:"
+  Variables after import:
+
+. ds
+date          cpi           yeartreasu~d  realtotalr~e  inflation     realstockr~n  realbondre~n  pos_ret       neg_ret
+
+. 
+. * Extract year from YYYY.01 format (date is auto-parsed as numeric by Stata)
+. gen year = floor(date)
+
+. 
+. * Keep only what we need, rename for clarity
+. keep year realstockreturn
+
+. rename realstockreturn real_ret
+
+. drop if missing(year) | missing(real_ret)
+(0 observations deleted)
+
+. 
+. * Sanity check
+. quietly summ year
+
+. di as text "  Returns sample: " r(min) " to " r(max) "  (N = " _N ")"
+  Returns sample: 1872 to 2025  (N = 154)
+
+. quietly summ real_ret
+
+. di as text "  Real return: mean = " %5.3f r(mean) "  min = " %5.3f r(min) "  max = " %5.3f r(max)
+  Real return: mean = 0.086  min = -0.380  max = 0.531
+
+. 
+. * Save for the segment-building step
+. rename year ret_year
+
+. rename real_ret r
+
+. sort ret_year
+
+. save `rets'
+file C:\Users\chb26\AppData\Local\Temp\ST_69dc_000001.tmp saved as .dta format
+
+. 
+. di as text "  Annual real return series loaded successfully."
+  Annual real return series loaded successfully.
+
+. 
+. /*==============================================================================
+>     STEP 2: CONSTRUCT SEGMENT RETURN VARIABLES
+>     
+>     For each household i surveyed in year t with age a, we need:
+>       - segments of the interval [t-a+1, t-1] (birth year through year before survey)
+>       - for S in {2, 3, 4}, compute simple average real return in each segment
+>     
+>     Approach: use Stata's `runningsum`-with-merge trick. Create a cumulative
+>     annual real return index, then segment boundaries become simple arithmetic.
+> ==============================================================================*/
+. 
+. use "${cleaned}\scf_final_grid.dta", clear
+
+. 
+. capture drop implicate
+
+. gen implicate = mod(y1, 10)
+
+. 
+. capture drop age_sq log_income_sq log_liq_sq married_d post2008
+
+. gen age_sq        = age^2
+
+. gen log_income_sq = log_income^2
+
+. gen log_liq_sq    = log_liq^2
+
+. gen married_d     = (married == 1)
+
+. gen post2008      = (year >= 2010)
+
+. 
+. * Start of return history: birth year (t - age + 1 is the first year OF LIFE;
+. * returns experienced = years t-age+1 to t-1 inclusive, so age-1 annual observations).
+. * This matches M&N's convention: summation index k = 1 to age-1.
+. gen first_ret_year = year - age + 1
+
+. gen last_ret_year  = year - 1
+
+. 
+. * Save the main dataset; we will merge in segment averages.
+. tempfile main
+
+. save `main'
+file C:\Users\chb26\AppData\Local\Temp\ST_69dc_000002.tmp saved as .dta format
+
+. 
+. * (Returns already loaded as tempfile `rets' in Step 1.)
+. 
+. * For efficiency, compute segment averages for a LIMITED set of (age, year)
+. * combinations, then merge back. Ages 25-75 and years 1989-2019 produce
+. * 51 * 11 = 561 cells. Much smaller than 44,473 households * 5 implicates.
+. use `main', clear
+
+. keep age year
+
+. duplicates drop
+
+Duplicates in terms of all variables
+
+(221,807 observations deleted)
+
+. di as text "Unique (age, year) cells: " _N
+Unique (age, year) cells: 561
+
+. 
+. * For each (age, year), compute mean return in segments of each S
+. gen first_yr = year - age + 1
+
+. gen last_yr  = year - 1
+
+. gen total_yrs = age - 1   /* number of return observations */
+
+. 
+. di as text "  Building segment averages for each (age, year) cell..."
+  Building segment averages for each (age, year) cell...
+
+. di as text "  Specs: halves (S=2), thirds (S=3), quartiles (S=4)..."
+  Specs: halves (S=2), thirds (S=3), quartiles (S=4)...
+
+. 
+. * We compute 2+3+4 = 9 segment variables per cell.
+. foreach S in 2 3 4 {
+  2.     forvalues s = 1/`S' {
+  3.         gen seg`S'_`s' = .
+  4.     }
+  5. }
+(561 missing values generated)
+(561 missing values generated)
+(561 missing values generated)
+(561 missing values generated)
+(561 missing values generated)
+(561 missing values generated)
+(561 missing values generated)
+(561 missing values generated)
+(561 missing values generated)
+
+. 
+. * Loop over (age, year) cells and fill in segment averages.
+. * Each loop iteration is fast because we compute a mean of ~25 numbers.
+. local Ncells = _N
+
+. forvalues i = 1/`Ncells' {
+  2.     
+.     if mod(`i', 50) == 0 {
+  3.         di as text "    cell `i' / `Ncells'"
+  4.     }
+  5.     
+.     local a_i   = age[`i']
+  6.     local y_i   = year[`i']
+  7.     local fy_i  = first_yr[`i']
+  8.     local ly_i  = last_yr[`i']
+  9.     local n_i   = total_yrs[`i']
+ 10.     
+.     foreach S in 2 3 4 {
+ 11.         * Integer segment sizes; extras go to the latest segment so that
+.         * "most recent" always contains at least as many years as "earliest".
+.         local base_size = floor(`n_i' / `S')
+ 12.         local remainder = `n_i' - `base_size' * `S'
+ 13.         
+.         * Compute boundaries
+.         local seg_start = `fy_i'
+ 14.         forvalues s = 1/`S' {
+ 15.             local size_s = `base_size'
+ 16.             if `s' > `S' - `remainder' {
+ 17.                 local size_s = `base_size' + 1
+ 18.             }
+ 19.             local seg_end = `seg_start' + `size_s' - 1
+ 20.             
+.             * Compute mean return in [seg_start, seg_end]
+.             preserve
+ 21.                 use `rets', clear
+ 22.                 quietly summ r if ret_year >= `seg_start' & ret_year <= `seg_end', meanonly
+ 23.                 local seg_mean = r(mean)
+ 24.             restore
+ 25.             
+.             quietly replace seg`S'_`s' = `seg_mean' in `i'
+ 26.             local seg_start = `seg_end' + 1
+ 27.         }
+ 28.     }
+ 29. }
+    cell 50 / 561
+    cell 100 / 561
+    cell 150 / 561
+    cell 200 / 561
+    cell 250 / 561
+    cell 300 / 561
+    cell 350 / 561
+    cell 400 / 561
+    cell 450 / 561
+    cell 500 / 561
+    cell 550 / 561
+
+. 
+. * Save segment averages for merging back
+. keep age year seg2_* seg3_* seg4_*
+
+. tempfile segments
+
+. save `segments'
+file C:\Users\chb26\AppData\Local\Temp\ST_69dc_0004ck.tmp saved as .dta format
+
+. 
+. * Merge back into main dataset
+. use `main', clear
+
+. merge m:1 age year using `segments', keep(match) nogen
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                           222,368  
+    -----------------------------------------
+
+. 
+. di as text _newline "  Segment variables created. Sample check for age=50, year=2007:"
+
+  Segment variables created. Sample check for age=50, year=2007:
+
+. list age year seg2_1 seg2_2 seg3_1 seg3_2 seg3_3 seg4_1 seg4_2 seg4_3 seg4_4 ///
+>     if age == 50 & year == 2007 & implicate == 1 in 1/1
+
+. 
+. /*==============================================================================
+>     STEP 3: REGRESSION LOOP
+>     
+>     For each (sample, spec), run probit on 5 implicates, combine via Rubin's Rules.
+>     
+>     6 samples x 3 specs = 18 regressions' worth of Rubin's Rules output.
+> ==============================================================================*/
+. 
+. global controls_part "log_income log_income_sq i.year#c.log_liq i.year#c.log_liq_sq i.age educ_hs educ_somecol educ_college married_d kids kids_sq race_white retired self_employed has_db_pension has_dc_pension 
+> i.year"
+
+. 
+. * Post-file to collect results
+. tempname results
+
+. postfile `results' str10 sample str10 spec segment n_segments ///
+>     beta se tstat using "${output}\ra3_stepfunction_results.dta", replace
+
+. 
+. * Post-file for monotonicity tests (Wald)
+. tempname mtests
+
+. postfile `mtests' str10 sample str10 spec str40 hypothesis chi2 df pvalue ///
+>     using "${output}\ra3_monotonicity_tests.dta", replace
+
+. 
+. local sample_list "pooled pre post"
+
+. local spec_list "halves thirds quarts"
+
+. 
+. foreach samp of local sample_list {
+  2.     
+.     if "`samp'" == "pooled" local if_cond "1"
+  3.     if "`samp'" == "pre"    local if_cond "post2008 == 0"
+  4.     if "`samp'" == "post"   local if_cond "post2008 == 1"
+  5.     
+.     di as text _newline "====================================================="
+  6.     di as text "  SAMPLE: `samp'    (condition: `if_cond')"
+  7.     di as text "====================================================="
+  8.     
+.     foreach spc of local spec_list {
+  9.         
+.         if "`spc'" == "halves" local S = 2
+ 10.         if "`spc'" == "thirds" local S = 3
+ 11.         if "`spc'" == "quarts" local S = 4
+ 12.         
+.         di as text "  --- `spc' (S = `S') ---"
+ 13.         
+.         * Build regressor list
+.         local regvars ""
+ 14.         forvalues s = 1/`S' {
+ 15.             local regvars "`regvars' seg`S'_`s'"
+ 16.         }
+ 17.         
+.         * Collect coefficients across 5 implicates for each segment
+.         forvalues s = 1/`S' {
+ 18.             matrix b_seg`s' = J(5, 1, .)
+ 19.             matrix v_seg`s' = J(5, 1, .)
+ 20.         }
+ 21.         
+.         forvalues m = 1/5 {
+ 22.             capture quietly probit stock_participation `regvars' ///
+>                 $controls_part if implicate == `m' & `if_cond' [pw=wgt], robust
+ 23.             
+.             if _rc != 0 {
+ 24.                 di as error "    Implicate `m' failed for `samp' / `spc'."
+ 25.                 continue
+ 26.             }
+ 27.             
+.             forvalues s = 1/`S' {
+ 28.                 matrix b_seg`s'[`m', 1] = _b[seg`S'_`s']
+ 29.                 matrix v_seg`s'[`m', 1] = (_se[seg`S'_`s'])^2
+ 30.             }
+ 31.         }
+ 32.         
+.         * Rubin's Rules on each segment coefficient separately
+.         forvalues s = 1/`S' {
+ 33.             mata: st_local("b_rr", strofreal(mean(st_matrix("b_seg`s'"))))
+ 34.             mata: st_local("W_rr", strofreal(mean(st_matrix("v_seg`s'"))))
+ 35.             mata: st_local("B_rr", strofreal(variance(st_matrix("b_seg`s'"))))
+ 36.             local V_rr = `W_rr' + (1 + 1/5) * `B_rr'
+ 37.             local se_rr = sqrt(`V_rr')
+ 38.             local t_rr  = `b_rr' / `se_rr'
+ 39.             
+.             di as text "    segment `s' / `S':  beta = " %7.3f `b_rr' ///
+>                 "  se = " %6.3f `se_rr' "  t = " %5.2f `t_rr'
+ 40.             
+.             post `results' ("`samp'") ("`spc'") (`s') (`S') (`b_rr') (`se_rr') (`t_rr')
+ 41.         }
+ 42.         
+.         /*--------------------------------------------------------
+>             MONOTONICITY TESTS
+>             
+>             Test 1 (recent vs earliest): beta(seg_S) = beta(seg_1)
+>             Test 2 (all segments equal, constant-weighting null):
+>                    beta(seg_1) = beta(seg_2) = ... = beta(seg_S)
+>             
+>             Run on IMPLICATE 1 only (the Wald chi-squared across
+>             implicates would require combining VCVs; the Rubin's Rules
+>             point estimates stored above are the headline result).
+>         --------------------------------------------------------*/
+.         
+.         quietly probit stock_participation `regvars' ///
+>             $controls_part if implicate == 1 & `if_cond' [pw=wgt], robust
+ 43.         
+.         * Test 1: recent vs earliest
+.         capture quietly test seg`S'_`S' = seg`S'_1
+ 44.         if _rc == 0 {
+ 45.             local chi2_ends = r(chi2)
+ 46.             local df_ends   = r(df)
+ 47.             local p_ends    = r(p)
+ 48.         }
+ 49.         else {
+ 50.             local chi2_ends = .
+ 51.             local df_ends   = .
+ 52.             local p_ends    = .
+ 53.         }
+ 54.         post `mtests' ("`samp'") ("`spc'") ///
+>             ("recent = earliest") (`chi2_ends') (`df_ends') (`p_ends')
+ 55.         
+.         * Test 2: all segments equal (build constraints one at a time)
+.         * Stata syntax: `test (a=b) (b=c)' tests the two equalities jointly.
+.         local eq_cmd ""
+ 56.         forvalues s = 2/`S' {
+ 57.             local eq_cmd `"`eq_cmd' (seg`S'_`s' = seg`S'_1)"'
+ 58.         }
+ 59.         capture quietly test `eq_cmd'
+ 60.         if _rc == 0 {
+ 61.             local chi2_eq = r(chi2)
+ 62.             local df_eq   = r(df)
+ 63.             local p_eq    = r(p)
+ 64.         }
+ 65.         else {
+ 66.             local chi2_eq = .
+ 67.             local df_eq   = .
+ 68.             local p_eq    = .
+ 69.         }
+ 70.         post `mtests' ("`samp'") ("`spc'") ///
+>             ("all segments equal") (`chi2_eq') (`df_eq') (`p_eq')
+ 71.     }
+ 72. }
+
+=====================================================
+  SAMPLE: pooled    (condition: 1)
+=====================================================
+  --- halves (S = 2) ---
+    segment 1 / 2:  beta =   0.892  se =  0.617  t =  1.45
+    segment 2 / 2:  beta =   3.020  se =  1.080  t =  2.80
+  --- thirds (S = 3) ---
+    segment 1 / 3:  beta =   0.459  se =  0.375  t =  1.22
+    segment 2 / 3:  beta =   1.877  se =  0.609  t =  3.08
+    segment 3 / 3:  beta =   3.355  se =  0.944  t =  3.55
+  --- quarts (S = 4) ---
+    segment 1 / 4:  beta =   0.389  se =  0.295  t =  1.32
+    segment 2 / 4:  beta =   0.973  se =  0.388  t =  2.51
+    segment 3 / 4:  beta =   2.204  se =  0.585  t =  3.77
+    segment 4 / 4:  beta =   2.564  se =  0.750  t =  3.42
+
+=====================================================
+  SAMPLE: pre    (condition: post2008 == 0)
+=====================================================
+  --- halves (S = 2) ---
+    segment 1 / 2:  beta =   0.737  se =  0.805  t =  0.92
+    segment 2 / 2:  beta =   3.483  se =  1.506  t =  2.31
+  --- thirds (S = 3) ---
+    segment 1 / 3:  beta =   0.080  se =  0.522  t =  0.15
+    segment 2 / 3:  beta =   1.962  se =  0.774  t =  2.53
+    segment 3 / 3:  beta =   4.014  se =  1.703  t =  2.36
+  --- quarts (S = 4) ---
+    segment 1 / 4:  beta =   0.101  se =  0.436  t =  0.23
+    segment 2 / 4:  beta =   0.773  se =  0.490  t =  1.58
+    segment 3 / 4:  beta =   2.175  se =  0.780  t =  2.79
+    segment 4 / 4:  beta =   2.428  se =  1.300  t =  1.87
+
+=====================================================
+  SAMPLE: post    (condition: post2008 == 1)
+=====================================================
+  --- halves (S = 2) ---
+    segment 1 / 2:  beta =   2.225  se =  1.271  t =  1.75
+    segment 2 / 2:  beta =   6.402  se =  2.103  t =  3.04
+  --- thirds (S = 3) ---
+    segment 1 / 3:  beta =   0.381  se =  0.937  t =  0.41
+    segment 2 / 3:  beta =  -1.033  se =  2.058  t = -0.50
+    segment 3 / 3:  beta =  -0.261  se =  2.419  t = -0.11
+  --- quarts (S = 4) ---
+    segment 1 / 4:  beta =   0.673  se =  0.748  t =  0.90
+    segment 2 / 4:  beta =  -0.825  se =  1.365  t = -0.60
+    segment 3 / 4:  beta =   0.794  se =  1.851  t =  0.43
+    segment 4 / 4:  beta =   1.127  se =  1.898  t =  0.59
+
+. 
+. postclose `results'
+
+. postclose `mtests'
+
+. 
+. /*==============================================================================
+>     STEP 4: DISPLAY RESULTS AND EXPORT
+> ==============================================================================*/
+. 
+. use "${output}\ra3_stepfunction_results.dta", clear
+
+. export delimited using "${output}\ra3_stepfunction_results.csv", replace
+(file C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\ra3_stepfunction_results.csv not found)
+file C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\ra3_stepfunction_results.csv saved
+
+. 
+. di as text _newline "====================================================="
+
+=====================================================
+
+. di as text "  RA-3: STEP-FUNCTION COEFFICIENTS (Rubin's Rules)"
+  RA-3: STEP-FUNCTION COEFFICIENTS (Rubin's Rules)
+
+. di as text "====================================================="
+=====================================================
+
+. 
+. list sample spec segment n_segments beta se tstat, ///
+>     sepby(sample spec) noobs clean
+
+    sample     spec   segment   n_segm~s        beta         se       tstat  
+    pooled   halves         1          2    .8924721   .6170536    1.446345  
+    pooled   halves         2          2    3.020301   1.080126    2.796249  
+    pooled   thirds         1          3    .4590156   .3753117    1.223025  
+    pooled   thirds         2          3    1.876509   .6085665     3.08349  
+    pooled   thirds         3          3    3.355403   .9444743    3.552667  
+    pooled   quarts         1          4    .3887196   .2954883    1.315516  
+    pooled   quarts         2          4    .9734582   .3875652    2.511728  
+    pooled   quarts         3          4    2.203607    .584943    3.767217  
+    pooled   quarts         4          4    2.563562   .7500708     3.41776  
+       pre   halves         1          2    .7373968   .8047976    .9162512  
+       pre   halves         2          2    3.482657   1.505513    2.313269  
+       pre   thirds         1          3     .079924   .5215143    .1532537  
+       pre   thirds         2          3    1.962011   .7741228    2.534496  
+       pre   thirds         3          3    4.014342   1.703067    2.357126  
+       pre   quarts         1          4    .1007933   .4360689    .2311408  
+       pre   quarts         2          4    .7727571   .4903718     1.57586  
+       pre   quarts         3          4    2.174709   .7802649    2.787142  
+       pre   quarts         4          4     2.42753   1.300422    1.866725  
+      post   halves         1          2    2.225126   1.270535    1.751331  
+      post   halves         2          2    6.402283   2.102912    3.044484  
+      post   thirds         1          3    .3814029   .9370521    .4070242  
+      post   thirds         2          3   -1.033303     2.0577    -.502164  
+      post   thirds         3          3   -.2607318   2.418931    -.107788  
+      post   quarts         1          4    .6731768   .7475728    .9004833  
+      post   quarts         2          4   -.8245413   1.364872   -.6041162  
+      post   quarts         3          4    .7936898   1.850634    .4288745  
+      post   quarts         4          4    1.126968   1.898128    .5937262  
+
+. 
+. use "${output}\ra3_monotonicity_tests.dta", clear
+
+. export delimited using "${output}\ra3_monotonicity_tests.csv", replace
+(file C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\ra3_monotonicity_tests.csv not found)
+file C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\ra3_monotonicity_tests.csv saved
+
+. 
+. di as text _newline "====================================================="
+
+=====================================================
+
+. di as text "  RA-3: MONOTONICITY TESTS (Implicate 1)"
+  RA-3: MONOTONICITY TESTS (Implicate 1)
+
+. di as text "====================================================="
+=====================================================
+
+. 
+. list sample spec hypothesis chi2 df pvalue, sepby(sample spec) noobs clean
+
+    sample     spec           hypothesis       chi2   df     pvalue  
+    pooled   halves    recent = earliest   11.13719    1   .0008461  
+    pooled   halves   all segments equal   11.13719    1   .0008461  
+    pooled   thirds    recent = earliest   12.88938    1   .0003305  
+    pooled   thirds   all segments equal   13.66448    2   .0010784  
+    pooled   quarts    recent = earliest   10.40642    1   .0012558  
+    pooled   quarts   all segments equal    17.9679    3   .0004466  
+       pre   halves    recent = earliest   6.934669    1   .0084541  
+       pre   halves   all segments equal   6.934669    1   .0084541  
+       pre   thirds    recent = earliest   4.966786    1   .0258386  
+       pre   thirds   all segments equal   9.173974    2   .0101835  
+       pre   quarts    recent = earliest   3.120153    1   .0773295  
+       pre   quarts   all segments equal   11.06162    3   .0113973  
+      post   halves    recent = earliest   7.371275    1   .0066274  
+      post   halves   all segments equal   7.371275    1   .0066274  
+      post   thirds    recent = earliest   .0524091    1   .8189231  
+      post   thirds   all segments equal   2.254506    2   .3239219  
+      post   quarts    recent = earliest   .6839671    1    .408224  
+      post   quarts   all segments equal   8.463358    3    .037346  
+
+. 
+. /*==============================================================================
+>     STEP 5: MONOTONICITY VERDICT
+>     
+>     For each (sample, spec), check point-estimate ordering and print a verdict.
+> ==============================================================================*/
+. 
+. use "${output}\ra3_stepfunction_results.dta", clear
+
+. 
+. di as text _newline "====================================================="
+
+=====================================================
+
+. di as text "  RA-3: POINT-ESTIMATE MONOTONICITY VERDICT"
+  RA-3: POINT-ESTIMATE MONOTONICITY VERDICT
+
+. di as text "====================================================="
+=====================================================
+
+. di as text ""
+
+
+. 
+. levelsof sample, local(samples)
+`"pooled"' `"post"' `"pre"'
+
+. levelsof spec, local(specs)
+`"halves"' `"quarts"' `"thirds"'
+
+. 
+. foreach samp of local samples {
+  2.     foreach spc of local specs {
+  3.         preserve
+  4.             keep if sample == "`samp'" & spec == "`spc'"
+  5.             sort segment
+  6.             
+.             quietly summ n_segments, meanonly
+  7.             local S = r(max)
+  8.             
+.             * Check strict monotonic decline from most recent to earliest
+.             * (segment S is most recent, segment 1 is earliest).
+.             * Monotonic means: beta[S] > beta[S-1] > ... > beta[1]
+.             local is_mono = 1
+  9.             forvalues s = 2/`S' {
+ 10.                 local b_s   = beta[`s']
+ 11.                 local b_sm1 = beta[`=`s'-1']
+ 12.                 if `b_s' < `b_sm1' local is_mono = 0
+ 13.             }
+ 14.             
+.             local b_early  = beta[1]
+ 15.             local b_recent = beta[`S']
+ 16.             
+.             if `is_mono' == 1 {
+ 17.                 di as text "  `samp' / `spc' (S=`S'): MONOTONIC declining weights." ///
+>                     "  beta(recent)=" %5.2f `b_recent' "  beta(earliest)=" %5.2f `b_early'
+ 18.             }
+ 19.             else {
+ 20.                 di as text "  `samp' / `spc' (S=`S'): NON-MONOTONIC." ///
+>                     "  beta(recent)=" %5.2f `b_recent' "  beta(earliest)=" %5.2f `b_early'
+ 21.             }
+ 22.         restore
+ 23.     }
+ 24. }
+(25 observations deleted)
+  pooled / halves (S=2): MONOTONIC declining weights.  beta(recent)= 3.02  beta(earliest)= 0.89
+(23 observations deleted)
+  pooled / quarts (S=4): MONOTONIC declining weights.  beta(recent)= 2.56  beta(earliest)= 0.39
+(24 observations deleted)
+  pooled / thirds (S=3): MONOTONIC declining weights.  beta(recent)= 3.36  beta(earliest)= 0.46
+(25 observations deleted)
+  post / halves (S=2): MONOTONIC declining weights.  beta(recent)= 6.40  beta(earliest)= 2.23
+(23 observations deleted)
+  post / quarts (S=4): NON-MONOTONIC.  beta(recent)= 1.13  beta(earliest)= 0.67
+(24 observations deleted)
+  post / thirds (S=3): NON-MONOTONIC.  beta(recent)=-0.26  beta(earliest)= 0.38
+(25 observations deleted)
+  pre / halves (S=2): MONOTONIC declining weights.  beta(recent)= 3.48  beta(earliest)= 0.74
+(23 observations deleted)
+  pre / quarts (S=4): MONOTONIC declining weights.  beta(recent)= 2.43  beta(earliest)= 0.10
+(24 observations deleted)
+  pre / thirds (S=3): MONOTONIC declining weights.  beta(recent)= 4.01  beta(earliest)= 0.08
+
+. 
+. di as text _newline "====================================================="
+
+=====================================================
+
+. di as text "  RA-3 COMPLETE"
+  RA-3 COMPLETE
+
+. di as text "====================================================="
+=====================================================
+
+. 
+. log close
+      name:  <unnamed>
+       log:  C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\RA_3.log
+  log type:  text
+ closed on:  23 Apr 2026, 10:45:58
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

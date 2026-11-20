@@ -1,0 +1,852 @@
+--------------------------------------------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\block_c.log
+  log type:  text
+ opened on:  26 Apr 2026, 20:35:40
+
+. 
+. capture mkdir "$output"
+
+. 
+. timer clear
+
+. timer on 1
+
+. 
+. /*==============================================================================
+>     GRAPH SCHEME: QJE-style
+> ==============================================================================*/
+. 
+. set scheme s2mono
+
+. graph set window fontface "Times New Roman"
+
+. 
+. /*##############################################################################
+>     PART 1: PRE/POST 2008 GRID SEARCH (Implicate 1)
+> ##############################################################################*/
+. 
+. use "${cleaned}\scf_final_grid.dta", clear
+
+. 
+. capture drop implicate
+
+. gen implicate = mod(y1, 10)
+
+. keep if implicate == 1
+(177,895 observations deleted)
+
+. drop implicate
+
+. 
+. capture drop age_sq
+
+. capture drop log_income_sq
+
+. capture drop log_liq_sq
+
+. capture drop married_d
+
+. gen age_sq       = age^2
+
+. gen log_income_sq = log_income^2
+
+. gen log_liq_sq   = log_liq^2
+
+. gen married_d    = (married == 1)
+
+. 
+. di as text "Observations (implicate 1): " _N
+Observations (implicate 1): 44473
+
+. count if year <= 2007
+  23,686
+
+. local n_pre = r(N)
+
+. count if year >= 2010
+  20,787
+
+. local n_post = r(N)
+
+. di as text "  Pre-2008 (1989-2007):  `n_pre'"
+  Pre-2008 (1989-2007):  23686
+
+. di as text "  Post-2008 (2010-2019): `n_post'"
+  Post-2008 (2010-2019): 20787
+
+. 
+. global controls_part "log_income log_income_sq i.year#c.log_liq i.year#c.log_liq_sq i.age educ_hs educ_somecol edu
+> c_college married_d kids kids_sq race_white retired self_employed has_db_pension has_dc_pension i.year"
+
+. 
+. /*==============================================================================
+>     Grid Search: PRE-2008
+> ==============================================================================*/
+. 
+. di as text _newline "=========================================================="
+
+==========================================================
+
+. di as text "    GRID SEARCH: PRE-2008 (1989-2007)"
+    GRID SEARCH: PRE-2008 (1989-2007)
+
+. di as text "=========================================================="
+==========================================================
+
+. 
+. tempname res_pre
+
+. postfile `res_pre' lambda ll_part beta_part se_part ///
+>     using "${output}\grid_pre2008.dta", replace
+
+. 
+. forvalues lam_int = 0/50 {
+  2.     local lam = `lam_int' / 10
+  3.     local lam_name = subinstr("`lam'", ".", "_", .)
+  4.     
+.     if mod(`lam_int', 10) == 0 {
+  5.         di as text "  Pre-2008: lambda = `lam' ..."
+  6.     }
+  7.     
+.     quietly probit stock_participation experience_`lam_name' $controls_part ///
+>         if year <= 2007 [pw=wgt], robust
+  8.     
+.     local ll   = e(ll)
+  9.     local beta = _b[experience_`lam_name']
+ 10.     local se   = _se[experience_`lam_name']
+ 11.     
+.     post `res_pre' (`lam') (`ll') (`beta') (`se')
+ 12. }
+  Pre-2008: lambda = 0 ...
+  Pre-2008: lambda = 1 ...
+  Pre-2008: lambda = 2 ...
+  Pre-2008: lambda = 3 ...
+  Pre-2008: lambda = 4 ...
+  Pre-2008: lambda = 5 ...
+
+. 
+. postclose `res_pre'
+
+. 
+. /*==============================================================================
+>     Grid Search: POST-2008
+> ==============================================================================*/
+. 
+. di as text _newline "=========================================================="
+
+==========================================================
+
+. di as text "    GRID SEARCH: POST-2008 (2010-2019)"
+    GRID SEARCH: POST-2008 (2010-2019)
+
+. di as text "=========================================================="
+==========================================================
+
+. 
+. tempname res_post
+
+. postfile `res_post' lambda ll_part beta_part se_part ///
+>     using "${output}\grid_post2008.dta", replace
+
+. 
+. forvalues lam_int = 0/50 {
+  2.     local lam = `lam_int' / 10
+  3.     local lam_name = subinstr("`lam'", ".", "_", .)
+  4.     
+.     if mod(`lam_int', 10) == 0 {
+  5.         di as text "  Post-2008: lambda = `lam' ..."
+  6.     }
+  7.     
+.     quietly probit stock_participation experience_`lam_name' $controls_part ///
+>         if year >= 2010 [pw=wgt], robust
+  8.     
+.     local ll   = e(ll)
+  9.     local beta = _b[experience_`lam_name']
+ 10.     local se   = _se[experience_`lam_name']
+ 11.     
+.     post `res_post' (`lam') (`ll') (`beta') (`se')
+ 12. }
+  Post-2008: lambda = 0 ...
+  Post-2008: lambda = 1 ...
+  Post-2008: lambda = 2 ...
+  Post-2008: lambda = 3 ...
+  Post-2008: lambda = 4 ...
+  Post-2008: lambda = 5 ...
+
+. 
+. postclose `res_post'
+
+. 
+. /*==============================================================================
+>     Find Period-Specific Optimal Lambdas
+> ==============================================================================*/
+. 
+. use "${output}\grid_pre2008.dta", clear
+
+. gsort -ll_part
+
+. local lam_pre   : di %3.1f lambda[1]
+
+. local ll_pre_opt   = ll_part[1]
+
+. local beta_pre_opt = beta_part[1]
+
+. local se_pre_opt   = se_part[1]
+
+. 
+. use "${output}\grid_post2008.dta", clear
+
+. gsort -ll_part
+
+. local lam_post  : di %3.1f lambda[1]
+
+. local ll_post_opt   = ll_part[1]
+
+. local beta_post_opt = beta_part[1]
+
+. local se_post_opt   = se_part[1]
+
+. 
+. di as text _newline "=========================================================="
+
+==========================================================
+
+. di as text "    OPTIMAL LAMBDA BY PERIOD (Participation)"
+    OPTIMAL LAMBDA BY PERIOD (Participation)
+
+. di as text "=========================================================="
+==========================================================
+
+. di as text ""
+
+
+. di as text "  Pre-2008:  lambda = " %3.1f `lam_pre'  "   beta = " %6.3f `beta_pre_opt'  " (" %5.3f `se_pre_opt' ")
+> "
+  Pre-2008:  lambda = 1.2   beta =  8.450 (2.144)
+
+. di as text "  Post-2008: lambda = " %3.1f `lam_post' "   beta = " %6.3f `beta_post_opt' " (" %5.3f `se_post_opt' "
+> )"
+  Post-2008: lambda = 0.0   beta =  3.703 (2.522)
+
+. di as text "  Change:    " %3.1f = `lam_post' - `lam_pre'
+  Change:    -1.2
+
+. di as text ""
+
+
+. di as text "  If lambda decreased: memory LENGTHENED (distant past retains weight)"
+  If lambda decreased: memory LENGTHENED (distant past retains weight)
+
+. di as text "  If lambda increased: memory SHORTENED (stronger recency bias)"
+  If lambda increased: memory SHORTENED (stronger recency bias)
+
+. di as text "=========================================================="
+==========================================================
+
+. 
+. /*==============================================================================
+>     Comparison Plots — QJE Style
+> ==============================================================================*/
+. 
+. use "${output}\grid_pre2008.dta", clear
+
+. rename ll_part ll_pre
+
+. rename beta_part beta_pre
+
+. rename se_part se_pre
+
+. 
+. merge 1:1 lambda using "${output}\grid_post2008.dta", nogen
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                                51  
+    -----------------------------------------
+
+. rename ll_part ll_post
+
+. rename beta_part beta_post
+
+. rename se_part se_post
+
+. 
+. sort lambda
+
+. 
+. egen ll_pre_std = std(ll_pre)
+
+. egen ll_post_std = std(ll_post)
+
+. 
+. * --- Figure 5: Log-likelihood comparison (standardised) ---
+. twoway (connected ll_pre_std lambda, ///
+>         lcolor(navy) mcolor(navy) msymbol(circle) msize(small) lwidth(medthin)) ///
+>        (connected ll_post_std lambda, ///
+>         lcolor(cranberry) mcolor(cranberry) msymbol(square) msize(small) lwidth(medthin)), ///
+>     title("") ///
+>     ytitle("Standardised log-likelihood", size(medsmall)) ///
+>     xtitle("Weighting parameter ({&lambda})", size(medsmall)) ///
+>     xline(`lam_pre', lcolor(navy) lpattern(dash) lwidth(thin)) ///
+>     xline(`lam_post', lcolor(cranberry) lpattern(dash) lwidth(thin)) ///
+>     xlabel(0(0.5)5, labsize(small)) ///
+>     ylabel(, labsize(small) angle(horizontal) ///
+>         grid glcolor(gs14) glpattern(solid)) ///
+>     legend(order(1 "Pre-2008 ({&lambda}* = `lam_pre')" ///
+>                  2 "Post-2008 ({&lambda}* = `lam_post')") ///
+>         rows(1) size(small) region(lcolor(white)) ///
+>         ring(0) position(1)) ///
+>     graphregion(color(white) margin(small)) ///
+>     plotregion(color(white) margin(medsmall))
+
+. graph export "${output}\grid_compare_pre_post.png", replace width(1800)
+file C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\grid_compare_pre_post.png saved as PNG format
+
+. 
+. /*    note("Notes: Stock market participation (probit). Log-likelihoods standardised within each subsample." ///
+>          "Dashed vertical lines indicate period-specific optimal {&lambda}. Implicate 1.", ///
+>          size(vsmall) color(gs6)) /// */
+. 
+. * --- Figure 6: Beta comparison ---
+. twoway (connected beta_pre lambda, ///
+>         lcolor(navy) mcolor(navy) msymbol(circle) msize(small) lwidth(medthin)) ///
+>        (connected beta_post lambda, ///
+>         lcolor(cranberry) mcolor(cranberry) msymbol(square) msize(small) lwidth(medthin)), ///
+>     title("") ///
+>     ytitle("Coefficient on experienced return ({&beta})", size(medsmall)) ///
+>     xtitle("Weighting parameter ({&lambda})", size(medsmall)) ///
+>     xlabel(0(0.5)5, labsize(small)) ///
+>     ylabel(, labsize(small) angle(horizontal) ///
+>         grid glcolor(gs14) glpattern(solid)) ///
+>     yline(0, lcolor(gs10) lpattern(dot) lwidth(thin)) ///
+>     legend(order(1 "Pre-2008" 2 "Post-2008") ///
+>         rows(1) size(small) region(lcolor(white)) ///
+>         ring(0) position(1)) ///
+>     graphregion(color(white) margin(small)) ///
+>     plotregion(color(white) margin(medsmall))
+
+. graph export "${output}\grid_compare_betas.png", replace width(1800)
+file C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\grid_compare_betas.png saved as PNG format
+
+. 
+. /*     note("Notes: Experience coefficient from participation probit at each {&lambda}. Implicate 1, robust SE." /
+> //
+>          "Pre-2008: 1989{&ndash}2007 (N = `n_pre'). Post-2008: 2010{&ndash}2019 (N = `n_post').", ///
+>          size(vsmall) color(gs6)) /// */
+. 
+. save "${output}\grid_comparison.dta", replace
+file C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\grid_comparison.dta saved
+
+. 
+. 
+. /*
+> 
+> /*##############################################################################
+>     PART 2: FORMAL LIKELIHOOD RATIO TEST
+> ##############################################################################*/
+> 
+> di as text _newline "=========================================================="
+> di as text "    PART 2: LIKELIHOOD RATIO TEST FOR STRUCTURAL BREAK"
+> di as text "=========================================================="
+> 
+> use "${cleaned}\scf_final_grid.dta", clear
+> gen implicate = mod(y1, 10)
+> keep if implicate == 1
+> drop implicate
+> 
+> capture drop age_sq
+> capture drop log_income_sq
+> capture drop log_liq_sq
+> capture drop married_d
+> gen age_sq       = age^2
+> gen log_income_sq = log_income^2
+> gen log_liq_sq   = log_liq^2
+> gen married_d    = (married == 1)
+> 
+> quietly probit stock_participation experience__6 $controls_part, robust
+> local ll_pooled = e(ll)
+> local N_pooled  = e(N)
+> di as text "  Pooled LL (lambda=0.6):     " %12.2f `ll_pooled' "  N=" `N_pooled'
+> 
+> local lam_pre_clean : di %3.1f `lam_pre'
+> local var_pre = subinstr("`lam_pre_clean'", ".", "_", .)
+> if `lam_pre' < 1 & `lam_pre' > 0 {
+>     local var_pre = "_`var_pre'"
+> }
+> if `lam_pre' == 0 {
+>     local var_pre = "0"
+> }
+> 
+> di as text "  Pre-2008 experience var: experience_`var_pre'"
+> quietly probit stock_participation experience_`var_pre' $controls_part ///
+>     if year <= 2007, robust
+> local ll_pre = e(ll)
+> local N_pre  = e(N)
+> di as text "  Pre-2008 LL (lambda=`lam_pre'):  " %12.2f `ll_pre' "  N=" `N_pre'
+> 
+> local lam_post_clean : di %3.1f `lam_post'
+> local var_post = subinstr("`lam_post_clean'", ".", "_", .)
+> if `lam_post' < 1 & `lam_post' > 0 {
+>     local var_post = "_`var_post'"
+> }
+> if `lam_post' == 0 {
+>     local var_post = "0"
+> }
+> 
+> di as text "  Post-2008 experience var: experience_`var_post'"
+> quietly probit stock_participation experience_`var_post' $controls_part ///
+>     if year >= 2010, robust
+> local ll_post = e(ll)
+> local N_post  = e(N)
+> di as text "  Post-2008 LL (lambda=`lam_post'): " %12.2f `ll_post' "  N=" `N_post'
+> 
+> local LR = -2 * (`ll_pooled' - (`ll_pre' + `ll_post'))
+> local df = 2
+> local p_value = chi2tail(`df', `LR')
+> 
+> di as text _newline "=========================================================="
+> di as text "    LIKELIHOOD RATIO TEST RESULTS"
+> di as text "=========================================================="
+> di as text ""
+> di as text "  LL_pooled  = " %12.2f `ll_pooled'
+> di as text "  LL_pre     = " %12.2f `ll_pre'
+> di as text "  LL_post    = " %12.2f `ll_post'
+> di as text ""
+> di as text "  LR statistic = " %8.2f `LR'
+> di as text "  Degrees of freedom = `df'"
+> di as text "  p-value = " %8.6f `p_value'
+> di as text ""
+> if `p_value' < 0.01 {
+>     di as text "  RESULT: Reject H0 at 1% level. Structural break confirmed."
+> }
+> else if `p_value' < 0.05 {
+>     di as text "  RESULT: Reject H0 at 5% level. Structural break confirmed."
+> }
+> else if `p_value' < 0.10 {
+>     di as text "  RESULT: Reject H0 at 10% level. Weak evidence of break."
+> }
+> else {
+>     di as text "  RESULT: Cannot reject H0. No significant structural break."
+> }
+> di as text "=========================================================="
+> 
+> 
+> */
+. 
+. /*##############################################################################
+>     PART 2: CHOW-STYLE INTERACTION TEST FOR STRUCTURAL BREAK
+>     
+>     Tests whether the experience coefficient differs across the 2008 break
+>     using a single pooled probit with a (post-2008 x experience) interaction.
+>     
+>     Replaces the original LR test as the primary formal test because:
+>       - The Wald test on the interaction has a proper chi-squared(1) null.
+>       - Sample weights are handled identically across periods.
+>       - Lambda is held fixed at the pooled optimum, isolating beta instability.
+> ##############################################################################*/
+. 
+. di as text _newline "=========================================================="
+
+==========================================================
+
+. di as text "    PART 2: CHOW-STYLE INTERACTION TEST"
+    PART 2: CHOW-STYLE INTERACTION TEST
+
+. di as text "=========================================================="
+==========================================================
+
+. 
+. * --- Step 1: Load full data ---
+. use "${cleaned}\scf_final_grid.dta", clear
+
+. 
+. * --- Step 2: Verify experience_1 exists (lambda = 1.0 variable) ---
+. capture confirm variable experience_1
+
+. if _rc != 0 {
+.     di as error "ERROR: experience_1 not found in scf_final_grid.dta."
+.     di as error "Available experience variables starting with 1:"
+.     ds experience_1*
+.     di as error "Cannot proceed with Chow test."
+.     exit 111
+. }
+
+. di as text "  Confirmed: variable experience_1 exists (lambda = 1.0)"
+  Confirmed: variable experience_1 exists (lambda = 1.0)
+
+. 
+. * --- Step 3: Build implicate indicator and required transforms ---
+. capture drop implicate
+
+. gen implicate = mod(y1, 10)
+
+. 
+. capture drop age_sq
+
+. capture drop log_income_sq
+
+. capture drop log_liq_sq
+
+. capture drop married_d
+
+. gen age_sq        = age^2
+
+. gen log_income_sq = log_income^2
+
+. gen log_liq_sq    = log_liq^2
+
+. gen married_d     = (married == 1)
+
+. 
+. * --- Step 4: Construct post-2008 dummy and the interaction term ---
+. capture drop post2008
+
+. gen post2008 = (year >= 2010)
+
+. label var post2008 "Post-2008 indicator (=1 if year>=2010)"
+
+. 
+. capture drop expret_x_post
+
+. gen expret_x_post = experience_1 * post2008
+
+. label var expret_x_post "Experienced return x Post-2008"
+
+. 
+. * Note: post2008 main effect is absorbed by year fixed effects in $controls_part,
+. * so we do NOT include it separately.
+. 
+. * --- Step 5: Re-declare controls macro (in case running standalone) ---
+. global controls_part "log_income log_income_sq i.year#c.log_liq i.year#c.log_liq_sq i.age educ_hs educ_somecol edu
+> c_college married_d kids kids_sq race_white retired self_employed has_db_pension has_dc_pension i.year"
+
+. 
+. di as text _newline "  Sample sizes (per implicate):"
+
+  Sample sizes (per implicate):
+
+. count if implicate == 1 & year <= 2007
+  23,686
+
+. di as text "    Pre-2008:  " r(N)
+    Pre-2008:  23686
+
+. count if implicate == 1 & year >= 2010
+  20,787
+
+. di as text "    Post-2008: " r(N)
+    Post-2008: 20787
+
+. count if implicate == 1
+  44,473
+
+. di as text "    Total:     " r(N)
+    Total:     44473
+
+. 
+. /*==============================================================================
+>     Run interaction probit on each implicate
+> ==============================================================================*/
+. 
+. di as text _newline "--- Interaction probit, per implicate ---"
+
+--- Interaction probit, per implicate ---
+
+. 
+. matrix b_main   = J(5, 1, .)
+
+. matrix v_main   = J(5, 1, .)
+
+. matrix b_inter  = J(5, 1, .)
+
+. matrix v_inter  = J(5, 1, .)
+
+. 
+. forvalues m = 1/5 {
+  2.     quietly probit stock_participation experience_1 expret_x_post ///
+>         $controls_part if implicate == `m' [pw=wgt], robust
+  3.     
+.     matrix b_main[`m', 1]  = _b[experience_1]
+  4.     matrix v_main[`m', 1]  = (_se[experience_1])^2
+  5.     matrix b_inter[`m', 1] = _b[expret_x_post]
+  6.     matrix v_inter[`m', 1] = (_se[expret_x_post])^2
+  7.     
+.     if `m' == 1 {
+  8.         est store chow_imp1
+  9.         local N_chow = e(N)
+ 10.         
+.         quietly test expret_x_post = 0
+ 11.         local wald_imp1 = r(chi2)
+ 12.         local p_imp1    = r(p)
+ 13.     }
+ 14.     
+.     di as text "  Implicate `m':  beta_main = " %7.3f _b[experience_1] ///
+>         "  beta_inter = " %7.3f _b[expret_x_post] ///
+>         "  se(inter) = " %6.3f _se[expret_x_post]
+ 15. }
+  Implicate 1:  beta_main =   8.188  beta_inter =  -2.764  se(inter) =  4.600
+  Implicate 2:  beta_main =   8.960  beta_inter =  -3.923  se(inter) =  4.626
+  Implicate 3:  beta_main =   8.413  beta_inter =  -2.310  se(inter) =  4.671
+  Implicate 4:  beta_main =   8.859  beta_inter =  -3.048  se(inter) =  4.649
+  Implicate 5:  beta_main =   9.174  beta_inter =  -5.728  se(inter) =  4.652
+
+. 
+. di as text _newline "  Implicate-1 Wald test (interaction = 0): chi2(1) = " ///
+>     %6.2f `wald_imp1' "  p = " %6.4f `p_imp1'
+
+  Implicate-1 Wald test (interaction = 0): chi2(1) =   0.36  p = 0.5479
+
+. 
+. /*==============================================================================
+>     Combine across implicates via Rubin's Rules
+> ==============================================================================*/
+. 
+. mata {
+>     // Main effect (pre-2008 experience coefficient)
+>     b_main = st_matrix("b_main")
+>     v_main = st_matrix("v_main")
+>     b_main_bar = mean(b_main)
+>     W_main = mean(v_main)
+>     B_main = variance(b_main)
+>     V_main_total = W_main + (1 + 1/5) * B_main
+>     se_main_total = sqrt(V_main_total)
+>     
+>     st_local("b_main_rr",  strofreal(b_main_bar))
+>     st_local("se_main_rr", strofreal(se_main_total))
+>     st_local("t_main_rr",  strofreal(b_main_bar / se_main_total))
+>     
+>     // Interaction (post - pre)
+>     b_inter = st_matrix("b_inter")
+>     v_inter = st_matrix("v_inter")
+>     b_inter_bar = mean(b_inter)
+>     W_inter = mean(v_inter)
+>     B_inter = variance(b_inter)
+>     V_inter_total = W_inter + (1 + 1/5) * B_inter
+>     se_inter_total = sqrt(V_inter_total)
+>     
+>     st_local("b_inter_rr",  strofreal(b_inter_bar))
+>     st_local("se_inter_rr", strofreal(se_inter_total))
+>     st_local("t_inter_rr",  strofreal(b_inter_bar / se_inter_total))
+>     
+>     // Wald statistic for interaction = 0
+>     wald_rr = (b_inter_bar / se_inter_total)^2
+>     p_rr = chi2tail(1, wald_rr)
+>     st_local("wald_rr", strofreal(wald_rr))
+>     st_local("p_rr",    strofreal(p_rr))
+>     
+>     // Implied post-2008 coefficient
+>     b_post_implied = b_main_bar + b_inter_bar
+>     st_local("b_post_implied", strofreal(b_post_implied))
+> }
+
+. 
+. /*==============================================================================
+>     Display results
+> ==============================================================================*/
+. 
+. di as text _newline "=========================================================="
+
+==========================================================
+
+. di as text "    CHOW-STYLE INTERACTION TEST: RESULTS (Rubin's Rules)"
+    CHOW-STYLE INTERACTION TEST: RESULTS (Rubin's Rules)
+
+. di as text "=========================================================="
+==========================================================
+
+. di as text ""
+
+
+. di as text "  Pooled lambda used:           1.0"
+  Pooled lambda used:           1.0
+
+. di as text ""
+
+
+. di as text "  Main effect (pre-2008 beta):  " %7.3f real("`b_main_rr'")
+  Main effect (pre-2008 beta):    8.719
+
+. di as text "    Standard error:             " %7.3f real("`se_main_rr'")
+    Standard error:               2.124
+
+. di as text "    t-statistic:                " %7.3f real("`t_main_rr'")
+    t-statistic:                  4.105
+
+. di as text ""
+
+
+. di as text "  Interaction (post - pre):     " %7.3f real("`b_inter_rr'")
+  Interaction (post - pre):      -3.555
+
+. di as text "    Standard error:             " %7.3f real("`se_inter_rr'")
+    Standard error:               4.870
+
+. di as text "    t-statistic:                " %7.3f real("`t_inter_rr'")
+    t-statistic:                 -0.730
+
+. di as text ""
+
+
+. di as text "  Implied post-2008 beta:       " %7.3f real("`b_post_implied'")
+  Implied post-2008 beta:         5.164
+
+. di as text ""
+
+
+. di as text "  WALD TEST (H0: interaction = 0):"
+  WALD TEST (H0: interaction = 0):
+
+. di as text "    chi-squared(1) = " %7.3f real("`wald_rr'")
+    chi-squared(1) =   0.533
+
+. di as text "    p-value        = " %7.4f real("`p_rr'")
+    p-value        =  0.4654
+
+. di as text ""
+
+
+. if real("`p_rr'") < 0.01 {
+.     di as text "  RESULT: Reject parameter stability at 1% level."
+. }
+
+. else if real("`p_rr'") < 0.05 {
+.     di as text "  RESULT: Reject parameter stability at 5% level."
+. }
+
+. else if real("`p_rr'") < 0.10 {
+.     di as text "  RESULT: Reject parameter stability at 10% level."
+. }
+
+. else {
+.     di as text "  RESULT: Cannot reject parameter stability."
+  RESULT: Cannot reject parameter stability.
+. }
+
+. di as text "=========================================================="
+==========================================================
+
+. 
+. /*==============================================================================
+>     Export interaction probit (implicate 1) to RTF
+> ==============================================================================*/
+. 
+. esttab chow_imp1 using "${output}\table3b_chow_interaction.rtf", ///
+>     cells(b(star fmt(3)) se(par fmt(3))) ///
+>     star(* 0.10 ** 0.05 *** 0.01) ///
+>     keep(experience_1 expret_x_post) ///
+>     stats(N r2_p, fmt(0 3) labels("Observations" "Pseudo R{superscript:2}")) ///
+>     label replace ///
+>     title("Table 3B: Chow-Style Test for Parameter Stability (Participation)") ///
+>     addnotes("Implicate 1 shown for illustration. Rubin's Rules estimates in text." ///
+>              "Main effect = pre-2008 experience coefficient." ///
+>              "Interaction = post-2008 minus pre-2008 difference." ///
+>              "Wald test on interaction (Rubin's Rules): chi2(1) = `wald_rr', p = `p_rr'." ///
+>              "Lambda fixed at pooled optimum = 1.0." ///
+>              "Robust standard errors. Year FE absorb post-2008 main effect." ///
+>              "*** p < 0.01, ** p < 0.05, * p < 0.10.")
+(output written to C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\table3b_chow_interaction.rtf)
+
+. 
+. di as text _newline "  Output: ${output}\table3b_chow_interaction.rtf"
+
+  Output: C:\Users\chb26\OneDrive\Desktop\EME\Output\Modified\table3b_chow_interaction.rtf
+
+. 
+. 
+. /*==============================================================================
+>     PART 2 ADDENDUM: Rubin's Rules CI on interaction and implied post-2008 beta
+> ==============================================================================*/
+. 
+. di as text _newline "--- Implied post-2008 beta = beta_main + beta_inter ---"
+
+--- Implied post-2008 beta = beta_main + beta_inter ---
+
+. 
+. matrix b_post_lc = J(5, 1, .)
+
+. matrix v_post_lc = J(5, 1, .)
+
+. 
+. forvalues m = 1/5 {
+  2.     quietly probit stock_participation experience_1 expret_x_post ///
+>         $controls_part if implicate == `m' [pw=wgt], robust
+  3.     
+.     quietly lincom experience_1 + expret_x_post
+  4.     matrix b_post_lc[`m', 1] = r(estimate)
+  5.     matrix v_post_lc[`m', 1] = (r(se))^2
+  6. }
+
+. 
+. mata {
+>     b_pl = st_matrix("b_post_lc")
+>     v_pl = st_matrix("v_post_lc")
+>     b_pl_bar = mean(b_pl)
+>     W_pl = mean(v_pl)
+>     B_pl = variance(b_pl)
+>     V_pl_total = W_pl + (1 + 1/5) * B_pl
+>     se_pl_total = sqrt(V_pl_total)
+>     
+>     st_local("b_post_lc_rr",  strofreal(b_pl_bar))
+>     st_local("se_post_lc_rr", strofreal(se_pl_total))
+>     st_local("t_post_lc_rr",  strofreal(b_pl_bar / se_pl_total))
+> }
+
+. 
+. * 95% CI on interaction (already have the SE)
+. local ci_inter_lo = real("`b_inter_rr'") - 1.96 * real("`se_inter_rr'")
+
+. local ci_inter_hi = real("`b_inter_rr'") + 1.96 * real("`se_inter_rr'")
+
+. 
+. * 95% CI on implied post-2008 beta
+. local ci_post_lo = real("`b_post_lc_rr'") - 1.96 * real("`se_post_lc_rr'")
+
+. local ci_post_hi = real("`b_post_lc_rr'") + 1.96 * real("`se_post_lc_rr'")
+
+. 
+. di as text _newline "=========================================================="
+
+==========================================================
+
+. di as text "    INTERACTION AND IMPLIED POST-2008 BETA: 95% CIs"
+    INTERACTION AND IMPLIED POST-2008 BETA: 95% CIs
+
+. di as text "=========================================================="
+==========================================================
+
+. di as text ""
+
+
+. di as text "  Interaction (post - pre):     " %7.3f real("`b_inter_rr'")
+  Interaction (post - pre):      -3.555
+
+. di as text "    SE:                         " %7.3f real("`se_inter_rr'")
+    SE:                           4.870
+
+. di as text "    95% CI:                     [" %6.3f `ci_inter_lo' ", " %6.3f `ci_inter_hi' "]"
+    95% CI:                     [-13.099,  5.990]
+
+. di as text ""
+
+
+. di as text "  Implied post-2008 beta:       " %7.3f real("`b_post_lc_rr'")
+  Implied post-2008 beta:         5.164
+
+. di as text "    SE (from lincom):           " %7.3f real("`se_post_lc_rr'")
+    SE (from lincom):             3.909
+
+. di as text "    t-statistic:                " %7.3f real("`t_post_lc_rr'")
+    t-statistic:                  1.321
+
+. di as text "    95% CI:                     [" %6.3f `ci_post_lo' ", " %6.3f `ci_post_hi' "]"
+    95% CI:                     [-2.497, 12.826]
+
+. di as text "=========================================================="
+==========================================================
+
+. 
+end of do-file
+
+. exit, clear
