@@ -1,0 +1,1106 @@
+\documentclass[12pt]{article}
+
+% ──────────────────────────────────────────────
+%  AER-style formatting
+% ──────────────────────────────────────────────
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}            % Palatino (AER-like serif)
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{threeparttable}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage[labelfont=bf,labelsep=period,font=small]{caption}
+\usepackage[authoryear,round]{natbib}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black}
+\usepackage{appendix}
+
+% Tight lists
+\usepackage{enumitem}
+\setlist{nosep}
+
+% Section formatting (AER style)
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries\centering}{\Roman{section}.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries\itshape}{\arabic{section}.\arabic{subsection}}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\itshape}{\arabic{subsubsection}.}{0.5em}{}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}}
+
+% ──────────────────────────────────────────────
+%  Title
+% ──────────────────────────────────────────────
+\title{\textbf{From Depression Babies to Crisis Babies:\\Time-Varying Memory in Financial Risk-Taking}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\newpage
+\tableofcontents
+\newpage
+\listoftables
+\listoffigures
+\newpage
+\setcounter{page}{1}
+\begin{abstract}
+\noindent This paper replicates and extends \citet{MalmendierNagel2011}'s ``Depression Babies'' framework using eleven waves of the U.S.\ Survey of Consumer Finances (1989--2019). The core experience effect on stock market participation replicates robustly: a 1 percentage point increase in lifetime-weighted experienced returns raises participation probability by 1.83 percentage points (so the p10--p90 spread in experienced returns implies an 8.1 pp participation gap), with pooled $\lambda^{*} = 1.0$, close to Malmendier and Nagel's original estimate of approximately 1.3. The effect does not extend to the risky asset share or self-reported risk tolerance. Pre-crisis $\lambda^{*}$ is $1.2$, but the post-crisis likelihood surface is bimodal: a pairs bootstrap selects $\lambda^{*} \approx 2.5$ in 51 per cent of replications and $\lambda^{*} = 0$ in roughly 42 per cent, with the remaining 7 per cent thinly scattered outside both clusters. At either candidate optimum the post-2008 experience coefficient is not robustly different from zero (bootstrap 95 per cent CI: $[-5.70, 8.83]$). The structural change is therefore best characterised as a loss of identification of the post-crisis memory function rather than a clean parameter collapse. Placebo tests at alternative break dates yield LR statistics within a narrow range of the 2008 value, indicating broad secular drift rather than a single crisis-induced rupture; the underlying mechanism cannot be identified given that population-level information diffusion is absorbed by year fixed effects. Decomposing returns into gains and losses yields approximately symmetric coefficients ($\hat{\beta}_{\text{gains}} = 8.06$, $\hat{\beta}_{\text{losses}} = 7.87$; $p = 0.876$ for equality), providing no evidence of prospect-theoretic loss aversion. An account-type decomposition shows the experience effect operates more strongly through retirement than taxable participation, with both channels weakening substantially post-2008.
+
+\medskip
+\end{abstract}
+
+\newpage
+
+% ══════════════════════════════════════════════
+\section{Introduction}
+% ══════════════════════════════════════════════
+
+Do personal experiences of macroeconomic fluctuations shape individuals' willingness to bear financial risk? This question, first posed systematically by \citet{MalmendierNagel2011}, has become foundational in household finance. Their ``Depression Babies'' hypothesis holds that individuals who lived through periods of low stock market returns are less willing to take financial risk, less likely to participate in the stock market, and, conditional on participating, allocate a smaller share of their liquid assets to equities. Crucially, recent experiences carry disproportionate weight: the memory of past returns fades only slowly, so that even decades-old return realisations continue to influence current portfolio decisions.
+
+Malmendier and Nagel's findings, estimated on Survey of Consumer Finances (SCF) data from 1960 to 2007, arrived on the eve of the most severe financial crisis since the Great Depression itself. The 2008 Global Financial Crisis (GFC) wiped roughly 37 per cent off the real value of the S\&P~500 in a single year, an event whose magnitude and salience arguably dwarf any return realisation in their original sample window. The decade that followed witnessed an extraordinary bull market, with the S\&P~500 delivering annualised real returns well above historical averages between 2009 and 2019. Together, these two episodes provide a powerful natural experiment: if experienced returns truly shape risk-taking, the crisis should have depressed participation and shifted the memory-weighting function, while the subsequent recovery should have begun to restore it.
+
+This paper replicates and extends the Depression Babies framework using eleven triennial waves of the SCF spanning 1989 to 2019. The analysis serves three purposes: testing whether the core experience effect on stock market participation survives in a more recent sample including the post-crisis period; testing the stability of the memory-weighting parameter $\lambda$ across the 2008 break via a pairs bootstrap and placebo break-date tests; and testing whether the experience effect operates asymmetrically for gains and losses and whether automatic enrolment in DC pension plans has attenuated the link between experience and participation. The discussion weighs crisis scarring against a secular ``Information Age'' channel and concludes that the cross-sectional design cannot discriminate between them.
+
+The core findings are as follows. The experience effect on stock market participation replicates robustly: a 1 percentage point increase in lifetime-weighted experienced returns raises participation probability by 1.83 percentage points ($\hat{\beta} = 7.99$, $t = 4.73$), implying an 8.1 pp participation gap across the p10--p90 spread. The pooled optimal $\lambda^{*} = 1.0$ is close to Malmendier and Nagel's estimate of approximately 1.3. The effect does not extend to the risky asset share or self-reported risk tolerance.
+
+The most novel contribution lies in the parameter stability analysis. Pre-crisis $\lambda^{*} = 1.2$, close to the original estimate. Post-crisis, the likelihood surface is bimodal: a pairs bootstrap selects $\lambda^{*} \approx 2.5$ in $51$ per cent of resamples and $\lambda^{*} = 0$ in roughly $42$ per cent. At either optimum, the post-2008 experience coefficient has a 95 per cent bootstrap CI straddling zero ($[-5.70, 8.83]$). Placebo tests at alternative break dates produce LR statistics within a narrow range of the 2008 value, indicating broad secular drift rather than a single crisis-induced rupture. The mechanism remains open: population-level information diffusion is absorbed by the year fixed effects required for identification, and the available household-level proxy is endogenous. A subsidiary methodological finding is that the Malmendier-Nagel framework is not portable to narrow cohort- or education-specific subsamples, because cross-cohort variation is the identifying variation---an inherent feature of the framework rather than a sample-size problem.
+
+Two further extensions enrich the analysis. First, decomposing experienced returns into gains and losses reveals approximately symmetric coefficients ($\hat{\beta}_{\text{gains}} = 8.06$, $\hat{\beta}_{\text{losses}} = 7.87$; Wald $p = 0.876$ for equality), providing no evidence of loss aversion contrary to a prospect-theoretic prior. Second, splitting participation by account type shows the experience effect operates more strongly through retirement ($\hat{\beta} = 6.29$, $t = 3.62$) than through taxable participation ($\hat{\beta} = 3.28$, $t = 1.95$) in the pooled sample, with both channels weakening substantially post-2008.
+
+The remainder of this paper is organised as follows. Section~\ref{sec:lit} reviews the related literature. Section~\ref{sec:data} describes the data and sample construction. Section~\ref{sec:strategy} details the econometric specification. Section~\ref{sec:results} presents the results. Section~\ref{sec:discussion} discusses the findings and their implications. Section~\ref{sec:conclusion} concludes.
+
+
+% ══════════════════════════════════════════════
+\section{Literature Review}\label{sec:lit}
+% ══════════════════════════════════════════════
+
+The question of why so many households abstain from equity markets despite the substantial historical equity premium has animated household-finance research for over three decades. \citet{HaliassosBertaut1995} documented that approximately 75 per cent of U.S.\ households held no stocks in 1983, and showed that under standard expected utility theory, any investor facing an equity premium above the risk-free rate should hold at least a small positive allocation. Their finding that risk aversion, heterogeneous beliefs, habit persistence, and borrowing constraints could not fully rationalise zero stockholding established the limited participation puzzle. \citet{GuisoSapienzaZingales2008} subsequently argued that generalised social trust constitutes a distinct psychological barrier to entry, finding that trusting individuals are approximately 50 per cent more likely to hold equities, persisting even among the wealthiest households. Trust, however, is largely time-invariant for any given individual and therefore struggles to explain the pronounced life-cycle and time-series dynamics in participation rates.
+
+A parallel literature examined whether risk preferences themselves vary over time. \citet{BrunnermeierNagel2008} tested whether wealth fluctuations generate time-varying risk aversion, as predicted by habit-formation models. Using PSID panel data with inheritance and geographical moves as instruments for wealth changes, they found that the risky asset share of stockholders is largely unresponsive to wealth movements---consistent with constant relative risk aversion but inconsistent with both internal and external habit models \citep{Constantinides1990, CampbellCochrane1999}. They also documented substantial portfolio inertia, suggesting that variation in aggregate equity holdings is driven by the extensive margin---entry into and exit from the market---rather than active reallocation by existing participants.
+
+The insight that the extensive margin matters more connects directly to the experience-based learning framework of \citet{MalmendierNagel2011}. Their central hypothesis is that individuals overweight returns personally experienced during their lifetimes, with more recent experiences receiving greater emphasis. Using SCF data from 1960 to 2007, they constructed a weighted average of past real S\&P~500 returns for each household, with weights governed by a single shape parameter $\lambda$ estimated from the data. They found that higher experienced returns are associated with greater self-reported risk tolerance, higher participation, larger risky shares conditional on participation, and---using the UBS/Gallup expectations survey---more optimistic beliefs about future returns. Their estimated $\lambda \approx 1.2$--$1.7$ implies that recent returns receive substantially more weight than distant ones, but that experiences from decades earlier still exert measurable influence. A methodological contribution was to resolve the age-period-cohort problem that limited earlier work \citep{AmeriksZeldes2004}: experienced returns vary both across and within cohorts over time, so are not collinear with age and period effects, permitting simultaneous inclusion of age and year fixed effects---the mechanism-based approach to APC identification \citep{HeckmanRobb1985, YangLand2013}.
+
+Subsequent research has extended the framework. \citet{MalmendierNagel2016} demonstrated that inflation expectations are shaped by lived inflation experiences in a manner closely paralleling the stock-return results, with younger individuals more responsive to recent data because their shorter histories give each new observation greater weight. Their adaptive learning model formalises this through a gain function inversely proportional to age, incorporating a sensitivity parameter that allows partial anchoring on publicly available forecasts. \citet{MalmendierShen2024} further extended the framework to consumption, showing that individuals who experienced periods of high unemployment consume approximately 0.8 per cent less per percentage point of lifetime experienced unemployment, even after controlling for current income and wealth---a ``scarred consumption'' effect implying that experience-based pessimism operates through broader spending decisions, not only portfolio allocation.
+
+At the micro level, \citet{KuchlerZafar2019} demonstrated that even transitory idiosyncratic experiences distort expectations about aggregate outcomes. Using the Survey of Consumer Expectations, they found that individuals who personally experience job loss become more pessimistic about national unemployment, and that local house price movements significantly predict expectations of national price changes even when locally uninformative. The extrapolation is more pronounced among less financially sophisticated respondents, consistent with cognitive bias rather than rational signal extraction. \citet{GiglioMaggioriStroebelUtkus2021}, linking survey beliefs to administrative Vanguard portfolios, confirmed that subjective expectations drive portfolio allocation, though the response is substantially dampened relative to frictionless models---a one-percentage-point increase in expected returns is associated with only a 0.6-percentage-point increase in equity share. They documented persistent heterogeneity in beliefs, with individual fixed effects accounting for over half of the variation.
+
+The behavioural foundations underlying experience effects draw on well-established psychological principles. \citet{Hirshleifer2001} surveyed how cognitive limitations---salience, availability bias, overconfidence, biased self-attribution---distort investor behaviour and asset prices. \citet{Dohmenetal2011}, using the German Socio-Economic Panel combined with an incentivised field experiment, validated that simple survey-based risk attitude measures predict real financial behaviour, addressing concerns that self-reported risk tolerance may be uninformative cheap talk. Their finding that risk attitudes vary systematically with gender, age, and parental background reinforces the view that risk preferences have both stable dispositional and experiential components.
+
+From the asset-pricing side, \citet{CogleySargent2008} provided theoretical grounding for how experience-shaped beliefs aggregate into equilibrium prices. Their model features a risk-neutral agent who, following the Great Depression, holds pessimistically distorted beliefs about severe consumption contractions; as the agent updates via Bayesian learning, the pessimism fades slowly, generating a time-varying equity premium that initially matches high post-Depression levels and gradually declines. The mechanism shows that experience effects need not operate through preferences at all---distorted beliefs alone can produce quantitatively important asset-pricing implications.
+
+Despite these advances, the existing literature maintains a critical simplifying assumption: that the memory-weighting function is static and symmetric. In \citet{MalmendierNagel2011}, $\lambda$ is a single constant across time periods that applies identically to positive and negative returns. This is difficult to reconcile with prospect theory \citep{KahnemanTversky1979}, which predicts that losses are psychologically more salient than equivalent gains, or with consumption-scarring evidence \citep{MalmendierShen2024}. Furthermore, the rapid expansion of digital financial information since the early 2000s raises the possibility that the memory structure itself has evolved as individuals gained access to historical data extending well beyond their personal experience. The present paper addresses these gaps by testing whether $\lambda$ varies across the pre- and post-2008 periods and whether the experience effect operates asymmetrically for gains and losses. The information-diffusion channel is discussed as one candidate interpretation, though the cross-sectional SCF design does not permit a direct test of population-level information access against the year fixed effects required for identification.
+
+
+% ══════════════════════════════════════════════
+\section{Data}\label{sec:data}
+% ══════════════════════════════════════════════
+
+The empirical analysis draws on two primary data sources: household-level microdata from the Survey of Consumer Finances (SCF) and historical asset return data from Robert Shiller's long-run financial dataset.
+
+The SCF is a triennial cross-sectional survey conducted by the Federal Reserve, providing detailed information on household balance sheets, income, and demographics. The sample spans eleven waves: 1989, 1992, 1995, 1998, 2001, 2004, 2007, 2010, 2013, 2016, and 2019. This shifts the sample window forward, adding twelve years of post-crisis data while dropping the pre-1989 waves used by \citet{MalmendierNagel2011}---essential for testing whether the parameters of experience-based learning are stable over time. The sample begins in 1989 because the modern SCF format, with consistent variable definitions and multiple imputation, was established in that year; earlier waves suffer from documented inconsistencies in mutual-fund and retirement-account measurement that would introduce error without substantially extending the pre-crisis sample.
+
+The SCF uses a dual-frame design combining an area-probability sample with a list sample drawn from administrative tax records, deliberately oversampling high-net-worth households. This provides good coverage of households with significant financial holdings but renders unweighted estimates unrepresentative; all analyses therefore apply the SCF-provided sample weights. To address item nonresponse on sensitive wealth and income questions, the Federal Reserve generates five complete imputed replicates (``implicates'') per household. Final estimates and standard errors are computed using \citet{Rubin1987} rules: point estimates are the mean across implicates, and standard errors combine the average within-imputation variance with the between-imputation variance. Following \citet{MalmendierNagel2011}, the sample is restricted to household heads aged 25--75, and households with zero or negative liquid assets are excluded.
+
+The principal dependent variables are constructed as follows. \emph{Stock market participation} is a binary indicator equal to one if the household holds any positive equity, defined as the sum of directly held stocks, the equity portion of mutual funds, and equities held within tax-advantaged retirement accounts such as IRAs and 401(k) plans. This matches the broad definition used in \citet{MalmendierNagel2011}. As a robustness exercise, participation is decomposed into \emph{taxable participation} (directly held stocks and stock mutual funds only) and \emph{retirement participation} (equity held within retirement accounts), which allows for a test of whether the experience effect operates differently across account types---particularly given the secular rise of automatic enrolment in defined contribution plans. The \emph{risky asset share} is defined as total equity holdings divided by total financial assets, conditional on stock market participation. Total financial assets encompass all liquid and semi-liquid holdings including cash, checking and savings accounts, certificates of deposit, bonds, mutual funds, directly held stocks, and retirement account balances. \emph{Elicited risk tolerance} is taken from the SCF question asking respondents which of four statements best describes their willingness to take financial risk, coded as an ordinal variable from 1 (no risk) to 4 (substantial risk). This measure is available from 1989 onward in all waves.
+
+Control variables follow \citet{MalmendierNagel2011} and are described in detail in Section~\ref{sec:strategy}. All nominal dollar values---income, liquid assets, financial assets, and equity holdings---are deflated to constant September 2019 dollars using CPI-U-RS. Income and liquid assets are winsorised at the 1st and 99th percentiles within each survey wave prior to log transformation; winsorisation is conducted within each wave because the income and wealth distributions shift substantially between 1989 and 2019, so pooled cutoffs would impose inappropriate thresholds across eras. SCF sample weights are applied at the estimation stage after winsorisation, ensuring weighted estimates remain representative.
+
+Historical stock market returns are obtained from Robert Shiller's dataset, which provides annual observations on the S\&P~500 total return index (inclusive of reinvested dividends) and the Consumer Price Index from 1871 onward. Annual real stock returns are calculated as the percentage change in the real total return price index. For the asymmetric learning extension, the return series is decomposed into gains (years in which the real return is positive) and losses (years in which the real return is negative), with the complementary component set to zero. The return history for each household head extends from the year of birth to the year immediately preceding the survey, yielding return histories of up to 75 years for the oldest individuals in the sample.
+
+
+% ──────────────────────────────────────────────
+\subsection*{Summary Statistics and Motivating Evidence}
+% ──────────────────────────────────────────────
+
+Table~\ref{tab:summary} reports summary statistics for the estimation sample. The full sample comprises 44,473 household-implicate observations per wave, drawn from eleven triennial SCF surveys between 1989 and 2019. Household heads are aged 25 to 75 with positive liquid assets. All monetary variables are deflated to 2019 dollars.
+
+The average household head is 48.4 years old. Mean liquid assets are \$39,303, though the distribution is heavily right-skewed (median \$7,469), reflecting the well-documented concentration of financial wealth in the United States. Mean household income is \$149,099 (median \$101,573). Overall stock market participation---defined as holding any equities, including through retirement accounts---averages 54.1 per cent across the sample, substantially higher than the 34.2 per cent reported by \citet{MalmendierNagel2011} for 1960--2007. This difference is largely attributable to the post-1980 expansion of defined contribution pension plans and the exclusion of pre-1989 waves in which participation was markedly lower. Participation peaked at 60.8 per cent in 2001 before declining to 55.5 per cent by 2019. Taxable stock participation peaked at 33.5 per cent in 2001, falling to approximately 20 per cent by 2010---a pattern consistent with the secular shift toward retirement-account-mediated equity exposure driven by automatic enrolment. Among participants, the mean risky share is 0.450, with 10th and 90th percentiles of 0.075 and 0.880, closely matching the original study's values of 0.071 and 0.900. Mean self-reported risk tolerance is 1.87 on a four-point ordinal scale, again very similar to Malmendier and Nagel's 1.826.
+
+The experienced return variable, computed with $\lambda = 1.5$, has a sample mean of 8.1 per cent, with 10th and 90th percentiles of 6.1 and 10.5 per cent. The interquartile range in the original study was 6.2 to 11.9 per cent; the narrower range here reflects the exclusion of pre-1989 cohorts whose experienced returns were shaped by the very different return environment of the 1930s through the 1960s.
+
+% ── TABLE 1 ──
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Summary Statistics}\label{tab:summary}
+\small
+\begin{tabular}{lccccc}
+\toprule
+ & Mean & SD & p10 & p50 & p90 \\
+\midrule
+\multicolumn{6}{l}{\textit{Panel A: All Households} ($N = 44{,}473$)} \\[3pt]
+Age & 48.4 & 13.8 & 30 & 48 & 68 \\
+Liquid assets (\$) & 39{,}303 & 100{,}104 & 398 & 7{,}469 & 90{,}661 \\
+Total financial assets (\$) & 411{,}947 & 2{,}598{,}218 & 865 & 50{,}151 & 788{,}163 \\
+Income (\$) & 149{,}099 & 172{,}111 & 29{,}506 & 101{,}573 & 290{,}208 \\
+Stock participation & 0.541 & --- & --- & --- & --- \\
+Taxable participation & 0.245 & --- & --- & --- & --- \\
+Retirement participation & 0.499 & --- & --- & --- & --- \\
+Risk tolerance (1--4) & 1.867 & 0.834 & 1.0 & 2.0 & 3.0 \\
+Experienced return ($\lambda=1.5$) & 0.0812 & 0.0182 & 0.0614 & 0.0807 & 0.1047 \\
+\midrule
+\multicolumn{6}{l}{\textit{Panel B: Stock Market Participants} ($N = 28{,}216$)} \\[3pt]
+Liquid assets (\$) & 59{,}106 & 124{,}648 & 1{,}507 & 15{,}214 & 145{,}808 \\
+Income (\$) & 200{,}493 & 205{,}177 & 54{,}420 & 141{,}083 & 383{,}647 \\
+Risky share & 0.450 & 0.286 & 0.075 & 0.433 & 0.880 \\
+Risk tolerance (1--4) & 2.121 & 0.787 & 1.0 & 2.0 & 3.0 \\
+Experienced return ($\lambda=1.5$) & 0.0821 & 0.0186 & 0.0610 & 0.0812 & 0.1073 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} Sample: SCF 1989--2019, household heads aged 25--75 with positive liquid assets. All monetary variables in real 2019 dollars. Population-weighted statistics. Binary variables (participation indicators) report mean only. M\&N comparison values (1960--2007): participation $= 0.342$; risky share p10 $= 0.071$, p90 $= 0.900$; risk tolerance $= 1.826$; experienced return p10 $= 0.062$, p90 $= 0.119$.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+Figure~\ref{fig:scatter} replicates the central motivating scatter plot from \citet{MalmendierNagel2011} (Figure~I). Each point represents one SCF survey year. The horizontal axis measures the difference in experienced returns between old (household head aged over 60) and young (aged 40 or below) households; the vertical axis measures the corresponding difference in stock market participation rates. The correlation is 0.801, confirming that the core pattern---cross-cohort differences in lifetime return experience predict cross-cohort differences in stock market participation---is strongly present in the 1989--2019 data.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figure1_mn_scatter.png}
+    \caption{Stock Participation vs.\ Experienced Returns (Malmendier and Nagel Replication Scatter)}
+    \label{fig:scatter}
+    \smallskip
+    {\footnotesize \textit{Notes:} Each point represents one SCF survey year (1989--2019). Experienced returns use $\lambda = 1.5$ weighted average of real S\&P~500 returns since birth, for direct comparability with Malmendier and Nagel (2011); the substantive cross-cohort pattern is insensitive to this choice within the range $\lambda \in [1, 2]$. Old: household head age $> 60$; Young: age $\leq 40$. Correlation = 0.801.}
+\end{figure}
+
+Figure~\ref{fig:timeseries} plots the population-weighted mean experienced return ($\lambda = 1.5$) over time, separately for the pre-2008 and post-2008 subsamples. The series peaks in 2001, consistent with the extended bull market of the 1990s, then declines sharply after the dotcom crash and further after 2008. The post-crisis recovery in experienced returns is visible from 2010 onward, but by 2019 the average experienced return has not yet returned to its pre-crisis level, because the weight of the 2008 crash remains embedded in all living cohorts' lifetime histories.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figure2_experience_timeseries.png}
+    \caption{Average Experienced Stock Return Over Time (Pre/Post 2008)}
+    \label{fig:timeseries}
+    \smallskip
+    {\footnotesize \textit{Notes:} Population-weighted mean of experienced stock return, $\lambda = 1.5$. The visual gap between 2007 and 2010 reflects the absence of a 2008 or 2009 SCF wave. Source: SCF 1989--2019. Shiller S\&P~500 real total return index.}
+\end{figure}
+
+
+% ══════════════════════════════════════════════
+\section{Empirical Strategy}\label{sec:strategy}
+% ══════════════════════════════════════════════
+
+The central hypothesis is that individuals who have experienced different histories of stock market returns differ systematically in their willingness to bear financial risk. Testing this requires constructing, for each household, a summary measure of lifetime return experience that allows the data to determine how individuals weight recent versus distant observations.
+
+Following \citet{MalmendierNagel2011}, the experienced return for household~$i$ surveyed in year~$t$ is defined as a weighted average of past real stock returns:
+\begin{equation}\label{eq:experience}
+    A_{it}(\lambda) = \sum_{k=1}^{\text{age}-1} w_{it}(k, \lambda) \cdot R_{t-k}
+\end{equation}
+where $R_{t-k}$ is the real stock return $k$ years prior to the survey, and the weights are given by:
+\begin{equation}\label{eq:weights}
+    w_{it}(k, \lambda) = \frac{(\text{age}_{it} - k)^{\lambda}}{\sum_{j=1}^{\text{age}-1} (\text{age}_{it} - j)^{\lambda}}
+\end{equation}
+The parameter~$\lambda$ governs the shape of the weighting function. When $\lambda = 0$, all past returns receive equal weight and the experienced return reduces to a simple historical average. When $\lambda > 0$, more recent returns receive greater weight, with higher values of~$\lambda$ implying stronger recency bias. When $\lambda < 0$, returns experienced earlier in life would receive greater weight. \citet{MalmendierNagel2011} estimate~$\lambda$ in the range of 1.1 to 1.7 across their specifications, implying that the weighting function declines approximately linearly from the most recent year to the year of birth.
+
+The baseline specification for stock market participation is a probit model:
+\begin{equation}\label{eq:probit}
+    P(y_{it} = 1 \mid \mathbf{x}_{it}, A_{it}(\lambda)) = \Phi\!\left(\alpha + \beta \cdot A_{it}(\lambda) + \boldsymbol{\gamma}'\mathbf{x}_{it} + \eta_t\right)
+\end{equation}
+where $y_{it}$ is a binary participation indicator, $\Phi$ is the standard normal CDF, and $\eta_t$ represents year fixed effects. The coefficient~$\beta$ measures the partial effect of experienced returns on participation. Year fixed effects absorb all aggregate time-varying factors---aggregate shifts in risk aversion, market clearing on asset prices, secular trends in financial market access---so that identification comes exclusively from cross-sectional variation in experienced returns across age cohorts within a given survey year. The control vector $\mathbf{x}_{it}$ contains: 49 age dummies (ages 26--74, age 25 omitted) for a fully flexible age profile; log real income and its square; log real liquid assets and log liquid assets squared, each fully interacted with the eleven survey-year dummies (22 wealth--year interactions, allowing the marginal effect of wealth to shift across waves); three education dummies (high school, some college, college$+$, with $<$high school omitted); a white non-Hispanic dummy; a married dummy; the number of children and its square; and dummies for retirement, self-employment, DB pension coverage, and DC/IRA holding. For the risky-share and risk-tolerance specifications, the percentage of liquid assets in DC/IRA accounts is added as a continuous regressor. Standard errors are robust to heteroskedasticity and adjusted for multiple imputation via Rubin's Rules. For the risky asset share, the specification is OLS on participants:
+\begin{equation}\label{eq:ols}
+    y_{it} = \alpha + \beta \cdot A_{it}(\lambda) + \boldsymbol{\gamma}'\mathbf{x}_{it} + \eta_t + \varepsilon_{it}
+\end{equation}
+For elicited risk tolerance, the specification is an ordered probit with the same structure.
+
+Because $A_{it}(\lambda)$ is nonlinear in $\lambda$, the model cannot be estimated by standard ML alone. \citet{MalmendierNagel2011} use a joint nonlinear optimisation initialised by a grid search. This paper adopts a computationally equivalent two-step procedure: in the first step, $A_{it}(\lambda)$ is pre-computed for each household at each value of~$\lambda$ on a grid from 0.0 to 5.0 in increments of 0.1 (51 candidate variables); in the second, the probit (or OLS, or ordered probit) is estimated separately at each grid point and the optimum is selected. Because the likelihood surface over $\lambda$ is smooth and single-peaked in the pooled and pre-crisis samples (the post-crisis surface is bimodal, treated separately in Sections~\ref{sec:break} and~\ref{sec:bootstrap}), the difference between the grid-selected optimum and a continuously optimised estimate is bounded by half the grid spacing and has negligible impact on $\beta$.
+
+The identification strategy merits emphasis. The experienced return varies both across cohorts at a given point in time (because individuals of different ages have lived through different return histories) and within cohorts over time (because each new year of returns updates the weighted average). This dual source of variation means that experienced returns are not collinear with age or year effects, resolving the age-period-cohort identification problem that confounds standard cohort-dummy approaches \citep{HeckmanRobb1985, AmeriksZeldes2004}. Under the null hypothesis of rational expectations---where all individuals process the same historical data identically regardless of when they were born---cross-sectional differences in experienced returns should have no predictive power for risk-taking behaviour after controlling for age and time effects, implying $\beta = 0$.
+
+Three extensions are tested beyond the baseline. The first examines whether $\lambda$ is stable across the 2008 crisis. The sample is partitioned into pre-crisis (1989--2007) and post-crisis (2010--2019) periods, and the grid search is run independently on each. Because the SCF is triennial, no wave falls during 2008--2009 itself: the last pre-crisis wave is 2007, the first post-crisis wave is 2010, so the split cleanly separates households without any wave straddling the break. The formal stability test uses the likelihood ratio:
+\begin{equation}\label{eq:lr}
+    \Lambda_{\text{LR}} = -2\!\left[\ln \mathcal{L}_{\text{pool}} - \left(\ln \mathcal{L}_{\text{pre}} + \ln \mathcal{L}_{\text{post}}\right)\right]
+\end{equation}
+where $\mathcal{L}_{\text{pool}}$, $\mathcal{L}_{\text{pre}}$, $\mathcal{L}_{\text{post}}$ are maximised likelihoods from the pooled and sub-period models. Placebo tests at alternative break dates (1998, 2001, 2013) assess whether the break is specific to 2008 or reflects secular drift.
+
+The second extension tests for asymmetric learning. The historical return series is decomposed into positive returns ($R^{+}$, equal to $R$ when $R > 0$ and zero otherwise) and negative returns ($R^{-}$, equal to $R$ when $R < 0$ and zero otherwise). Two separate experience variables are constructed---$A^{+}_{it}(\lambda)$ and $A^{-}_{it}(\lambda)$---and entered jointly in the regression:
+\begin{equation}\label{eq:asymmetric}
+    P(y_{it} = 1) = \Phi\!\left(\alpha + \beta_{\text{gains}} \cdot A^{+}_{it}(\lambda) + \beta_{\text{losses}} \cdot A^{-}_{it}(\lambda) + \boldsymbol{\gamma}'\mathbf{x}_{it} + \eta_t\right)
+\end{equation}
+If loss aversion governs the salience of macroeconomic memory, the magnitude of $\beta_{\text{losses}}$ should exceed that of $\beta_{\text{gains}}$. This is tested using a Wald test of the restriction $|\beta_{\text{losses}}| = |\beta_{\text{gains}}|$.
+
+The third extension examines whether the account split between taxable and retirement equity reveals different experience effects. As automatic enrolment in defined contribution plans expanded substantially after the Pension Protection Act of 2006, participation in retirement accounts may reflect institutional defaults rather than active risk-taking decisions. If the experience effect operates through beliefs and deliberate choice, it should be stronger for taxable equity---where households must actively decide to open a brokerage account and purchase stocks---than for retirement equity, where participation may be the result of inertia.
+
+
+% ══════════════════════════════════════════════
+\section{Results}\label{sec:results}
+% ══════════════════════════════════════════════
+
+% ──────────────────────────────────────────────
+\subsection{Baseline Grid Search}\label{sec:gridsearch}
+% ──────────────────────────────────────────────
+
+Following Malmendier and Nagel's methodology, the memory-weighting parameter~$\lambda$ is estimated via a grid search over the interval $[0, 5]$ in increments of 0.1, using the first implicate. For each candidate value of~$\lambda$, the experienced return variable is recomputed and the relevant regression model is estimated.
+
+\textbf{Stock market participation (probit).} The log-likelihood is maximised at $\lambda^{*} = 1.0$ on implicate~1, yielding a pseudo $R^2$ of 0.409.\footnote{An unreported cross-implicate robustness check yields optimal participation lambdas in the range [1.0, 1.3] across individual implicates, with an average-log-likelihood optimum of~$\lambda = 1.2$. The main-text results use $\lambda = 1.0$, the optimum of the implicate~1 grid search on which the main specification is based. Results are qualitatively identical at $\lambda = 1.2$: the log-likelihood surface is essentially flat over the range $[1.0, 1.3]$, and the experience coefficient differs by less than ten per cent across this range.} Figure~\ref{fig:ll_participation} plots the log-likelihood surface, which exhibits a clear interior peak. The optimal value is close to Malmendier and Nagel's estimate of approximately 1.3, confirming that the corrected specification recovers the approximately linear decline in memory weights documented in the original study.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{grid_ll_participation.png}
+    \caption{Stock Participation: Log-Likelihood by $\lambda$}
+    \label{fig:ll_participation}
+    \smallskip
+    \textit{Notes:} Stock market participation (probit). Grid search over $\lambda \in [0, 5]$, step = 0.1. Sample: SCF 1989--2019, implicate~1. Log-likelihood values reflect population-weighted scaling (see Table~\ref{tab:altforms} note).
+\end{figure}
+
+\textbf{Risky share (OLS on participants).} The $R^2$ surface is essentially flat across all values of~$\lambda$, with a nominal optimum at $\lambda^{*} = 4.0$ but negligible variation. Experienced returns have negligible explanatory power for the intensive margin. Given the flat surface, $\lambda = 0.0$ is used in the baseline specification for interpretability.
+
+\textbf{Risk tolerance (ordered probit).} The optimal~$\lambda^{*}$ is 2.4, though the log-likelihood surface is approximately flat and the experience coefficient is insignificant at every value of~$\lambda$ on the grid. The baseline specification uses $\lambda = 1.5$ for comparability with \citet{MalmendierNagel2011}'s risk-tolerance estimate (which falls in the range 1.4--1.7 across their specifications); the results are insensitive to this choice.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{grid_betas_all.png}
+    \caption{Experience Coefficient ($\beta$) by $\lambda$, All Three Outcomes}
+    \label{fig:betas_all}
+    \smallskip
+    {\footnotesize \textit{Notes:} Coefficients from separate regressions at each $\lambda$. Implicate~1, robust SE. All specifications include year FE and the full set of demographic and financial controls.}
+\end{figure}
+
+
+% ──────────────────────────────────────────────
+\subsection{Baseline Regression Results}\label{sec:baseline}
+% ──────────────────────────────────────────────
+
+Table~\ref{tab:baseline} reports the baseline results for all three dependent variables, estimated at the optimal~$\lambda$ from the grid search and averaged across five implicates using Rubin's Rules. All specifications include year fixed effects, the full set of demographic and financial controls described in Section~\ref{sec:strategy}, and indicators for defined benefit and defined contribution pension coverage. Standard errors are robust to heteroskedasticity and adjusted for multiple imputation.
+
+% ── TABLE 2 ──
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Effect of Experienced Returns on Financial Risk Taking}\label{tab:baseline}
+\small
+\begin{tabular}{lccc}
+\toprule
+ & (1) & (2) & (3) \\
+ & Participation & Risky Share & Risk Tolerance \\
+ & (Probit) & (OLS) & (O-Probit) \\
+\midrule
+Experienced Return & 7.991*** & $-$0.171 & $-$1.328 \\
+ & (1.689) & (0.220) & (1.031) \\
+ & [$\lambda = 1.0$] & [$\lambda = 0.0$] & [$\lambda = 1.5$] \\[6pt]
+Log Real Income & $-$0.239 & $-$0.251*** & 0.251* \\
+ & (0.209) & (0.040) & (0.131) \\
+Log Income Squared & 0.027*** & 0.012*** & $-$0.018*** \\
+ & (0.009) & (0.002) & (0.006) \\
+Log Real Liquid Assets $\times$ Year FE & Yes (suppressed) & Yes (suppressed) & Yes (suppressed) \\
+Education: High School & 0.340*** & 0.029*** & $-$0.235*** \\
+ & (0.025) & (0.005) & (0.017) \\
+Education: Some College & 0.449*** & 0.036*** & $-$0.252*** \\
+ & (0.036) & (0.006) & (0.022) \\
+Education: College+ & 0.378*** & 0.031*** & $-$0.140*** \\
+ & (0.055) & (0.007) & (0.029) \\
+White Non-Hispanic & 0.426*** & 0.026*** & $-$0.058*** \\
+ & (0.021) & (0.005) & (0.018) \\
+Has DC Pension & 1.693*** & $-$0.057*** & 0.031* \\
+ & (0.025) & (0.005) & (0.017) \\
+Pct Liquid in DC/IRA & & 0.369*** & $-$0.554*** \\
+ & & (0.006) & (0.017) \\
+\midrule
+Year FE & Yes & Yes & Yes \\
+Age dummies & Yes & Yes & Yes \\
+Full controls & Yes & Yes & Yes \\
+Observations & 44{,}473 & 28{,}216 & 44{,}473 \\
+Pseudo $R^2$ / $R^2$ & 0.409 & 0.282 & 0.101 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} Coefficients on the experienced return and their standard errors are Rubin's Rules estimates, combined across all five SCF implicates following \citet{Rubin1987}. All other coefficients and their standard errors are implicate~1 estimates reported for illustration; the Rubin's Rules estimates are quantitatively similar and are available on request. Robust standard errors in parentheses. Year FE included. Liquid assets controls: log liquid assets and log liquid assets squared, both interacted with year dummies. Additional controls: age dummies, marital status, number of children and its square, retirement indicator, self-employment indicator, DB pension indicator. *** $p<0.01$, ** $p<0.05$, * $p<0.10$.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\textbf{Column (1): Stock market participation.} The probit coefficient on the experienced return ($\lambda = 1.0$) is 7.621, with a Rubin's Rules estimate of 7.991 (s.e.\ 1.689, $t = 4.73$, $p < 0.01$). This replicates the core finding of \citet{MalmendierNagel2011}: households with higher lifetime-weighted average stock returns are significantly more likely to participate in the stock market. The average marginal effect (AME), computed by averaging the per-observation marginal effect across the estimation sample, is 1.830, implying that a 1 percentage point increase in experienced returns raises the participation probability by approximately 1.8 percentage points. For context, the p10--p90 spread in experienced returns ($\approx 4.4$ pp) implies a participation difference of approximately 8.1 pp across the distribution.\footnote{Clustering standard errors by year $\times$ five-year birth cohort increases the Rubin's Rules standard error from 1.689 to 1.840 (ratio 1.09), leaving statistical significance unaffected. This confirms \citet{MalmendierNagel2011}'s footnote~13 observation that clustering has minimal impact on inference.} The pseudo $R^2$ is 0.409. Among the controls, defined contribution pension coverage is the single strongest predictor (coefficient 1.693, $p < 0.01$), reflecting the powerful role of automatic enrolment.
+
+\textbf{Column (2): Risky share.} The OLS coefficient on the experienced return ($\lambda = 0.0$) is $-0.250$, with a Rubin's Rules estimate of $-0.171$ (s.e.\ 0.220, $t = -0.78$). The coefficient is statistically insignificant and carries a negative sign, contrary to the experience hypothesis. The $R^2$ of 0.282 is almost entirely driven by the DC/IRA asset share control (0.369, $p < 0.01$).
+
+\textbf{Column (3): Risk tolerance.} The ordered probit coefficient on the experienced return ($\lambda = 1.5$) is $-1.345$, with a Rubin's Rules estimate of $-1.328$ (s.e.\ 1.031, $t = -1.29$). The coefficient is insignificant and carries the wrong sign.
+
+In summary, the baseline results provide strong support for the experience effect on the extensive margin of stock market participation, but not on the intensive margin or self-reported risk attitudes. The remainder of the analysis focuses on participation, where the effect is robust.\footnote{\label{fn:dcdrop}Dropping the DC pension indicator from the control set reduces the participation coefficient to 6.718 (s.e.\ 1.576, $t = 4.26$), confirming that the result is not driven mechanically by DC pension controls. The pre/post pattern is preserved: pre-2008 $\beta = 9.57$ ($t = 4.61$), post-2008 $\beta = -0.89$ ($t = -0.40$).}
+
+
+% ──────────────────────────────────────────────
+\subsection{Parameter Stability Analysis}\label{sec:break}
+% ──────────────────────────────────────────────
+
+The central empirical contribution of this paper is to test whether the parameters governing the experience effect---both the memory-weighting parameter~$\lambda$ and the experience coefficient~$\beta$---are stable across the 2008 financial crisis. The sample is split at the crisis: the pre-2008 subsample comprises the 1989, 1992, 1995, 1998, 2001, 2004, and 2007 waves ($N = 23{,}686$), and the post-2008 subsample comprises the 2010, 2013, 2016, and 2019 waves ($N = 20{,}787$). Because the SCF is triennial, no survey wave was conducted during 2008 or 2009 itself; the split therefore assigns each household to the side of the crisis corresponding to when it was actually surveyed, with no ambiguity about how to treat crisis-year observations. Separate grid searches are conducted for each subsample.
+
+\textbf{Pre-2008.} The optimal $\lambda^{*}$ is 1.2, very close to \citet{MalmendierNagel2011}'s original estimate. The Rubin's Rules experience coefficient is 8.985 (s.e.\ 2.199, $t = 4.09$, $p < 0.01$), large and highly significant. The corresponding AME is 2.187 (s.e.\ 0.535, $t = 4.09$).\footnote{\label{fn:lambdaresolve}A natural question is why the pre-crisis optimum ($\lambda^{*} = 1.2$) differs from the pooled optimum ($\lambda^{*} = 1.0$, Section~\ref{sec:results}) when the pooled sample is the union of the pre- and post-crisis subsamples. Mechanically, the pooled optimum maximises the sum of the period-specific log-likelihoods at any common value of $\lambda$, not the average of the period-specific optima. Because the post-2008 likelihood places substantial mass near $\lambda = 0$ (Section~\ref{sec:bootstrap}), the pooled summed likelihood peaks below 1.2; the pooled estimate of 1.0 is a compromise between the pre-crisis peak at 1.2 and the post-crisis peaks near 0 and 2.5.}
+
+\textbf{Post-2008.} The implicate~1 grid search yields its global maximum at $\lambda^{*} = 0.0$, where all lifetime returns are weighted equally; however, the surface is bimodal and this maximum is not uniquely identified. The Rubin's Rules experience coefficient at this optimum is 3.410 (s.e.\ 2.538, $t = 1.34$), statistically insignificant; the AME falls to 0.705 (s.e.\ 0.524, $t = 1.34$), roughly one-third of the pre-2008 value.\footnote{The post-2008 pseudo $R^{2}$ of $0.461$ exceeds the pre-2008 value of $0.370$ despite the weaker experience coefficient. This reflects the strengthening of the DC pension coefficient ($1.910$ vs.\ $1.551$) and a higher base-rate participation in the post-2008 sample, both of which improve overall model fit independently of the experience channel.} A second local peak of comparable height exists near $\lambda \approx 2.5$, visible in Figure~\ref{fig:ll_prepost}. Section~\ref{sec:bootstrap} reports a pairs bootstrap finding that the high-$\lambda$ peak is selected more frequently than the low-$\lambda$ peak: $51$ per cent of replications cluster around $\lambda^{*} \approx 2.5$ versus roughly $42$ per cent at the low-$\lambda$ mode, with the remaining $7$ per cent scattered outside both clusters. The main text retains $\lambda^{*} = 0$ as the headline post-2008 estimate for continuity with the implicate~1 grid-search regressions throughout the paper; the bootstrap result is treated as the formal stability assessment in Section~\ref{sec:bootstrap}. Post-crisis $\lambda$ should accordingly be read as poorly identified between two qualitatively distinct memory structures rather than uniquely zero. What \emph{is} robustly identified at either candidate optimum is that post-crisis $\lambda^{*}$ differs sharply from pre-crisis $\lambda^{*} = 1.2$. Note also that the Rubin's Rules s.e.\ of $2.538$ in Table~\ref{tab:break} is conditional on $\lambda^{*} = 0$ and captures only within-mode sampling variation; the bootstrap CI ($[-5.70, 8.83]$, Section~\ref{sec:bootstrap}) is wider because it integrates over $\lambda^{*}$ uncertainty and is the more honest summary of post-crisis $\beta$ uncertainty.
+
+% ── TABLE 3 ──
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Parameter Stability: Experience Effect Pre vs.\ Post 2008 (Participation)}\label{tab:break}
+\small
+\begin{tabular}{lcc}
+\toprule
+ & (1) & (2) \\
+ & Pre-2008 & Post-2008 \\
+ & ($\lambda^* = 1.2$) & ($\lambda^* = 0.0$) \\
+\midrule
+Experienced Return & 8.985*** & 3.410 \\
+ & (2.199) & (2.538) \\[6pt]
+Log Real Income & $-$0.670** & 0.475 \\
+ & (0.276) & (0.304) \\
+Log Income Squared & 0.045*** & $-$0.005 \\
+ & (0.012) & (0.014) \\
+Education: High School & 0.305*** & 0.393*** \\
+ & (0.034) & (0.037) \\
+Education: Some College & 0.394*** & 0.489*** \\
+ & (0.043) & (0.046) \\
+White Non-Hispanic & 0.431*** & 0.423*** \\
+ & (0.031) & (0.030) \\
+Has DC Pension & 1.551*** & 1.910*** \\
+ & (0.032) & (0.038) \\
+\midrule
+Year FE & Yes & Yes \\
+Full controls & Yes & Yes \\
+Observations & 23{,}686 & 20{,}787 \\
+Pseudo $R^2$ & 0.370 & 0.461 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} The experienced return coefficient and its standard error are Rubin's Rules estimates, combined across all five SCF implicates (the five complete imputed datasets generated by the Federal Reserve to handle item nonresponse) following \citet{Rubin1987}. All other coefficients and their standard errors are implicate~1 estimates reported for illustration. Robust standard errors in parentheses. Year FE and full controls included. See Section~\ref{sec:break} text for the supplementary LR statistic and distributional caveats. *** $p<0.01$, ** $p<0.05$, * $p<0.10$.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+The shift in both parameters is economically striking. Pre-crisis, investors behaved as described by the Depression Babies model. Post-crisis, the data are consistent with two qualitatively distinct memory architectures---equal weighting and strong recency---rather than a single well-identified weighting function, with neither candidate optimum supporting a robust experience effect on participation (Section~\ref{sec:bootstrap}).
+
+For completeness, a supplementary likelihood-ratio statistic comparing the pooled probit to the sum of period-specific log-likelihoods at their respective optima is:
+\[
+\Lambda_{\text{LR}} = -2\!\left[\ln\mathcal{L}_{\text{pool}} - \left(\ln\mathcal{L}_{\text{pre}} + \ln\mathcal{L}_{\text{post}}\right)\right] = 162.01.
+\]
+Three features mean this statistic does not follow a standard chi-squared distribution and the magnitude should be interpreted descriptively.\footnote{\label{fn:lrcaveat}First, $\lambda$ is selected by grid search rather than ML-estimated, so the test does not have a standard parametric distribution. Second, the unrestricted models free not only $\beta$ but also all controls and year fixed effects to differ across subsamples, inflating the difference in maximised likelihoods. Third, the log-likelihoods are computed on population-weighted observations, scaling LL values to the tens of millions; LR statistics on weighted likelihoods do not have the standard chi-squared null distribution and are mechanically inflated relative to unweighted equivalents. The bootstrap analysis in Section~\ref{sec:bootstrap} provides a properly distributed assessment of post-2008 $\beta$ uncertainty.} The LR is therefore reported as suggestive evidence that the pre- and post-crisis parameter vectors differ, consistent with the $\lambda$ shift documented above and the placebo evidence in Section~\ref{sec:placebo}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{grid_compare_pre_post.png}
+    \caption{Participation: Log-Likelihood by $\lambda$, Pre vs.\ Post 2008 (Standardised)}
+    \label{fig:ll_prepost}
+    \smallskip
+    {\footnotesize \textit{Notes:} Standardised log-likelihood surfaces for the pre-2008 (blue, $\lambda^{*} = 1.2$) and post-2008 (red, $\lambda^{*} = 0.0$) subsamples. The post-2008 surface exhibits a second local maximum near $\lambda \approx 2.5$ of comparable height; Section~\ref{sec:bootstrap} reports a pairs bootstrap analysing this bimodality.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{grid_compare_betas.png}
+    \caption{Experience Coefficient ($\beta$) by $\lambda$: Pre vs.\ Post 2008}
+    \label{fig:betas_prepost}
+    \smallskip
+    {\footnotesize \textit{Notes:} Coefficients from separate probit regressions at each $\lambda$. Pre-2008 (blue) and Post-2008 (red).}
+\end{figure}
+
+Figure~\ref{fig:prepost_scatter} provides reduced-form corroboration. Replicating the motivating scatter plot separately for pre-2008 (blue) and post-2008 (red) survey years, the pre-2008 observations exhibit a steeper slope ($\rho = 0.778$) than the post-2008 observations ($\rho = 0.682$), and the post-2008 points cluster closer to the origin.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figure3_pre_post_scatter.png}
+    \caption{Experience Effect: Pre vs.\ Post 2008 Scatter Comparison}
+    \label{fig:prepost_scatter}
+    \smallskip
+    {\footnotesize \textit{Notes:} Each point represents one SCF survey year. Blue: 1989--2007; Red: 2010--2019. Experienced returns use $\lambda = 1.5$ weighted average. Old: age $> 60$; Young: age $\leq 40$.}
+\end{figure}
+
+
+% ──────────────────────────────────────────────
+\subsection{Placebo Break Tests}\label{sec:placebo}
+% ──────────────────────────────────────────────
+
+A natural concern is that the parameter instability documented above may be concentrated at 2008---reflecting a one-off crisis scarring event---rather than a gradual shift in how investors process return histories. To distinguish between these interpretations, the same parameter stability test is conducted at three alternative cutoff dates (1998, 2001, 2013).
+
+% ── TABLE 4 ──
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Placebo Break Test Results}\label{tab:placebo}
+\small
+\begin{tabular}{lccc}
+\toprule
+Break Date & Pre-$\lambda$ & Post-$\lambda$ & LR Statistic \\
+\midrule
+1998 & 3.4 & 1.5 & 159.36 \\
+2001 & 3.4 & 0.2 & 148.70 \\
+2008 (actual) & 1.2 & 0.0 & 162.01 \\
+2013 & 1.0 & 2.1 & 127.61 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} Each row reports the optimal $\lambda$ from separate grid searches on the pre- and post-break subsamples, along with the supplementary likelihood ratio statistic discussed in Section~\ref{sec:break} and footnote~\ref{fn:lrcaveat}. The LR statistics are reported descriptively only; they do not follow a standard $\chi^2$ distribution under the null and conventional $p$-values are not informative. The substantive content of the table is the narrow range of LR magnitudes across candidate break dates, not their formal significance.
+\newline
+\item For each break date, the pre-break subsample includes all waves surveyed strictly before that year, and the post-break subsample includes all waves surveyed in or after that year. For example, the 1998 break assigns the 1998 wave to the post-break subsample; the 2008 break assigns the 2010 wave to the post-break subsample (with no 2008 or 2009 wave existing).
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+The most informative feature of Table~\ref{tab:placebo} is the narrow range of LR magnitudes across candidate break dates: $127.6$ to $162.0$, with the 2008 break producing only a marginally larger statistic than the 1998 placebo ($159.4$). If parameter instability were localised to the global financial crisis, the 2008 break would dominate; instead, $\lambda^{*}$ appears to have been drifting throughout the sample. The pre-period optimal $\lambda$ declines as the cutoff moves forward: $3.4$ (pre-1998), $3.4$ (pre-2001), $1.2$ (pre-2008), $1.0$ (pre-2013). The pre-1998 and pre-2001 values of $3.4$ should be read with caution, as they are based on only three and four waves; even setting them aside, the decline from $1.2$ to $1.0$ is consistent with continuous evolution rather than a single break.
+
+The post-period $\lambda^{*}$ values tell a complementary story: $1.5$ (post-1998), $0.2$ (post-2001), $0.0$ (post-2008), $2.1$ (post-2013). The decline through 2008 is interrupted by a reversal at the 2013 cutoff, consistent with a new cohort of post-crisis investors whose short histories are dominated by the 2010s bull market, mechanically restoring recency bias.
+
+Two caveats apply. First, the placebos are not statistically independent: the sub-period samples overlap substantially (pre-1998 nested within pre-2001 nested within pre-2008, and parallel on the post side). Combined with the distributional issues discussed in Section~\ref{sec:break}, this means the placebo exercise is informative as a descriptive comparison of LR magnitudes, not as a hypothesis test; the narrow range $127.6$--$162.0$ is itself the finding. Second, the exercise can be viewed as an informal counterpart to a structural-change test at an unknown break date \citep{Quandt1960, Andrews1993}. A proper Andrews sup-LR test is left to future work, since the LR statistic in this setting does not follow a standard $\chi^{2}$ distribution (Section~\ref{sec:break}, footnote~\ref{fn:lrcaveat}) and the bootstrap in Section~\ref{sec:bootstrap} addresses the underlying inferential question more directly.
+
+
+% ──────────────────────────────────────────────
+\subsection{Heterogeneity in $\lambda$}\label{sec:heterog}
+% ──────────────────────────────────────────────
+
+The parameter instability documented in Section~\ref{sec:break} admits several candidate mechanisms: crisis scarring, a secular decline in recency weighting driven by information-age diffusion, generational replacement, or financial sophistication. This subsection narrows the field by estimating $\lambda$ separately across four dimensions of heterogeneity: rolling windows of survey waves, birth cohorts, liquid-asset quartiles, and education levels. For each subsample, the full 51-point grid search is conducted on implicate~1 to identify $\lambda^{*}$, and~$\beta$ is combined across five implicates via Rubin's Rules. Table~\ref{tab:heterog} reports the full results.
+
+% ── TABLE 8 ──
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Lambda Heterogeneity: $\lambda^{*}$ and $\hat{\beta}$ across Subsamples}\label{tab:heterog}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Subsample & $\lambda^{*}$ & $\hat{\beta}$ & s.e. & $N$/imp. \\
+\midrule
+\multicolumn{5}{l}{\textit{Panel A: Rolling 3-wave windows}} \\
+\quad $\{1989,1992,1995\}$ & 1.0 & 10.87     & 7.54  & 9{,}136 \\
+\quad $\{1992,1995,1998\}$ & 1.5 & 10.25**   & 4.67  & 10{,}098 \\
+\quad $\{1995,1998,2001\}$ & 3.1 & 13.84***  & 4.96  & 10{,}615 \\
+\quad $\{1998,2001,2004\}$ & 0.6 & 15.37***  & 5.88  & 10{,}899 \\
+\quad $\{2001,2004,2007\}$ & 2.2 &  7.05***  & 2.23  & 11{,}049 \\
+\quad $\{2004,2007,2010\}$ & 1.1 &  4.77     & 4.25  & 12{,}747 \\
+\quad $\{2007,2010,2013\}$ & 0.1 &  4.83     & 5.37  & 13{,}997 \\
+\quad $\{2010,2013,2016\}$ & 0.3 &  7.77     & 5.22  & 15{,}764 \\
+\quad $\{2013,2016,2019\}$ & 2.1 &  6.00     & 4.15  & 15{,}430 \\
+\multicolumn{5}{l}{\textit{Panel B: Liquid-asset quartiles}} \\
+\quad Q1 (bottom)    & 1.3 & 6.63**   & 3.31 & 8{,}957 \\
+\quad Q2             & 0.9 & 7.81**   & 3.66 & 8{,}643 \\
+\quad Q3             & 0.9 & 7.80**   & 3.83 & 9{,}358 \\
+\quad Q4 (top)       & 1.4 & 7.12***  & 2.54 & 17{,}516 \\
+\multicolumn{5}{l}{\textit{Panel C: Birth cohorts (weakly identified, see text)}} \\
+\quad Silent ($\leq$1945)     & 5.0$^\dagger$ &  25.92** & 10.78 & 11{,}012 \\
+\quad Boomer (1946--1964)     & 0.0$^\dagger$ & $-$4.57  &  4.57 & 20{,}526 \\
+\quad Gen X (1965--1980)      & 3.8           & $-$8.05  &  4.87 & 10{,}024 \\
+\quad Millennial (1981--1996) & 1.5           &  15.16   & 20.66 &  2{,}912 \\
+\multicolumn{5}{l}{\textit{Panel D: Education (weakly identified, see text)}} \\
+\quad $<$High School   & 1.0           &  9.34*** &  2.03 &  3{,}732 \\
+\quad High School      & 0.7           &  6.43*   &  3.80 & 10{,}512 \\
+\quad Some College     & 0.0$^\dagger$ & $-$2.79  &  3.85 & 10{,}010 \\
+\quad College+         & 0.9           & 15.50    & 12.08 & 20{,}219 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} For each subsample, $\lambda^{*}$ is the optimum from
+a grid search over $\lambda \in [0, 5]$ at step 0.1 on implicate~1. $\hat{\beta}$
+and its standard error are Rubin's Rules estimates combined across all five
+implicates. Controls: year FE, age dummies, log income and its square, log
+liquid assets (interacted with year dummies in Panels A, C, D; entered as
+main effects in Panel B to avoid collinearity with the quartile split),
+education dummies (omitted in Panel D), marital status, children, race,
+retirement, self-employment, DB pension, DC pension. For Panels C and D,
+the identification strategy described in Section~\ref{sec:strategy} fails
+within narrow subsamples because cross-cohort variation is the identifying
+variation; see the discussion in Section~\ref{sec:heterog} for details.
+$^\dagger$ $\lambda^{*}$ hit a grid boundary. *** $p<0.01$, ** $p<0.05$,
+* $p<0.10$.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\subsubsection*{Rolling windows of survey waves}
+
+The rolling-window analysis (Panel~A of Table~\ref{tab:heterog}) estimates $\lambda$ on nine overlapping three-wave subsamples, from $\{1989, 1992, 1995\}$ through $\{2013, 2016, 2019\}$. This preserves the cross-cohort variation necessary for identification while tracking how the memory function evolves through calendar time. Figure~\ref{fig:lambda_window} plots $\lambda^{*}$ against the midpoint year of each window.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{item5_lambda_by_window.png}
+    \caption{Optimal $\lambda^{*}$ by Rolling Three-Wave Survey Window}
+    \label{fig:lambda_window}
+    \smallskip
+    {\footnotesize \textit{Notes:} Each point is the optimal $\lambda$ from a
+    grid search on a three-wave rolling subsample of the SCF. The $x$-axis is
+    the middle survey year of the window. The horizontal dashed line indicates
+    the pooled pre-crisis estimate $\lambda = 1.2$. Implicate~1 for the grid
+    search; $\hat{\beta}$ at $\lambda^{*}$ combined across five implicates via
+    Rubin's Rules.}
+\end{figure}
+
+As Figure~\ref{fig:lambda_window} shows, $\lambda^{*}$ ranges from 0.6 to 3.1
+across the first six windows (midpoints 1992 through 2007), collapses to 0.1
+and 0.3 in the two windows straddling the crisis ($\{2007,2010,2013\}$ and
+$\{2010,2013,2016\}$), and rebounds to 2.1 in the final window
+$\{2013,2016,2019\}$. Two features warrant emphasis. First, the collapse
+coincides temporally with the GFC, consistent with crisis scarring. Second,
+the recovery in the final window---during which the post-crisis bull market
+was already well established---mirrors the reversal observed at the 2013
+placebo cutoff (Section~\ref{sec:placebo}) and suggests that the flattening
+of the memory-weighting function may be temporary rather than permanent.
+The experience coefficient $\beta$, reported alongside each $\lambda^{*}$
+in Table~\ref{tab:heterog} Panel~A, is significant in windows 2 through 5
+($t$ ranging from 2.2 to 3.2) and becomes insignificant in windows 6
+through 9, mirroring the weakening documented in the pre/post break
+analysis.
+
+\subsubsection*{Wealth quartiles}
+
+Panel~B reports the wealth-quartile split. The pattern is strikingly uniform: $\lambda^{*}$ estimates are 1.3, 0.9, 0.9, and 1.4 across the four quartiles (assigned within each survey year using implicate~1 log liquid assets), and experience coefficients cluster between 6.6 and 7.8, all significant at the 5 per cent level or better. The absence of any monotonic gradient is itself informative: if the Information Age conjecture operated primarily through wealthier households gaining access to historical data earlier, top-quartile households should exhibit a flatter weighting function. No such pattern is detected. This constitutes modest negative evidence against a wealth-mediated channel, though it does not bear on a population-level information-diffusion mechanism, which would operate through year fixed effects rather than cross-sectional wealth heterogeneity.
+
+\subsubsection*{Birth cohorts and education levels}
+
+Panels~C and~D of Table~\ref{tab:heterog} report the birth-cohort and education splits. These results must be interpreted with caution. For birth cohorts, the Silent generation ($\leq 1945$) yields $\lambda^{*} = 5$ (the upper grid boundary) with a coefficient of 25.9; the Boomer cohort yields $\lambda^{*} = 0$ (lower boundary) with $\hat{\beta} = -4.57$; Gen X yields $\hat{\beta} = -8.05$; and Millennials are based on only 2,912 households per implicate with a standard error of 20.7. The education splits are similarly problematic: Some College hits the boundary at $\lambda^{*} = 0$ with $\hat{\beta} = -2.79$, and College+ produces a standard error of 12.1 around an unstable point estimate of 15.5. Two cohort estimates and one education estimate hit the grid boundary, and three of four cohorts and two of four education groups produce coefficients with the wrong sign or extreme implausibility.
+
+These failures reflect a fundamental feature of the \citet{MalmendierNagel2011} identification strategy. The coefficient $\beta$ is identified from cross-cohort variation in lifetime-weighted returns within each survey year, after partialling out year fixed effects and age dummies. When the sample is restricted to a narrow birth cohort, the (age, year) distribution is mechanically constrained---Boomers surveyed in 2010 are aged 46--64, Gen X in the same year are 30--45---so residual variation in experienced returns approaches zero, leaving the probit with insufficient signal to estimate $\beta$ and causing the grid search to wander. Education splits are affected less severely but the smaller subsample sizes produce comparable instability.
+
+This is itself a methodological contribution. The M\&N framework relies on cross-cohort variation as its \emph{identifying} variation, not a dimension that can be freely sliced. Testing for cohort- or education-specific experience effects within this framework requires an alternative identification strategy---perhaps exploiting idiosyncratic within-cohort variation in lived experiences as in \citet{KuchlerZafar2019}---rather than aggregate return histories. The Panels~C and~D results should be read as weakly identified rather than as evidence of absent heterogeneity.
+
+\subsubsection*{Summary}
+
+Taken together, the four cuts tell a coherent story. The rolling-window trajectory tracks a steady decline from the late 1990s through the GFC, a collapse in the crisis windows, and a partial rebound in the most recent window. The wealth-quartile analysis is inconsistent with a wealth-mediated channel specifically, though a population-level information-diffusion conjecture remains compatible. The cohort and education analyses are uninformative due to identification limitations inherent in the framework. On balance, the evidence is consistent with gradual calendar-time drift in $\lambda^{*}$ alongside a residual role for crisis-induced recalibration, with the final-window rebound suggesting that the post-crisis flattening may be partially reversing.
+
+
+% ──────────────────────────────────────────────
+\subsection{Asymmetric Learning}\label{sec:asymmetric}
+% ──────────────────────────────────────────────
+
+The second extension decomposes the experienced return into its gain and loss components to test whether negative return experiences exert a disproportionately large influence on participation decisions, as predicted by prospect theory \citep{KahnemanTversky1979}. The experienced gain and experienced loss variables are constructed using the same weighting function ($\lambda = 1.0$) applied separately to years with positive and negative real returns, respectively, with the complementary component set to zero. Both variables are entered simultaneously in the participation probit.\footnote{A separate grid search over $\lambda$ for the asymmetric model yields an optimal value of 1.0, identical to the symmetric baseline, confirming that the weighting function is robust to the gain-loss decomposition.}
+
+Table~\ref{tab:asymmetric_pooled} reports the pooled results. Column~(1) reproduces the symmetric baseline for comparison: the Rubin's Rules coefficient on the undifferentiated experienced return is 7.991 (s.e.\ 1.689, $p < 0.01$). Column~(2) reports the asymmetric specification. The Rubin's Rules coefficient on experienced gains is 8.056 (s.e.\ 3.142, $t = 2.56$, $p < 0.05$), while the coefficient on experienced losses is 7.869 (s.e.\ 4.608, $t = 1.71$, $p < 0.10$). The two coefficients are virtually identical in magnitude, with a loss-to-gain ratio of 0.98. A Wald test of joint significance strongly rejects the null that both coefficients are zero ($\chi^2 = 21.72$, $p < 0.0001$). The formal test of equality cannot reject that the gain and loss coefficients are equal ($\chi^2 = 0.024$, $p = 0.876$). The pseudo $R^2$ is essentially unchanged (0.409), indicating that the asymmetric specification does not improve overall fit.
+
+% ── TABLE 5a ──
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Symmetric vs.\ Asymmetric Experience Effect (Pooled)}\label{tab:asymmetric_pooled}
+\small
+\begin{tabular}{lcc}
+\toprule
+ & (1) & (2) \\
+ & Symmetric & Asymmetric \\
+\midrule
+Experienced Return ($\lambda = 1.0$) & 7.991*** & \\
+ & (1.689) & \\
+Experienced Gains ($\lambda = 1.0$) & & 8.056** \\
+ & & (3.142) \\
+Experienced Losses ($\lambda = 1.0$) & & 7.869* \\
+ & & (4.608) \\[6pt]
+Log Real Income & $-$0.239 & $-$0.231 \\
+ & (0.209) & (0.209) \\
+Education: High School & 0.340*** & 0.340*** \\
+ & (0.025) & (0.025) \\
+Education: Some College & 0.449*** & 0.449*** \\
+ & (0.036) & (0.036) \\
+White Non-Hispanic & 0.426*** & 0.426*** \\
+ & (0.021) & (0.021) \\
+Has DC Pension & 1.693*** & 1.693*** \\
+ & (0.025) & (0.025) \\
+\midrule
+Year FE & Yes & Yes \\
+Full controls & Yes & Yes \\
+Observations & 44{,}473 & 44{,}473 \\
+Pseudo $R^2$ & 0.409 & 0.409 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} Robust standard errors in parentheses. Year FE and full controls included. Coefficients on experienced return, experienced gains, and experienced losses, and their standard errors, are Rubin's Rules estimates combined across all five SCF implicates following \citet{Rubin1987}; all other coefficients are implicate~1 estimates reported for illustration. Wald test of joint significance ($H_{0}: \beta_{\text{gains}} = \beta_{\text{losses}} = 0$): $\chi^{2} = 21.72$, $p < 0.0001$. Wald test of equality ($H_{0}: \beta_{\text{gains}} = \beta_{\text{losses}}$): $\chi^{2} = 0.024$, $p = 0.876$. *** $p<0.01$, ** $p<0.05$, * $p<0.10$.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+The asymmetric specification was also estimated separately on the pre-2008 and post-2008 subsamples. Pre-2008, the Rubin's Rules gain coefficient is $9.732$ (s.e.\ $3.960$, $t = 2.46$) and the loss coefficient is $5.702$ (s.e.\ $8.342$, $t = 0.68$), with the gain effect somewhat larger than the loss effect---the opposite of what loss aversion would predict, though the difference is not statistically significant. Post-2008, the gain and loss coefficients are not separately identified. While the raw correlation between the two regressors is elevated relative to the pooled sample (post-2008: $\rho = 0.913$, VIF $= 6.01$; pooled: $\rho = 0.717$, VIF $= 2.06$), the probit estimator's sampling distribution exhibits near-perfect negative correlation between $\hat{\beta}_{\text{gains}}$ and $\hat{\beta}_{\text{losses}}$ ($\rho_{\hat{\beta}} = -0.92$), meaning the data identify only their sum and not their individual levels.\footnote{Mechanically, the four-wave post-2008 sample combined with the year fixed effects and year-interacted wealth controls leaves limited residual variation in the gain/loss decomposition once age and survey-year structure are absorbed. The point estimates produced by the unrestricted post-2008 specification ($\hat{\beta}_{\text{gains}} = -90.03$, $\hat{\beta}_{\text{losses}} = 92.12$) imply a sum within sampling error of the post-2008 symmetric estimate (Table~\ref{tab:break}); their individual magnitudes carry no economic meaning. The post-2008 asymmetric decomposition is therefore not reported.} The pre-2008 estimates above, by contrast, are based on seven waves of data with substantially better-identified gain and loss components and provide the only meaningful sub-period evidence on asymmetry.
+
+The asymmetric learning results are notable for their null finding in the well-identified samples. The pooled and pre-2008 estimates show, if anything, the gain effect somewhat larger than the loss effect---the opposite of what loss aversion would predict. The null is robust to the choice of $\lambda$: a separate grid search for the asymmetric model yields the same optimum as the symmetric specification. The experienced return variable thus appears to capture a symmetric channel through which both positive and negative market histories influence participation with roughly equal force.
+
+
+% ──────────────────────────────────────────────
+\subsection{Account Split Robustness}\label{sec:account}
+% ──────────────────────────────────────────────
+
+The final extension decomposes stock market participation into taxable participation (directly held stocks and stock mutual funds) and retirement participation (equity held within IRAs and employer-sponsored defined contribution plans). This decomposition tests whether the experience effect operates primarily through active investment decisions or is also present in institutionally mediated participation, where automatic enrolment may substitute for deliberate choice.
+
+Table~\ref{tab:account_pooled} reports the pooled results. The Rubin's Rules experience coefficient for total participation is 7.991 (s.e.\ 1.689, $p < 0.01$). When participation is decomposed, the coefficient for taxable participation is 3.283 (s.e.\ 1.684, $t = 1.95$, $p < 0.10$)---positive and marginally significant---while the coefficient for retirement participation is 6.288 (s.e.\ 1.738, $t = 3.62$, $p < 0.01$). The retirement effect is nearly twice the taxable effect, contrary to the prior expectation that active (taxable) participation should be more sensitive to beliefs. The dominance of the DC pension indicator in the retirement specification confirms that retirement participation is jointly determined by plan availability and experienced returns.
+
+% ── TABLE 6a ──
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Experience Effect by Account Type (Pooled)}\label{tab:account_pooled}
+\small
+\begin{tabular}{lccc}
+\toprule
+ & (1) & (2) & (3) \\
+ & Total & Taxable & Retirement \\
+\midrule
+Experienced Return ($\lambda = 1.0$) & 7.991*** & 3.283* & 6.288*** \\
+ & (1.689) & (1.684) & (1.738) \\[6pt]
+Log Real Income & $-$0.239 & $-$1.162*** & 0.733*** \\
+ & (0.209) & (0.176) & (0.213) \\
+Education: High School & 0.340*** & 0.355*** & 0.318*** \\
+ & (0.025) & (0.022) & (0.025) \\
+Education: Some College & 0.449*** & 0.408*** & 0.444*** \\
+ & (0.036) & (0.025) & (0.031) \\
+White Non-Hispanic & 0.426*** & 0.341*** & 0.380*** \\
+ & (0.021) & (0.023) & (0.022) \\
+Has DC Pension & 1.693*** & 0.188*** & 1.769*** \\
+ & (0.025) & (0.021) & (0.024) \\
+\midrule
+Year FE & Yes & Yes & Yes \\
+Full controls & Yes & Yes & Yes \\
+Observations & 44{,}473 & 44{,}473 & 44{,}473 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} All specifications use $\lambda = 1.0$. The experienced return coefficient and its standard error are Rubin's Rules estimates combined across all five SCF implicates following \citet{Rubin1987}; all other coefficients are implicate~1 estimates reported for illustration. Robust standard errors in parentheses. Year FE and full controls included. *** $p<0.01$, ** $p<0.05$, * $p<0.10$.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+Table~\ref{tab:account_prepost} interacts the account split with the pre/post-2008 subsamples. The results reveal a sharp divergence. Pre-2008, the experience effect is significant for both taxable participation ($\hat{\beta} = 5.218$, s.e.\ 2.174, $t = 2.40$, $p < 0.05$) and retirement participation ($\hat{\beta} = 7.357$, s.e.\ 2.329, $t = 3.16$, $p < 0.01$). Post-2008, neither channel retains statistical significance: taxable participation ($\hat{\beta} = 3.808$, s.e.\ 4.783, $t = 0.80$) and retirement participation ($\hat{\beta} = 1.412$, s.e.\ 4.586, $t = 0.31$). The AME decline is even more pronounced: retirement participation AME falls from 1.749 (s.e.\ 0.553, $t = 3.16$) pre-2008 to 0.292 (s.e.\ 0.948, $t = 0.31$) post-2008.
+
+% ── TABLE 6b ──
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Account Split $\times$ Pre/Post 2008}\label{tab:account_prepost}
+\small
+\begin{tabular}{lcccc}
+\toprule
+ & (1) & (2) & (3) & (4) \\
+ & Tax Pre & Tax Post & Ret Pre & Ret Post \\
+\midrule
+Experienced Return ($\lambda = 1.0$) & 5.218** & 3.808 & 7.357*** & 1.412 \\
+ & (2.174) & (4.783) & (2.329) & (4.586) \\[6pt]
+\midrule
+Year FE & Yes & Yes & Yes & Yes \\
+Full controls & Yes & Yes & Yes & Yes \\
+Observations & 23{,}686 & 20{,}787 & 23{,}686 & 20{,}787 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} All specifications use $\lambda = 1.0$. Rubin's Rules estimates and standard errors. Year FE and full controls included. *** $p<0.01$, ** $p<0.05$, * $p<0.10$.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+The weakening of the experience effect post-2008 is pervasive across both account types, not concentrated in one channel, suggesting that the parameter instability operates broadly rather than being driven by any single institutional mechanism. The Pension Protection Act of 2006 may have severed the experience-participation link for retirement accounts via automatic enrolment and default target-date funds, while the general flattening of $\lambda^{*}$ has weakened the link for both account types.
+
+
+% ──────────────────────────────────────────────
+\subsection{Non-Parametric Weighting Function}\label{sec:stepfn}
+% ──────────────────────────────────────────────
+
+A key identifying assumption is that the monotonic one-parameter weighting function $w(k, \lambda) = (\mathrm{age}_{it} - k)^\lambda / \sum_{j}(\mathrm{age}_{it} - j)^\lambda$ adequately captures lifetime return weighting. This subsection tests that assumption non-parametrically following \citet{MalmendierNagel2011}'s Online Appendix~E: each household's lifetime return history is partitioned into $S$ equal-length segments, the arithmetic mean within each segment is computed, and the $S$ segment averages are entered jointly in the participation probit. If the underlying weighting function is monotonically declining, the segment coefficients should increase strictly from earliest to most recent. Three specifications are estimated---halves ($S=2$), thirds ($S=3$, M\&N's original choice), and quartiles ($S=4$)---on the pooled, pre-2008, and post-2008 samples.
+
+Table~\ref{tab:stepfn} reports the results. In the pooled sample, all three
+specifications yield strictly monotonic coefficients, with the most recent
+segment carrying roughly three to seven times the weight of the earliest
+segment (thirds: $\hat{\beta}_{\text{earliest}} = 0.46$,
+$\hat{\beta}_{\text{middle}} = 1.88$, $\hat{\beta}_{\text{recent}} = 3.36$).
+The Wald test of equal segment coefficients---equivalent to the constant-weighting
+null $\lambda = 0$---is decisively rejected for every pooled specification
+($\chi^2 = 11.1$--17.9, $p < 0.001$). This provides direct
+non-parametric corroboration of the recency-weighted memory function
+documented in the main analysis, independent of any functional-form
+assumption.
+
+% ── TABLE 7 ──
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Non-Parametric Step-Function Specification}\label{tab:stepfn}
+\small
+\begin{tabular}{lccccc}
+\toprule
+ & \multicolumn{3}{c}{Segment coefficient ($\hat{\beta}$)} & \multicolumn{2}{c}{Wald test} \\
+ \cmidrule(lr){2-4} \cmidrule(lr){5-6}
+Sample / Spec & Earliest & Middle(s) & Most recent & $\chi^2$ (equal) & $p$-value \\
+\midrule
+\multicolumn{6}{l}{\textit{Panel A: Pooled (1989--2019)}} \\
+\quad Halves ($S=2$)    & 0.892   & --                  & 3.020***  & 11.14  & 0.001 \\
+\quad Thirds ($S=3$)    & 0.459   & 1.877***            & 3.355***  & 13.66  & 0.001 \\
+\quad Quartiles ($S=4$) & 0.389   & 0.973**, 2.204***   & 2.564***  & 17.97  & 0.000 \\
+\multicolumn{6}{l}{\textit{Panel B: Pre-2008 (1989--2007)}} \\
+\quad Halves ($S=2$)    & 0.737   & --                  & 3.483**   &  6.93  & 0.008 \\
+\quad Thirds ($S=3$)    & 0.080   & 1.962**             & 4.014**   &  9.17  & 0.010 \\
+\quad Quartiles ($S=4$) & 0.101   & 0.773, 2.175***     & 2.428*    & 11.06  & 0.011 \\
+\multicolumn{6}{l}{\textit{Panel C: Post-2008 (2010--2019)}} \\
+\quad Halves ($S=2$)    & 2.225*  & --                  & 6.402***  &  7.37  & 0.007 \\
+\quad Thirds ($S=3$)    & 0.381   & $-$1.033            & $-$0.261  &  2.25  & 0.324 \\
+\quad Quartiles ($S=4$) & 0.673   & $-$0.825, 0.794     & 1.127     &  8.46  & 0.037 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} Each row reports the Rubin's Rules coefficient on the
+simple average real S\&P~500 return within each segment of the household
+head's lifetime, with $S$ equal-length segments. Coefficients are combined
+across five SCF implicates. Wald tests of equal segment coefficients are
+computed on implicate~1. Controls: year FE, age dummies, log income and
+its square, log liquid assets interacted with year dummies, education,
+marital status, children, race, retirement, self-employment, DB pension,
+DC pension. *** $p<0.01$, ** $p<0.05$, * $p<0.10$.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+The pre-2008 results mirror the pooled pattern even more sharply. In the thirds specification, the earliest-third coefficient is essentially zero ($\hat{\beta} = 0.08$, $t = 0.15$) while the most recent third is highly significant ($\hat{\beta} = 4.01$, $t = 2.36$), consistent with the pre-2008 optimum of $\lambda = 1.2$. All three pre-2008 specifications reject constant weighting at conventional levels ($p < 0.05$).
+
+The post-2008 results independently confirm the parameter instability. At $S=3$ and $S=4$, the monotonicity pattern \emph{disappears}: the thirds coefficients are $0.38$, $-1.03$, $-0.26$---non-monotonic, all insignificant, and indistinguishable from one another ($\chi^2 = 2.25$, $p = 0.32$). This is the pattern expected if $\lambda^{*} = 0$ post-2008: with equal weighting, segment averages should not differ systematically once year fixed effects and demographic controls are absorbed. The halves specification retains monotonicity ($\hat{\beta}_{\text{recent}} = 6.40$ vs.\ $\hat{\beta}_{\text{earliest}} = 2.23$, $p = 0.007$), suggesting that residual recency bias is detectable at the crudest cut but dissolves once the partition becomes finer.
+
+Together the step-function results support three conclusions. First, the monotonic one-parameter weighting function is not misspecified: its implied ordering is recovered non-parametrically in every pooled and pre-crisis specification. Second, the linear decline at $\lambda \approx 1.2$ corresponds to a roughly three- to seven-fold ratio between recent and earliest coefficients, broadly consistent with the parametric estimate. Third, the collapse of monotonicity in the post-2008 subsample independently corroborates the structural break in memory weighting documented in Section~\ref{sec:break}.
+
+A natural question is whether the specific functional form chosen by
+Malmendier and Nagel---a one-parameter power weighting
+$w(k, \lambda) = (\mathrm{age} - k)^\lambda / \sum_{j}(\mathrm{age} - j)^\lambda$---is
+driving the results, or whether any reasonable monotonically-declining
+weighting scheme would deliver the same conclusions. To test this, the
+baseline pooled-sample probit is re-estimated with two alternative
+one-parameter forms: an exponential decay
+$w(k, \rho) = e^{-\rho k} / \sum_j e^{-\rho j}$ and a hyperbolic weighting
+$w(k, h) = (1 + hk)^{-1} / \sum_j (1 + hj)^{-1}$. For each form, a 41-point
+grid search over the parameter space $[0, 2]$ identifies the optimum, at
+which the log-likelihood is compared with the power function's log-likelihood
+at its own optimum.
+
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Robustness to Alternative One-Parameter Weighting Forms}\label{tab:altforms}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+ & Parameter & Log-likelihood & $\Delta$LL vs best & Rank \\
+\midrule
+\multicolumn{5}{l}{\textit{Panel A: Pooled (1989--2019)}} \\
+\quad Power $(\lambda)$       & 1.0  & $-$78{,}378{,}424 &        0 & 1 \\
+\quad Exponential $(\rho)$    & 0.15 & $-$78{,}406{,}872 &  $-$28{,}448 & 2 \\
+\quad Hyperbolic $(h)$        & 1.10 & $-$78{,}423{,}624 &  $-$45{,}200 & 3 \\
+\multicolumn{5}{l}{\textit{Panel B: Pre-2008 (1989--2007)}} \\
+\quad Power $(\lambda)$       & 1.2  & $-$48{,}335{,}999 &        0 & 1 \\
+\quad Exponential $(\rho)$    & 0.15 & $-$48{,}367{,}928 &  $-$31{,}929 & 2 \\
+\quad Hyperbolic $(h)$        & 1.80 & $-$48{,}369{,}556 &  $-$33{,}557 & 3 \\
+\multicolumn{5}{l}{\textit{Panel C: Post-2008 (2010--2019)}} \\
+\quad Exponential $(\rho)$    & 0.15 & $-$29{,}691{,}140 &        0 & 1 \\
+\quad Hyperbolic $(h)$        & 0.15 & $-$29{,}692{,}776 &  $-$1{,}636 & 2 \\
+\quad Power $(\lambda)$       & 0.0  & $-$29{,}693{,}306 &  $-$2{,}166 & 3 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} Each panel reports the optimal parameter and maximised log-likelihood under three alternative one-parameter weighting functions, estimated on implicate~1 with SCF sample weights. Log-likelihood levels appear large because the weights are scaled to U.S. population totals rather than raw sample size; this scaling is identical across forms within each panel, so cross-form comparisons via $\Delta\text{LL}$ remain valid. Specifically, weighted probit log-likelihoods in Stata are computed on the population-scaled metric, producing values in the tens of millions; this is a normalisation artefact, not a statistical anomaly. The largest $\Delta\text{LL}$ between best and worst forms is under 0.07\% of the LL level in every panel, indicating that the three monotonic forms are statistically indistinguishable for the purposes of this analysis. Parameter grids: power $\lambda \in [0, 5]$ from the main grid search; exponential $\rho \in [0, 2]$ and hyperbolic $h \in [0, 2]$, each searched at step 0.05.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+Table~\ref{tab:altforms} reports the comparison. In every sample, the
+log-likelihoods at the optima are virtually indistinguishable across the
+three forms. In the pooled sample, the power function achieves the highest
+log-likelihood, but exponential and hyperbolic are within $0.04$ and $0.06$
+per cent of the power LL respectively. In the pre-2008 sample the power
+function again wins by a similarly small margin. In the post-2008 sample
+the ordering reverses, with exponential marginally preferred over power
+and hyperbolic, but the margin is under $0.01$ per cent of the LL. The
+three monotonic one-parameter weighting schemes are therefore
+statistically indistinguishable for the purposes of this paper, and the choice
+of functional form is not driving the results. Combined with the step-function
+analysis in Section~\ref{sec:stepfn}, which shows monotonically-declining
+segment coefficients across samples at three levels of resolution, this
+constitutes a robust defence of the weighting function used throughout
+the main analysis.
+
+\newpage
+
+\subsection{Pairs Bootstrap Standard Errors}\label{sec:bootstrap}
+
+The main-text estimates of $\lambda$ and $\beta$ are obtained via a grid search with $\beta$ combined across implicates using Rubin's Rules at the argmax. Because $\lambda$ is not estimated as a likelihood-maximising parameter, no closed-form standard error is available. To assess sampling uncertainty in both parameters, I conduct a pairs bootstrap: in each of 200 replications, SCF households are resampled with replacement (keeping all five implicates of each drawn household together), the full grid search is re-run on the bootstrap sample, and $\beta$ is computed at the resulting $\lambda^{*}$ via Rubin's Rules. The procedure produces a joint sampling distribution for $(\lambda^{*}, \beta)$ in each sample.
+
+For computational tractability, the bootstrap grid search uses the sum of log-likelihoods across the five implicates as its selection criterion, corresponding to the average-implicate optimum. The bootstrap therefore estimates the sampling distribution around the five-implicate optimum, approximately $\lambda^{*} = 1.2$ in the pooled sample (rather than the implicate~1 optimum of 1.0); the pre-2008 optimum coincides at 1.2 under either criterion. Implications for $\beta$ are minor since both optima fall in the flat region of the likelihood surface; implications for the post-2008 sample are substantial, as discussed below. Pooling across implicates is intentional: it gives the post-2008 bimodality test the strongest possible chance of resolving in favour of a unique optimum. That the post-2008 surface remains bimodal even under this more demanding criterion strengthens the weak-identification finding.
+
+Table~\ref{tab:bootstrap} reports bootstrap statistics for both 
+$\lambda^{*}$ and $\beta$ in each sample.
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Pairs Bootstrap Distributions for $\lambda^{*}$ and $\beta$}\label{tab:bootstrap}
+\small
+\begin{tabular}{lccccccc}
+\toprule
+ & & \multicolumn{6}{c}{Bootstrap (200 reps)} \\
+ \cmidrule(lr){3-8}
+Sample & Param. & Mean & s.d. & 2.5\% & Median & 97.5\% & Edge\% \\
+\midrule
+\multirow{2}{*}{Pooled (1989--2019)}    & $\lambda^{*}$ & 1.24 & 0.27 & 1.00 & 1.20 & 1.90 & 0.0 \\
+                                         & $\beta$       & 7.87 & 1.74 & 4.41 & 7.84 & 11.44 & -- \\
+\addlinespace
+\multirow{2}{*}{Pre-2008 (1989--2007)}  & $\lambda^{*}$ & 1.41 & 0.34 & 1.00 & 1.40 & 2.20 & 0.0 \\
+                                         & $\beta$       & 9.03 & 2.22 & 5.09 & 8.67 & 13.56 & -- \\
+\addlinespace
+\multirow{2}{*}{Post-2008 (2010--2019)} & $\lambda^{*}$ & 1.57 & 1.26 & 0.00 & 2.10 & 3.50 & 34.0 \\
+                                         & $\beta$       & 3.66 & 3.52 & $-$5.70 & 4.13 & 8.83 & -- \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} Each row reports the mean, standard deviation, 
+2.5th/50th/97.5th percentiles of the parameter across 200 pairs bootstrap 
+replications. Households are resampled with replacement, keeping all five 
+implicates together; in each replication, the full 51-point grid search 
+over $\lambda \in [0, 5]$ is re-run, and $\beta$ at $\lambda^{*}$ is 
+combined across implicates via Rubin's Rules. 
+\item The ``Edge\%'' column reports the fraction of replications hitting the lower grid boundary ($\lambda = 0$). Across all three samples, only one of 600 replications (one post-2008 replication) hit the upper grid boundary ($\lambda = 5$).
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\paragraph{Pooled and pre-2008 samples.} The bootstrap distributions for $\lambda^{*}$ in both samples are tightly clustered around their respective point estimates: $\lambda^{*}_{\text{pooled}} = 1.24 \pm 0.27$ and $\lambda^{*}_{\text{pre}} = 1.41 \pm 0.34$. The 95\% percentile intervals $[1.0, 1.9]$ and $[1.0, 2.2]$ confirm that $\lambda$ is well-identified in both samples. No replication hit a grid boundary in either sample. The bootstrap standard deviations of $\beta$ (1.74 and 2.22) align closely with the asymptotic Rubin's Rules SEs in Table~\ref{tab:baseline} (1.69 and 2.20), within three per cent in each case. Asymptotic inference is therefore well-calibrated for the well-identified samples.
+
+\paragraph{Post-2008 sample: bimodal sampling distribution.} The post-2008 bootstrap reveals a substantively different pattern. Of 200 replications, 68 fall exactly at $\lambda = 0$, 17 in $(0, 1]$, 102 in $[2, 3]$ (mean 2.50, s.d.\ 0.26), and the remaining 13 are scattered in $(1, 2) \cup (3, 5]$; only 2 replications fall strictly between the two peaks (in $(1, 2)$), so probability mass between the modes is essentially nil. Defined by the cluster boundaries, roughly 42 per cent of replications select the low-$\lambda$ mode---all of which fall exactly at $\lambda = 0$ (the ``Edge\%'' column of Table~\ref{tab:bootstrap}, 34.0 per cent of all replications)---and 51 per cent the high-$\lambda$ mode, with the remaining 7 per cent scattered outside both clusters. This matches the standardised log-likelihood surface in Figure~\ref{fig:ll_prepost}, which shows two local maxima of comparable height. Neither dominates: which one ``wins'' depends on the specific sample drawn.
+
+Substantively, the main-text statement that ``$\lambda$ collapses to zero post-crisis'' (Section~\ref{sec:break}) requires qualification: the post-2008 surface is consistent with two qualitatively different memory structures---equal weighting and strong recency---and the data do not pin down a unique optimum. What \emph{is} robustly identified is that post-crisis $\lambda$ differs sharply from pre-crisis $\lambda \approx 1.2$ at either candidate optimum: $\lambda^{*}_{\text{pre}} = 1.2$ lies well outside both peaks. The structural break in $\lambda$ is therefore not an artefact of grid-search degeneracy; what is weakly identified is the exact form of the post-crisis memory function, not its difference from the pre-crisis form.
+
+The high-$\lambda$ post-crisis peak echoes the rolling-window estimate for 2013--2019 ($\lambda^{*} = 2.1$, Section~\ref{sec:heterog}), suggesting the bimodality may reflect within-post-2008 heterogeneity: households surveyed close to the crisis (2010) characterised by the equal-weighting peak (recent losses dominating cumulative averages), while households surveyed further into the recovery (2013--2019) characterised by the high-$\lambda$ peak. Disentangling this would require finer-grained survey-year heterogeneity than this study can support.
+
+\paragraph{Bootstrap $\beta$ confidence intervals.} The bootstrap distribution for post-2008 $\beta$ inherits the bimodality of $\lambda^{*}$: the 95\% percentile interval $[-5.70, 8.83]$ is wide and straddles zero with substantial margin on both sides. Because $\beta$ is reported at the bootstrap-selected $\lambda^{*}$ within each replication, this interval integrates over both within-mode sampling variation and selection variation in $\lambda^{*}$ itself; it is therefore wider than the Rubin's Rules SE in Table~\ref{tab:break}, which holds $\lambda^{*}$ fixed at zero, with much of the additional width reflecting $\lambda$-selection uncertainty from the bimodal surface. The pooled and pre-2008 intervals exclude zero with substantial margin. The bootstrap therefore provides the primary formal evidence on post-crisis parameter stability: the post-2008 $\beta$ is not robustly different from zero, and this null reflects fundamental unidentification of the underlying memory function rather than a clean zero population effect.
+
+\newpage
+
+% ══════════════════════════════════════════════
+\section{Discussion}\label{sec:discussion}
+% ══════════════════════════════════════════════
+
+% ──────────────────────────────────────────────
+\subsection{Interpreting the Baseline Results}
+% ──────────────────────────────────────────────
+
+The central replication result---that experienced returns significantly predict stock market participation---is robust and confirms the core insight of \citet{MalmendierNagel2011} in a more recent and wholly independent sample period. The economic magnitude is large: at the optimal~$\lambda$ of 1.0, the probit coefficient of 7.991 implies an AME of 1.830, meaning that a shift from the 10th to the 90th percentile of experienced returns (approximately 4.4 pp) increases the predicted probability of participation by roughly 8 pp, even after absorbing year fixed effects, wealth controls, and a rich set of demographics. The optimal $\lambda$ of 1.0 is close to Malmendier and Nagel's original estimate of approximately 1.3, indicating that the corrected specification---with flexible age dummies, year-interacted wealth controls, and properly coded education dummies---recovers the approximately linear memory-weighting structure documented in the original study.
+
+The non-replication of the risky share and risk tolerance results deserves careful interpretation. For the risky share, the null is consistent with evidence that the intensive margin of portfolio choice is largely driven by institutional factors---particularly automatic asset allocation in defined contribution plans---rather than subjective beliefs or preferences \citep{Choietal2002, MadrianShea2001}. The coefficient on DC/IRA asset share ($0.369$, $p < 0.01$) dwarfs all other predictors, suggesting that the mechanical composition of retirement savings accounts is the primary determinant of the risky share in the modern SCF sample. The strengthening institutional-defaults channel since the late 1990s---401(k) auto-enrolment, target-date fund defaults, and the Pension Protection Act of 2006---plausibly absorbs cross-cohort variation in beliefs that the original 1960--2007 sample window would have left exposed. For risk tolerance, the non-replication likely reflects the shorter sample window and the inherent noisiness of ordinal self-report measures, which combine genuine preference variation with response-style heterogeneity.
+
+
+% ──────────────────────────────────────────────
+\subsection{Parameter Instability: Scarring or Information?}
+% ──────────────────────────────────────────────
+
+The parameter stability analysis yields the most substantively interesting findings of this paper. The shift in $\lambda^{*}$ across the 2008 divide---from $\lambda^{*} = 1.2$ pre-crisis to a bimodal post-crisis distribution with peaks near $\lambda^{*} = 0$ and $\lambda^{*} \approx 2.5$ (Section~\ref{sec:bootstrap})---admits two broad interpretations, which are not mutually exclusive.
+
+\textbf{The crisis-scarring hypothesis} posits that the traumatic experience of the 2008 crash fundamentally altered how investors process return information. Under this interpretation, the salience and severity of the GFC caused investors to abandon recency-weighted memory in favour of a more cautious, historically grounded perspective---becoming ``crisis babies'' whose memory functions were permanently recalibrated by the shock.
+
+\textbf{The Information Age conjecture} offers a competing interpretation. The proliferation of the internet, online brokerage platforms, and financial media since the mid-1990s has given ordinary investors unprecedented access to long-run historical return data. As investors gained access to longer historical baselines, their memory-weighting functions should have flattened toward equal weighting---precisely the pattern observed in the data. This is properly described as a conjecture rather than a hypothesis: it operates at the population level, through shifts in media coverage, financial literacy norms, and the general cultural availability of historical return data, and would therefore be absorbed by the year fixed effects in any specification that uses cross-sectional cohort variation to identify the experience effect. The cross-sectional SCF design is not equipped to discriminate it from alternative population-level mechanisms.
+
+The placebo break tests provide direct evidence on this distinction. The supplementary LR statistics fall within a narrow range ($127.6$--$162.0$) across all four candidate break dates, with the 2008 break essentially indistinguishable from the 1998 placebo. This pattern points away from the crisis-scarring interpretation in its strong form---a single 2008-induced rupture---and toward a secular flattening of $\lambda^{*}$ unfolding throughout the sample period. The timing aligns with the expansion of internet access: U.S. household internet penetration rose from approximately $18$ per cent in 1997 to roughly $62$ per cent by 2007 \citep{NTIA2011}. The Information Age conjecture is therefore temporally plausible, though the household-level internet-use proxy is endogenous and uninformative about a population-level mechanism (Section~\ref{sec:dcrole}). The secular-drift evidence is consistent with, but does not uniquely identify, an Information Age mechanism; a residual role for crisis scarring---particularly through the Pension Protection Act of 2006 and default equity allocation in DC plans---remains compatible with the observed pattern. A clean test would require state-by-time variation in information access (e.g., FCC Form 477 broadband rollout data merged to household location), which is left to future work.
+
+The reversal at the 2013 cutoff---where the post-2013 $\lambda^{*}$ jumps to 2.1---adds further nuance. This is consistent with a new generation of investors who entered the market during or after the post-crisis recovery and whose short return histories are dominated by the exceptional bull market of the 2010s. For these investors, recency bias is mechanically restored because their ``recent'' returns and their ``lifetime'' returns are nearly identical. This echoes \citet{GreenwoodNagel2009}'s finding that young mutual fund managers loaded disproportionately on technology stocks in the late 1990s---interpreted by those authors as a consequence of inexperienced managers being more swayed by the recent return regime.
+
+
+% ──────────────────────────────────────────────
+\subsection{Symmetric Learning: A Null Finding on Loss Aversion}
+% ──────────────────────────────────────────────
+
+The asymmetric learning results provide a clear null in the well-identified samples. The pooled gain and loss coefficients are virtually identical ($8.06$ vs.\ $7.87$, Wald $p = 0.876$), and the pre-2008 estimates run weakly in the opposite direction to loss aversion. This is notable because the prospect-theoretic prior---based on the loss aversion parameter of approximately $2.25$ in \citet{TverskyKahneman1992}---would predict substantial asymmetry. Two factors may explain this null. First, the gain and loss components are mechanically correlated, limiting power to detect moderate asymmetries (the post-2008 results in Section~\ref{sec:asymmetric} fail to identify them separately at all). Second, and more substantively, the experience channel may operate through beliefs about average returns rather than loss-specific salience: if investors aggregate their full return history as the weighting framework implies, there is no structural reason for negative years to receive differential weight in a linear model. Loss aversion may be more relevant for individual investment decisions (e.g., the disposition effect) than for the extensive-margin participation decision studied here.
+
+
+% ──────────────────────────────────────────────
+\subsection{The Role of Defined Contribution Pensions}\label{sec:dcrole}
+% ──────────────────────────────────────────────
+
+The account split analysis reveals that the experience effect operates more strongly through retirement than taxable participation in the pooled sample ($\hat{\beta}_{\text{ret}} = 6.29$ vs.\ $\hat{\beta}_{\text{tax}} = 3.28$), somewhat surprising given the prior expectation that active brokerage participation should be more belief-responsive. One interpretation is that retirement participation is jointly determined by plan availability and willingness to elect equity allocation, while taxable participation captures a narrower, noisier margin. A complementary mechanical explanation is that retirement has a substantially higher base rate ($49.9$ vs.\ $24.5$ per cent; Table~\ref{tab:summary}), making moderate experience effects easier to detect. Pre-2008, both channels are significant; post-2008, both collapse to insignificance---suggesting parameter instability is pervasive rather than confined to one institutional channel.
+
+The secular expansion of automatic enrolment following the Pension Protection Act of 2006 remains a plausible attenuating mechanism, but the account-split evidence does not isolate it cleanly from the broader flattening of $\lambda$. As an exploratory check on the Information Age conjecture, an interaction between experienced returns and an indicator for internet use in financial decisions (available from 1998 onward) was added to the pooled specification; the interaction coefficient is $-0.132$ ($t = -0.08$).\footnote{Internet use for financial decisions rises from $9.6$ per cent in 1998 to $48.6$ per cent in 2019. Pre-2008, the interaction is $-1.88$ ($t = -0.74$); post-2008, it reverses to $1.64$ ($t = 0.58$). Neither is significant. The pooled coefficient is much smaller than either sub-period estimate, consistent with year fixed effects absorbing the time-varying internet penetration that drives the sub-period estimates in opposite directions. The internet level effect is strongly positive ($t = 4.00$) without the interaction, but this reflects selection (financially engaged households adopt internet tools) rather than causal moderation.} This null is uninformative about the underlying conjecture for three reasons. First, the internet-use variable captures use \textit{for investing decisions}---an endogenous choice correlated with financial sophistication and prior participation, the very variables already controlled for. Second and most fundamentally, the conjectured mechanism operates at the \textit{population} level (media coverage, financial literacy norms, cultural availability of historical return data), not at the individual level captured by a household dummy; population-level mechanisms are absorbed by year fixed effects. Third, the secular decline in $\lambda^{*}$ may reflect demographic composition shifts as the cohort mix changes through the sample period.
+
+The rolling-window heterogeneity analysis materially advances this debate. The trajectory of $\lambda^{*}$---declining through the 1990s and 2000s, collapsing in the crisis windows, and rebounding in 2013--2019---is more consistent with combined gradual drift and crisis-induced scarring than with either alone. The rebound during the post-crisis bull market, when internet penetration was already near its ceiling, argues against a purely monotonic Information-Age story and suggests the memory function is partially reversible as new return experiences accumulate. The null wealth-quartile result is further inconsistent with wealth-mediated information diffusion as the dominant channel.
+
+
+% ──────────────────────────────────────────────
+\subsection{Limitations}
+% ──────────────────────────────────────────────
+
+Several limitations should be acknowledged. First, the sample begins in 1989, excluding the earlier SCF waves (1960--1983) used by \citet{MalmendierNagel2011}. This reduces the cross-cohort variation in experienced returns and may attenuate the estimated effects. Second, the SCF is a repeated cross-section, not a panel, precluding household fixed effects. Third, the experienced return variable is computed from aggregate S\&P~500 returns rather than from individuals' actual portfolio returns, introducing classical measurement error. Fourth, although the grid search is conducted on implicate~1 for computational tractability, an unreported cross-implicate robustness check finds that the optimal participation~$\lambda^{*}$ varies across implicates within the narrow interval $[1.0, 1.3]$, with implicate~1 yielding 1.0 and the cross-implicate average at approximately 1.2. Fifth, the asymmetric learning extension yields a null result that may partly reflect low power: the experienced gain and loss components are highly correlated, limiting the ability to detect moderate asymmetries. Sixth, the post-2008 subsample spans only four waves, which limits statistical power for all sub-period analyses and contributes to two specific identification problems: (a) the gains/losses decomposition is not separately identified post-2008, with the probit estimator producing near-perfectly negatively correlated coefficient estimates ($\rho_{\hat{\beta}} = -0.92$) so that only their sum is recoverable from the data (Section~\ref{sec:asymmetric}); and (b) the post-2008 likelihood surface for $\lambda$ is bimodal between equal-weighting ($\lambda = 0$) and strong recency bias ($\lambda \approx 2.5$), with the bootstrap (Section~\ref{sec:bootstrap}) unable to resolve which peak is the population optimum. Whether either of these issues would resolve with a longer post-crisis sample is an important open question. Seventh, the underlying mechanism of the secular decline in~$\lambda^{*}$ remains unidentified. A population-level information-diffusion channel is absorbed by the year fixed effects required for identification of the experience effect; the available household-level proxy (internet use for financial decisions) is endogenous and uninformative; and the SCF cross-sectional design does not exploit state-by-time or cohort-by-time variation in information access of the kind that would permit a clean test. Finally, clustering standard errors by year~$\times$ five-year birth cohort has minimal impact on inference (SE ratio~$\approx 1.09$ for participation), consistent with \citet{MalmendierNagel2011}, though this does not rule out other forms of within-cluster dependence.
+
+
+% ══════════════════════════════════════════════
+\section{Conclusion}\label{sec:conclusion}
+% ══════════════════════════════════════════════
+
+This paper has replicated and extended \citet{MalmendierNagel2011}'s Depression Babies framework using SCF data from 1989 to 2019. Four principal findings emerge.
+
+First, the core experience effect on stock market participation is robust. Households whose lifetime-weighted average stock return is higher are significantly more likely to own equities ($\hat{\beta} = 7.99$, $t = 4.73$), even after controlling for wealth, income, demographics, and year fixed effects. The pooled optimal $\lambda^{*} = 1.0$ is close to the original estimate of approximately 1.3, implying that the approximately linear memory-weighting function documented by Malmendier and Nagel is recovered once the specification is corrected for education coding and flexible age and wealth controls. The result holds in the pooled sample and in the pre-crisis subsample, though it does not extend to the risky asset share or self-reported risk tolerance.
+
+Second, the memory-weighting parameter $\lambda$ has shifted substantially over time, though the post-crisis structure is more complex than a simple collapse to zero. The pre-2008 optimum $\lambda^{*} = 1.2$ closely matches Malmendier and Nagel's original estimate, but the post-2008 likelihood surface is bimodal: a pairs bootstrap selects $\lambda^{*} \approx 2.5$ in $51$ per cent of resamples and $\lambda^{*} = 0$ in roughly $42$ per cent (Section~\ref{sec:bootstrap}). At either candidate optimum, post-crisis $\lambda^{*}$ differs sharply from the pre-crisis value, but the experience coefficient is not robustly identified (bootstrap 95\% CI: $[-5.70, 8.83]$)---the weak identification stemming from the bimodal $\lambda^{*}$ rather than a clean zero population effect. Placebo tests at alternative break dates yield LR magnitudes within a narrow range of the 2008 statistic, supporting continuous drift rather than a discrete break. The mechanism behind the secular decline remains unresolved: information diffusion, automatic enrolment, demographic composition shifts, and crisis-induced recalibration all remain compatible with the pattern, and a population-level information channel is absorbed by the year fixed effects required for identification.
+
+Third, decomposing experienced returns into gains and losses yields approximately symmetric coefficients ($\hat{\beta}_{\text{gains}} = 8.06$, $\hat{\beta}_{\text{losses}} = 7.87$; Wald $p = 0.876$), providing no evidence of prospect-theoretic loss aversion. Both channels are jointly highly significant ($p < 0.0001$), confirming the effect is real but operates symmetrically across positive and negative return histories.
+
+Fourth, the account split reveals that the experience effect operates through both taxable and retirement participation, with retirement showing a stronger pooled effect ($\hat{\beta}_{\text{ret}} = 6.29$ vs.\ $\hat{\beta}_{\text{tax}} = 3.28$). Both channels weaken substantially post-2008, indicating that parameter instability is pervasive rather than confined to a single institutional margin.
+
+These findings suggest that the parameters of experience-based models should not be treated as structural constants but as functions of the broader information and institutional environment. The null on asymmetric learning challenges the implicit assumption that experience effects are driven primarily by the salience of losses. For policymakers, the experience effect on participation may continue to attenuate as automatic enrolment expands, though the mechanism through which $\lambda^{*}$ has declined remains open. Extending the sample to the 2022 SCF wave would provide a test of whether the 2020 COVID-19 crash produced a second episode of parameter instability; richer individual-level return data \citep[as in][]{GiglioMaggioriStroebelUtkus2021} would sharpen the asymmetric-learning analysis; and a structural model endogenising $\lambda^{*}$ as a function of information access---building on \citet{MalmendierNagel2016}---would provide theoretical scaffolding for the empirical patterns documented here.
+
+\citet{MalmendierNagel2011} showed that we are shaped by the economic history we live through. The present paper confirms that this is so on the extensive margin but shows that the structure of financial memory is itself evolving in ways the cross-sectional design cannot fully resolve. The Depression Babies effect endures, but the form of financial memory appears to have evolved alongside the information and institutional environment in which it is built. Identifying the mechanism behind that evolution---and whether the post-crisis bimodality reflects genuine population structure or a transient feature of the four-wave window---is left to research designs better equipped to exploit population-level variation in information access.
+
+
+% ══════════════════════════════════════════════
+%  References
+% ══════════════════════════════════════════════
+\newpage
+\begin{thebibliography}{99}
+
+\bibitem[Ameriks and Zeldes(2004)]{AmeriksZeldes2004}
+Ameriks, J. and Zeldes, S. (2004).
+\newblock How Do Household Portfolio Shares Vary with Age?
+\newblock \textit{Columbia University Working Paper}.
+
+\bibitem[Andrews(1993)]{Andrews1993}
+Andrews, D.W.K. (1993).
+\newblock Tests for Parameter Instability and Structural Change with Unknown Change Point.
+\newblock \textit{Econometrica}, 61(4), 821--856.
+
+\bibitem[Brunnermeier and Nagel(2008)]{BrunnermeierNagel2008}
+Brunnermeier, M. and Nagel, S. (2008).
+\newblock Do Wealth Fluctuations Generate Time-Varying Risk Aversion? Micro-Evidence on Individuals' Asset Allocation.
+\newblock \textit{American Economic Review}, 98(3), 713--736.
+
+\bibitem[Campbell and Cochrane(1999)]{CampbellCochrane1999}
+Campbell, J.Y. and Cochrane, J.H. (1999).
+\newblock By Force of Habit: A Consumption-Based Explanation of Aggregate Stock Market Behavior.
+\newblock \textit{Journal of Political Economy}, 107(2), 205--251.
+
+\bibitem[Choi et~al.(2002)]{Choietal2002}
+Choi, J.J., Laibson, D., Madrian, B.C. and Metrick, A. (2002).
+\newblock Defined Contribution Pensions: Plan Rules, Participant Choices, and the Path of Least Resistance.
+\newblock \textit{Tax Policy and the Economy}, 16, 67--113.
+
+\bibitem[Cogley and Sargent(2008)]{CogleySargent2008}
+Cogley, T. and Sargent, T.J. (2008).
+\newblock The Market Price of Risk and the Equity Premium: A Legacy of the Great Depression?
+\newblock \textit{Journal of Monetary Economics}, 55(3), 454--476.
+
+\bibitem[Constantinides(1990)]{Constantinides1990}
+Constantinides, G.M. (1990).
+\newblock Habit Formation: A Resolution of the Equity Premium Puzzle.
+\newblock \textit{Journal of Political Economy}, 98(3), 519--543.
+
+\bibitem[Dohmen et~al.(2011)]{Dohmenetal2011}
+Dohmen, T., Falk, A., Huffman, D., Sunde, U., Schupp, J. and Wagner, G.G. (2011).
+\newblock Individual Risk Attitudes: Measurement, Determinants and Behavioral Consequences.
+\newblock \textit{Journal of the European Economic Association}, 9(3), 522--550.
+
+\bibitem[Efron and Tibshirani(1993)]{EfronTibshirani1993}
+Efron, B. and Tibshirani, R.J. (1993). 
+\textit{An Introduction to the Bootstrap}. 
+\newblock \textit{New York: Chapman and Hall.}
+
+\bibitem[Giglio et~al.(2021)]{GiglioMaggioriStroebelUtkus2021}
+Giglio, S., Maggiori, M., Stroebel, J. and Utkus, S. (2021).
+\newblock Five Facts about Beliefs and Portfolios.
+\newblock \textit{American Economic Review}, 111(5), 1481--1522.
+
+\bibitem[Greenwood and Nagel(2009)]{GreenwoodNagel2009}
+Greenwood, R. and Nagel, S. (2009).
+\newblock Inexperienced Investors and Bubbles.
+\newblock \textit{Journal of Financial Economics}, 93(2), 239--258.
+
+\bibitem[Guiso, Sapienza, and Zingales(2008)]{GuisoSapienzaZingales2008}
+Guiso, L., Sapienza, P. and Zingales, L. (2008).
+\newblock Trusting the Stock Market.
+\newblock \textit{Journal of Finance}, 63(6), 2557--2600.
+
+\bibitem[Haliassos and Bertaut(1995)]{HaliassosBertaut1995}
+Haliassos, M. and Bertaut, C.C. (1995).
+\newblock Why Do So Few Hold Stocks?
+\newblock \textit{Economic Journal}, 105(432), 1110--1129.
+
+\bibitem[Heckman and Robb(1985)]{HeckmanRobb1985}
+Heckman, J.J. and Robb, R. (1985).
+\newblock Alternative Methods for Evaluating the Impact of Interventions.
+\newblock In Heckman, J.J. and Singer, B. (eds.), \textit{Longitudinal Analysis of Labor Market Data}. Cambridge University Press, 156--245.
+
+\bibitem[Hirshleifer(2001)]{Hirshleifer2001}
+Hirshleifer, D. (2001).
+\newblock Investor Psychology and Asset Pricing.
+\newblock \textit{Journal of Finance}, 56(4), 1533--1597.
+
+\bibitem[Kahneman and Tversky(1979)]{KahnemanTversky1979}
+Kahneman, D. and Tversky, A. (1979).
+\newblock Prospect Theory: An Analysis of Decision under Risk.
+\newblock \textit{Econometrica}, 47(2), 263--292.
+
+\bibitem[Kuchler and Zafar(2019)]{KuchlerZafar2019}
+Kuchler, T. and Zafar, B. (2019).
+\newblock Personal Experiences and Expectations about Aggregate Outcomes.
+\newblock \textit{Journal of Finance}, 74(5), 2491--2542.
+
+\bibitem[Madrian and Shea(2001)]{MadrianShea2001}
+Madrian, B.C. and Shea, D.F. (2001).
+\newblock The Power of Suggestion: Inertia in 401(k) Participation and Savings Behavior.
+\newblock \textit{Quarterly Journal of Economics}, 116(4), 1149--1187.
+
+\bibitem[Malmendier and Nagel(2011)]{MalmendierNagel2011}
+Malmendier, U. and Nagel, S. (2011).
+\newblock Depression Babies: Do Macroeconomic Experiences Affect Risk Taking?
+\newblock \textit{Quarterly Journal of Economics}, 126(1), 373--416.
+
+\bibitem[Malmendier and Nagel(2016)]{MalmendierNagel2016}
+Malmendier, U. and Nagel, S. (2016).
+\newblock Learning from Inflation Experiences.
+\newblock \textit{Quarterly Journal of Economics}, 131(1), 53--87.
+
+\bibitem[Malmendier and Shen(2024)]{MalmendierShen2024}
+Malmendier, U. and Shen, L. (2024).
+\newblock Scarred Consumption.
+\newblock \textit{American Economic Journal: Macroeconomics}, 16(1), 322--355.
+
+\bibitem[NTIA(2011)]{NTIA2011}
+National Telecommunications and Information Administration (2011).
+\newblock \textit{Digital Nation: Expanding Internet Usage}.
+\newblock U.S. Department of Commerce, Washington, DC.
+
+\bibitem[Quandt(1960)]{Quandt1960}
+Quandt, R.E. (1960).
+\newblock Tests of the Hypothesis That a Linear Regression System Obeys Two Separate Regimes.
+\newblock \textit{Journal of the American Statistical Association}, 55(290), 324--330.
+
+\bibitem[Rubin(1987)]{Rubin1987}
+Rubin, D.B. (1987).
+\newblock \textit{Multiple Imputation for Nonresponse in Surveys}.
+\newblock New York: Wiley.
+
+\bibitem[Tversky and Kahneman(1992)]{TverskyKahneman1992}
+Tversky, A. and Kahneman, D. (1992).
+\newblock Advances in Prospect Theory: Cumulative Representation of Uncertainty.
+\newblock \textit{Journal of Risk and Uncertainty}, 5(4), 297--323.
+
+\bibitem[Yang and Land(2013)]{YangLand2013}
+Yang, Y. and Land, K.C. (2013).
+\newblock \textit{Age-Period-Cohort Analysis: New Models, Methods, and Empirical Applications}.
+\newblock Boca Raton: CRC Press.
+
+\end{thebibliography}
+
+
+% ══════════════════════════════════════════════
+%  Appendix
+% ══════════════════════════════════════════════
+\newpage
+\appendix
+\section*{Appendix}
+\renewcommand{\thefigure}{A\arabic{figure}}
+\setcounter{figure}{0}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{grid_r2_riskyshare.png}
+    \caption{Risky Share: $R^2$ by $\lambda$}
+    \label{fig:r2_riskyshare}
+    \smallskip
+    {\footnotesize \textit{Notes:} Risky share (OLS, conditional on participation). Grid search over $\lambda \in [0, 5]$. Sample: stock market participants, implicate~1.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{grid_ll_risktolerance.png}
+    \caption{Risk Tolerance: Log-Likelihood by $\lambda$}
+    \label{fig:ll_risktol}
+    \smallskip
+    {\footnotesize \textit{Notes:} Risk tolerance (ordered probit). Grid search over $\lambda \in [0, 5]$. Sample: SCF 1989--2019, implicate~1.}
+\end{figure}
+
+\end{document}
