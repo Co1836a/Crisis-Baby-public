@@ -43,12 +43,33 @@ Malmendier and Nagel (2011, 2016), Nagel and Xu (2022), Wachter and Kahana (2024
 (2014), Knüpfer et al. (2017), Andersen et al. (2019), Kuchler and Zafar (2019), Giglio et al. (2021),
 Madrian and Shea (2001), Bogan (2008).
 
+## Second pass: citation search (21 November 2026)
+
+Method. OpenAlex lists about 3,000 works citing Malmendier and Nagel (2011). Their abstracts were searched
+for: "survey of consumer finances" (21 hits); "stock market participation", 2016 on (80); "experience
+effects", 2016 on (28); "structural break", "time-varying" or "stability" (134); "great recession",
+"post-crisis" or "millennials" (62). Titles were screened, and the two closest were looked up.
+Limits: this is not Google Scholar itself; screening was by title; working papers without an abstract in the
+database (many SSRN papers) cannot be found this way.
+
+Result. Still no paper that tests a post-2008 change in the experience effect on US household data.
+
+| Paper | What it does | How this paper differs |
+| --- | --- | --- |
+| Foltyn (2020, revised to 2025), "Experience-based learning, stock market participation and portfolio choice" | Life-cycle model in which beliefs come from experience-based learning, estimated with American Life Panel belief data, to explain low participation | Structural model with fixed learning; no test of change over time |
+| Galaasen and Raja (2024), "The dynamics of stock market participation", Norges Bank WP 5/2024 | Norwegian register data on exits and re-entries; a life-cycle model needs experience-based learning to match the exits | Other country, exit and re-entry margins; supports the mechanism |
+| "How did the Great Financial Crisis affect portfolio allocations and attitudes towards risk? Evidence from the SCF" (2013, SSRN 2293189); papers on risk tolerance in the 2007-2009 SCF panel (2014-2017) | Changes in portfolios and stated risk tolerance across the crisis, same households | Descriptive before/after; no experienced-return measure. Worth citing in the data section |
+| Zhang (2018), "Long-term effects of the Great Recession on household investment behavior: a PSID perspective" (thesis) | PSID: wealth losses and unemployment in the recession lower later direct stock holding | Personal shocks, not lifetime returns |
+| Australian studies (2019): "Once in a lifetime? The effects of the Global Financial Crisis on household willingness to take financial risk"; "The effects of the Global Financial Crisis on the stock holding decisions of Australian households" | Panel evidence on risk attitudes and stockholding after 2008 | Other country; crisis exposure, not the weighting of lifetime returns |
+| "Broadband internet and stock market participation" (2022); "Digital finance and stock market participation" (2023, China) | Internet access raises participation | Technology channel (Step 5.1): level effects, not the experience slope |
+| "Financial distress experiences and participation in the U.S. stock market" (2025) | Personal financial distress and later participation | Different experience measure |
+| Barberis and Jin (2023), "Model-free and model-based learning as joint drivers of investor behavior" | Theory: two learning systems, one driven by experienced returns | Background for why the weight on experience could change |
+
 ## Still to do
 
-- Google Scholar: papers citing Malmendier and Nagel (2011), searched within for "structural break",
-  "time-varying", "stability", "post-crisis", "Survey of Consumer Finances 2010".
-- SSRN and RePEc with the same terms; recent working papers by Malmendier and by Nagel.
+- A look at Google Scholar itself before the paper is circulated (the plan asks for the search to be repeated then).
 - Read the Ampudia-Ehrmann crash-versus-boom specification closely before Step 5.6.
+- Read Foltyn and Galaasen-Raja before writing Section 2 of the paper.
 
 ## Sources
 
@@ -64,3 +85,6 @@ Madrian and Shea (2001), Bogan (2008).
 - https://news.gallup.com/poll/233699/young-americans-wary-investing-stocks.aspx
 - https://ideas.repec.org/a/eee/beexfi/v44y2024ics2214635024001138.html
 - https://www.econ.ku.dk/cebi/publikationer/working-papers/CEBI_WP_17-21.rev2.pdf
+- https://api.openalex.org/works?filter=cites:W2156667558 (citing works; queries as described above)
+- https://www.hhs.se/globalassets/swedish-house-of-finance/conference/annual-conference-2025/presentations/slides-rf.pdf
+- https://norges-bank.no/contentassets/a6b861424aa6474a9f481ff10f1de517/wp-5-24-stock_dynamics.pdf
