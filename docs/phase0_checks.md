@@ -118,6 +118,20 @@ Under calendar timing (see the audit, problem 12) the pattern is the same and st
 For Phase 2: fixing lambda is not justified by collinearity. It may still be justified by low signal, which
 is what the simulation in Step 2.3 measures.
 
+## Step 0.7 SCF codebook (21 Nov)
+
+Full table and sources: `docs/scf_codebook_check.md`. 2022 and 2025 from the codebooks only.
+
+| Item | Exists | Consistent? |
+| --- | --- | --- |
+| Replicate weights | every wave (X42001 files) | yes; files still to download |
+| Plan eligibility, separate from participation | X4135-X4138 and spouse X4735-X4738, 1989-2025; X11260 from 2004 | yes; eligibility is for "any such plan", DB or account plan |
+| Job tenure with the current employer | X4115 / X4715, 1989-2025 (top-coded at 50) | yes |
+| Automatic enrolment | no question in any wave | Plan B: eligibility x hired after 2006 |
+| Internet for saving and investment decisions | code 5 in X7112-X7121, X6865-X6868; extract IINTERNET from 1998 | yes, 1998-2025 |
+| Broader internet measure | institution dealt with online, 1995-2013; online banking (X7593), 2016-2025; computer to manage money (X6497), 2001-2013 | no: the extract's INTERNET switches definition at 2016 |
+| Whitelist demographics, 2022 and 2025 | AGE, EDUC/EDCL, RACE, MARRIED, KIDS | yes, except RACE: reference person's race from 2022, and Middle-Eastern counted as white from 2025 |
+
 ## Data vintage check (20 Nov)
 
 2025-dollar extracts against the 2022-dollar extracts used in the thesis, 1989-2019, all 11 waves:
