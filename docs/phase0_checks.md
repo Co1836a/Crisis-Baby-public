@@ -24,7 +24,7 @@ Not rebuilt yet: thesis Tables 1 and 4 to 10 and the figures. Table 11 cannot be
 Library: `code/lib/probit.py` (weighted Newton probit, warm starts), `lambda_grid.py` (profile likelihood
 along the grid), `bootstrap.py` (household bootstrap by weights), `experience.py`, `rubin.py`,
 `analysis_data.py`. Timing: `code/00_audit/step0_3_timing.py`, log `output/logs/step0_3_timing.log`,
-table `output/tables/computing_budget.csv`. Tests: `python -m pytest tests` (20 tests, all pass).
+table `output/tables/computing_budget.csv`. Tests: `python -m pytest tests` (20 tests at this step; 33 with Step 0.8).
 
 Checks against known answers:
 
@@ -199,3 +199,19 @@ results for 1989-2019 should not depend on the vintage, apart from the `+1` insi
 
 2022 and 2025: only variable names were read. Both extracts have the same 362 variable names as 2019,
 including the whitelist and the internet variables. The replicate-weight files have not been downloaded.
+
+## Gate 0 (21 Nov): met
+
+| Condition (plan, Gate 0) | Result | Evidence |
+| --- | --- | --- |
+| Rebuilt code reproduces thesis Tables 2 and 3 to three decimals | Yes: 7.991 (1.689), 8.985 (2.199), 3.410 (2.538), with the thesis N and log-likelihoods, from raw data in Stata; still true after Steps 0.3-0.8 | `output/logs/run_all.log` (21 Nov, 14:26), `output/tables/gate0_comparison.csv` |
+| The weight scale of each statistic is known | Yes: the LR is unweighted, Table 10 is on population weights; confirmed on the Stata-built data | Step 0.4 above |
+| The budget shows the planned jobs are feasible | Yes: about 28 core-hours in all, no trims | Step 0.3 above |
+
+All Phase 0 steps are done: 0.1 literature (first pass), 0.2 pipeline, 0.3 budget, 0.4 weights, 0.5 tests on
+implicate 1, 0.6 lambda check, 0.7 codebook, 0.8 holdout. Checks in force: `run_all.do` ends with the Gate 0
+comparison and the Stata seal test; `python -m pytest tests` runs 33 known-truth and seal tests.
+
+Outside the gate and still open: the replicate-weight files (needed in Step 1.4), the Google Scholar pass of the
+literature check, and the talk with the mentor about the education coding, the risk-tolerance sign and the
+return timing before Phase 1 changes those switches.

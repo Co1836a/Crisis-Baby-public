@@ -5,8 +5,9 @@ since the 2000s, and why? Survey of Consumer Finances, 1989-2025. The project st
 from an undergraduate thesis (May 2026) that replicated and extended Malmendier and
 Nagel (2011), and rebuilds it into a paper and a replication package.
 
-Status: Phase 0. `run_all.do` rebuilds the data from the raw files and reproduces the experience
-coefficients of thesis Tables 2 and 3 to three decimals (Gate 0, 21 November 2026). The settings in
+Status: Phase 0 closed, Gate 0 met (21 November 2026). `run_all.do` rebuilds the data from the raw files and
+reproduces the experience coefficients of thesis Tables 2 and 3 to three decimals; the 2022 and 2025 waves are
+built from a whitelist only and the rest is sealed until Phase 4. The settings in
 `config/config.do` are still the thesis settings, errors included; Phase 1 switches them one at a time.
 
 ## How to run
