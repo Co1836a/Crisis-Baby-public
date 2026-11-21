@@ -17,55 +17,30 @@ Inputs (all read-only)
     data/raw/scf/extract_2022usd/rscfpYYYY.dta               for EDUC and EDCL
 
 Run from the project root:   python code/00_audit/reproduce_thesis_core.py
-Needs numpy and pandas only. Weights are the raw SCF weights (population scale),
+Needs numpy, pandas and scipy. Since 21 Nov 2026 the probit is code/lib/probit.py. Weights are the raw SCF weights (population scale),
 as in the thesis; the log-likelihoods are therefore on the population scale.
 """
 import math
+import sys
 import time
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "code" / "lib"))
+from probit import fit_probit as _fit_probit  # noqa: E402
 
 GRID = "archive/thesis_2026-05/data_cleaned/scf_final_grid.dta"
 RAW = "data/raw/scf/extract_2022usd"
 WAVES = [1989, 1992, 1995, 1998, 2001, 2004, 2007, 2010, 2013, 2016, 2019]
 
-_erfc = np.frompyfunc(math.erfc, 1, 1)
 
 
-def norm_cdf(z):
-    return 0.5 * _erfc(-np.asarray(z) / math.sqrt(2)).astype(float)
-
-
-def norm_pdf(z):
-    return np.exp(-0.5 * np.asarray(z) ** 2) / math.sqrt(2 * math.pi)
-
-
-def fit_probit(y, X, w, start=None, tol=1e-10, max_iter=100):
-    """Weighted probit by Newton-Raphson.
-
-    Returns (coefficients, robust covariance, weighted log-likelihood, iterations).
-    The covariance is the sandwich estimator with Stata's n/(n-1) factor, which is
-    what `probit ... [pw=w], robust` reports.
-    """
-    b = np.zeros(X.shape[1]) if start is None else start.copy()
-    q = 2 * y - 1
-    for it in range(1, max_iter + 1):
-        xb = X @ b
-        mills = q * norm_pdf(q * xb) / np.clip(norm_cdf(q * xb), 1e-300, 1)
-        score = X.T @ (w * mills)
-        hess = (X * (w * mills * (mills + xb))[:, None]).T @ X
-        step = np.linalg.solve(hess, score)
-        b = b + step
-        if np.max(np.abs(step)) < tol:
-            break
-    xb = X @ b
-    cdf = np.clip(norm_cdf(q * xb), 1e-300, 1)
-    mills = q * norm_pdf(q * xb) / cdf
-    hess_inv = np.linalg.inv((X * (w * mills * (mills + xb))[:, None]).T @ X)
-    s = X * (w * mills)[:, None]
-    n = len(y)
-    cov = hess_inv @ (s.T @ s) @ hess_inv * n / (n - 1)
-    return b, cov, float(np.sum(w * np.log(cdf))), it
+def fit_probit(y, X, w, start=None):
+    """Now code/lib/probit.py; returns (coefficients, robust covariance, log-likelihood, iterations)."""
+    r = _fit_probit(y, X, w, start=start, robust=True)
+    return r.coef, r.cov, r.loglik, r.iterations
 
 
 def design(d, xvar):

@@ -19,11 +19,61 @@ routes now give the same numbers: the thesis logs, the Python probit on the thes
 
 Not rebuilt yet: thesis Tables 1 and 4 to 10 and the figures. Table 11 cannot be reproduced exactly (decision 10).
 
-## Step 0.3 Timing so far (21 Nov)
+## Step 0.3 Fast probit and computing budget (21 Nov)
 
-Stata SE uses one core: 1.4 seconds per weighted probit with robust errors (97 regressors, 44,473
-households). The hand-written Python probit takes 0.18 seconds from a cold start on a two-core machine.
-Still to do: warm starts along the lambda grid, the weight-based bootstrap, and the budget table.
+Library: `code/lib/probit.py` (weighted Newton probit, warm starts), `lambda_grid.py` (profile likelihood
+along the grid), `bootstrap.py` (household bootstrap by weights), `experience.py`, `rubin.py`,
+`analysis_data.py`. Timing: `code/00_audit/step0_3_timing.py`, log `output/logs/step0_3_timing.log`,
+table `output/tables/computing_budget.csv`. Tests: `python -m pytest tests` (20 tests, all pass).
+
+Checks against known answers:
+
+- On the rebuilt data the library reproduces Stata's `probit [pw=wgt], vce(robust)` for all three Gate 0
+  cases: implicate-1 coefficient within 1e-6, log-likelihood to every printed digit, Rubin coefficient and
+  standard error within 1e-5. It matches statsmodels' weighted probit on simulated data within 1e-7.
+- Cold and warm starts give the same log-likelihood at lambda 0, 1, 1.2, 2.5 and 5: largest difference
+  7e-12 (weights mean one).
+- A bootstrap draw by weights gives the same coefficients (1e-8) and log-likelihood as the same draw by
+  copied rows. Draws depend only on base seed + draw number: 1 or 2 processes, any order, same draws.
+- Simulated data with beta 8 and lambda 1.2: the grid search puts the truth inside the 95% set.
+- `reproduce_thesis_core.py` now calls the library and prints the 19 Nov log line for line.
+
+Timings, single-threaded, so seconds are core-seconds (2-core Linux machine, numpy 2.2):
+
+| Fit | N (implicate 1) | Newton steps | Seconds per fit |
+| --- | --- | --- | --- |
+| Stata SE, cold, robust errors | 44,473 | | 1.4 |
+| Python, cold | 44,473 | 6 | 0.130 |
+| Python, warm along the grid, pooled | 44,473 | 3.0 | 0.085 |
+| Python, warm, pre-2008 / post-2008 | 23,686 / 20,787 | 3.0 | 0.035 / 0.027 |
+| Bootstrap draw, warm, pooled (zero-count households dropped) | about 28,000 | 3.0 | 0.059 |
+| Bootstrap draw, pre / post / 4-wave block / 3-wave window | | 3.0 | 0.027 / 0.019 / 0.012 / 0.014 |
+
+One full bootstrap draw (5 implicates x 51 lambdas, pooled) takes 15 seconds. Starting every lambda of a
+draw from the full-sample fit at that lambda is slower (4.0 steps) than warm-starting along the grid (3.0),
+so draws warm-start along the grid. Two processes run 1.99 times as fast as one.
+
+Budget, fits as in the plan's Step 0.3 table (61-point grid, 5 implicates), at the speeds above:
+
+| Job | Step | Fits | Seconds per fit | Core-hours | Hours on 2 cores |
+| --- | --- | --- | --- | --- | --- |
+| Bootstrap with lambda search, pooled | 1.4 | 305,000 | 0.059 | 5.0 | 2.5 |
+| Same draws, before and after 2008 | 1.4 | 610,000 | 0.023 | 3.9 | 1.9 |
+| Replicate-weight SEs, per specification | 1.4 | 1,000 | 0.059 | 0.02 | 0.01 |
+| Power simulation | 1.9 | 8,000 | 0.085 | 0.2 | 0.1 |
+| Shape test against noise | 2.3 | 61,000 | 0.031 | 0.5 | 0.3 |
+| Same-length blocks | 2.4 | 610,000 | 0.012 | 2.0 | 1.0 |
+| Cuts everywhere | 2.5 | 146,400 | 0.031 | 1.3 | 0.6 |
+| Rolling windows with bands | 3.4 | 1,372,500 | 0.014 | 5.2 | 2.6 |
+| Phase 4 rerun of 2.3 to 3.4 with 13 waves (x 13/11) | 4 | | | 10.6 | 5.3 |
+| Total | | 3,113,900 | | 28.5 | 14.3 |
+
+Reading, by the plan's decision rule: the whole list fits into one or two nights on two cores, so no trim is
+needed and the plan's settings stand (1,000 draws, full grid, five implicates). Caveats: the times are for
+the thesis specification (97 regressors). Period-specific age profiles (Step 2.1) add about 50 age dummies;
+the cost of a fit grows roughly with the square of the number of regressors, so Phase 2 jobs may take about
+twice as long, which still fits. Stata stays out of the loops: at 1.4 seconds a fit the list would take
+about 1,200 hours.
 
 ## Step 0.4 Weight scale (answered 19 Nov; Stata confirmation pending)
 

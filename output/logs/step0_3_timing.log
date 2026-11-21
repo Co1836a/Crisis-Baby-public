@@ -1,0 +1,40 @@
+Step 0.3 timing, 21 Nov 2026 14:08. Settings: vintage=extract_2022usd educ=thesis deflation=thesis timing=thesis
+Machine: 2 cores visible; numpy 2.2.6; all timings single-threaded.
+Loaded 222,368 rows in 2.0 s
+
+1. Cold-start fit, pooled, implicate 1: N=44,473, k=97, 6 Newton steps, 0.130 s per fit (Stata SE: 1.4 s)
+   with the robust covariance: 0.164 s
+
+2. Warm starts along the grid (51 points, implicate 1)
+   pooled    N=44,473  steps: first 6, rest mean 3.00   0.0849 s per fit   4.3 s per grid
+   pre2008   N=23,686  steps: first 6, rest mean 3.00   0.0348 s per fit   1.8 s per grid
+   post2008  N=20,787  steps: first 6, rest mean 3.00   0.0267 s per fit   1.4 s per grid
+   block4    N=12,639  steps: first 6, rest mean 3.00   0.0198 s per fit   1.0 s per grid
+   window3   N=15,430  steps: first 6, rest mean 3.00   0.0269 s per fit   1.4 s per grid
+   cold vs warm log-likelihood at lambda 0, 1, 1.2, 2.5, 5 (weights mean one): largest difference 7.3e-12
+
+3. One bootstrap draw: 5 implicates x 51 lambdas, households resampled within wave
+   pooled    warm along the grid                      14.9 s, 0.0585 s per fit, 3.02 steps per fit   (draw 1: lambda 1.9, beta 5.08)
+   pooled    start at full-sample fit, each lambda    18.4 s, 0.0723 s per fit, 4.00 steps per fit   (draw 1: lambda 1.9, beta 5.08)
+   pre2008   warm along the grid                       6.9 s, 0.0269 s per fit, 3.02 steps per fit   (draw 1: lambda 1.9, beta 7.52)
+   post2008  warm along the grid                       4.7 s, 0.0186 s per fit, 3.02 steps per fit   (draw 1: lambda 5.0, beta -1.96)
+   block4    warm along the grid                       2.9 s, 0.0115 s per fit, 3.02 steps per fit   (draw 1: lambda 3.0, beta 15.91)
+   window3   warm along the grid                       3.5 s, 0.0137 s per fit, 3.02 steps per fit   (draw 1: lambda 2.2, beta 11.75)
+
+4. Throughput, 2 pooled draws: 1 process against 2
+   1 process 32.4 s, 2 processes 16.2 s: speed-up 1.99, efficiency 100%
+
+5. Budget (bootstrap draws warm-started: along the grid; 2-core hours at the measured 100% efficiency)
+                                         job step      fits  sample_share  seconds_per_fit  core_hours  hours_2_cores                                 note
+        Bootstrap with lambda search, pooled  1.4  305000.0          1.00           0.0585        4.95           2.49               bootstrap draw, pooled
+           Same draws, before and after 2008  1.4  610000.0          0.50           0.0228        3.85           1.93        bootstrap draws, pre and post
+     Replicate-weight SEs, per specification  1.4    1000.0          1.00           0.0585        0.02           0.01     fixed lambda; as a bootstrap fit
+                            Power simulation  1.9    8000.0          1.00           0.0849        0.19           0.09  fixed lambda; 13-wave designs ~1.2x
+                    Shape test against noise  2.3   61000.0          0.50           0.0308        0.52           0.26         implicate 1, warm along grid
+                          Same-length blocks  2.4  610000.0          0.28           0.0115        1.95           0.98            bootstrap draw, 1989-1998
+                             Cuts everywhere  2.5  146400.0          0.50           0.0308        1.25           0.63         implicate 1, warm along grid
+                  Rolling windows with bands  3.4 1372500.0          0.35           0.0137        5.21           2.61            bootstrap draw, 2013-2019
+Phase 4 rerun of Steps 2.3-3.4 with 13 waves    4       NaN           NaN              NaN       10.55           5.30 the four jobs above, scaled by 13/11
+                                       Total      3113900.0           NaN              NaN       28.49          14.30                                     
+
+Written: output/tables/computing_budget.csv

@@ -1,0 +1,50 @@
+"""Profile log-likelihood over the lambda grid, with warm starts (Section 10.4 `grid_search`).
+
+For each lambda_j the probit is refitted with A(lambda_j) as the first regressor and everything
+else re-estimated. With warm=True the fits run along the grid in order and each one starts from
+the previous solution: A changes little between neighbouring grid points, so each fit needs two or
+three Newton steps instead of six or more. `start` seeds the first fit (or, if it is a matrix with
+one row per grid point, every fit: used when a bootstrap draw starts from the full-sample solution).
+"""
+from typing import NamedTuple
+
+import numpy as np
+
+from probit import fit_probit
+
+
+class Profile(NamedTuple):
+    loglik: np.ndarray      # (L,) log-likelihood at each lambda
+    beta: np.ndarray        # (L,) coefficient on A
+    coef: np.ndarray        # (L, k) all coefficients, A first
+    iterations: np.ndarray  # (L,) Newton steps
+
+
+def profile_lambda(y, X_base, A, w, start=None, warm=True, tol=1e-10):
+    n, L = A.shape
+    X = np.empty((n, X_base.shape[1] + 1))
+    X[:, 1:] = X_base
+    ll, beta, its = np.empty(L), np.empty(L), np.empty(L, dtype=int)
+    coef = np.empty((L, X.shape[1]))
+    start = None if start is None else np.asarray(start, dtype=float)
+    previous = None
+    for j in range(L):
+        X[:, 0] = A[:, j]
+        if start is not None and start.ndim == 2:
+            b0 = start[j]                      # one start per grid point
+        elif warm and previous is not None:
+            b0 = previous                      # warm start along the grid
+        else:
+            b0 = start                         # first point, or every point when warm=False
+        res = fit_probit(y, X, w, start=b0, tol=tol)
+        if not res.converged:
+            raise RuntimeError(f"probit did not converge at grid point {j}")
+        ll[j], beta[j], its[j], coef[j] = res.loglik, res.coef[0], res.iterations, res.coef
+        previous = res.coef
+    return Profile(ll, beta, coef, its)
+
+
+def best_lambda(loglik, lambdas):
+    """Grid point with the highest log-likelihood (ties: the smallest lambda)."""
+    j = int(np.argmax(loglik))
+    return j, float(lambdas[j])

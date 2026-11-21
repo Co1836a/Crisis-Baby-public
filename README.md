@@ -42,6 +42,15 @@ grid searches, bootstraps and simulations and reads the same `config/config.do`.
 3. Nothing runs from `archive/`. It is the record of what produced the thesis.
 4. The 2022 and 2025 participation data stay sealed until Phase 4 (`docs/holdout_disclosure_log.md`).
 
+## Run times and computing budget
+
+`run_all.do`: about 30 seconds in StataNow 19.5 SE. Python tests (`python -m pytest tests`): about 20 seconds.
+The heavy jobs of the plan, costed in Step 0.3 (`output/tables/computing_budget.csv`, details in
+`docs/phase0_checks.md`): about 28 core-hours in all, 14 hours on two cores. A Stata SE probit takes 1.4 s;
+the Python probit 0.13 s cold and 0.06 to 0.085 s warm, so every loop of fits runs in Python.
+
+Python 3.10; packages and versions in `requirements.txt` (numpy, pandas, scipy; pytest and statsmodels for the tests).
+
 ## Data and software
 
 To be completed at Gate 0, following the Social Science Data Editors README template:
