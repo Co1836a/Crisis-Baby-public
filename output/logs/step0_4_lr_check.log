@@ -1,0 +1,5 @@
+Settings: vintage=extract_2022usd educ=thesis deflation=thesis timing=thesis. Implicate 1. Thesis LR: 162.01
+  weights=none       pooled lambda=0.6: LR =         162.01
+  weights=none       pooled lambda=1.0: LR =         157.09
+  weights=population pooled lambda=0.6: LR =     736,922.13   = 170.48 with weights rescaled to mean one
+  weights=population pooled lambda=1.0: LR =     698,239.89   = 161.53 with weights rescaled to mean one

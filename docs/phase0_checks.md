@@ -75,10 +75,16 @@ the cost of a fit grows roughly with the square of the number of regressors, so 
 twice as long, which still fits. Stata stays out of the loops: at 1.4 seconds a fit the list would take
 about 1,200 hours.
 
-## Step 0.4 Weight scale (answered 19 Nov; Stata confirmation pending)
+## Step 0.4 Weight scale (answered 19 Nov; confirmed 21 Nov)
 
 The thesis LR of 162.01 is unweighted, on implicate 1, with the pooled model at lambda 0.6. Table 10 is on
 population-scale weights (mean weight 4,323). See the audit, problem 5.
+
+Confirmed on 21 Nov from the Stata-built data: `run_all.do` reproduces the Table 10 log-likelihoods
+(population scale) in Stata, and `code/00_audit/step0_4_lr_check.py` recomputes the LR with the probit that
+matches Stata's: 162.01 without weights at pooled lambda 0.6 (157.09 at 1.0); with population weights the
+statistic is 736,922 at 0.6 and 698,240 at 1.0, or 161.53 at 1.0 after dividing by the mean weight.
+Log: `output/logs/step0_4_lr_check.log`.
 
 ## Step 0.5 Tests on implicate 1 (answered 19 Nov)
 
