@@ -11,7 +11,8 @@ coefficients of thesis Tables 2 and 3 to three decimals (Gate 0, 21 November 202
 
 ## How to run
 
-In Stata (StataNow 19.5): `cd` to this folder, then `do run_all.do`. About 30 seconds. The log is
+Double-click `run_stata.bat` (runs Stata in the background, no window), or in Stata (StataNow 19.5): `cd` to
+this folder, then `do run_all.do`. About one minute. The log is
 `output/logs/run_all.log` and the comparison with the thesis is `output/tables/gate0_comparison.csv`.
 Stata builds the data and the main tables; Python (`code/00_audit`, later `code/02_analysis`) does the
 grid searches, bootstraps and simulations and reads the same `config/config.do`.
@@ -26,10 +27,10 @@ grid searches, bootstraps and simulations and reads the same `config/config.do`.
 | `code/02_analysis/` | Estimation, tests, bootstrap, simulation | yes |
 | `code/03_output/` | Tables, figures, numbers quoted in the text | yes |
 | `code/lib/` | Reusable functions: `rubin.do`, `config.py` | yes |
-| `tests/` | Known-truth tests | yes |
+| `tests/` | Known-truth tests: `python -m pytest tests`; the Stata seal test runs inside `run_all.do` | yes |
 | `data/raw/` | Downloads, never edited. See `data/README.md` | no |
 | `data/derived/` | Built by code only | no |
-| `data/sealed/` | 2022 and 2025 outcome and asset variables. Not read before Phase 4 | no |
+| `data/sealed/` | 2022 and 2025 outcome and asset variables. Empty until Phase 4: built only when `holdout_open` is 1 | no |
 | `output/` | `tables/`, `figures/`, `numbers/`, `logs/`, all written by code | yes |
 | `paper/` | Paper source; reads `output/` | yes |
 | `docs/` | Plan, thesis, audit, decision log, holdout disclosure log | yes |
@@ -44,7 +45,7 @@ grid searches, bootstraps and simulations and reads the same `config/config.do`.
 
 ## Run times and computing budget
 
-`run_all.do`: about 30 seconds in StataNow 19.5 SE. Python tests (`python -m pytest tests`): about 20 seconds.
+`run_all.do`: about one minute in StataNow 19.5 SE (54 seconds on 21 Nov 2026). Python tests (`python -m pytest tests`): about 20 seconds.
 The heavy jobs of the plan, costed in Step 0.3 (`output/tables/computing_budget.csv`, details in
 `docs/phase0_checks.md`): about 28 core-hours in all, 14 hours on two cores. A Stata SE probit takes 1.4 s;
 the Python probit 0.13 s cold and 0.06 to 0.085 s warm, so every loop of fits runs in Python.

@@ -6,7 +6,7 @@ averages are removed. If the demeaned A at two values of lambda are almost perfe
 within a block of waves, no data on behaviour can separate those two values in that block.
 
 This script uses only ages, survey years and the return series. For 2022 and 2025 it reads
-age and weight from the extracts (whitelisted variables) and nothing else.
+age and weight from data/derived/holdout_open.dta (the whitelist, Step 0.8) and nothing else.
 
 Two timing conventions are reported:
     thesis      most recent return for a survey in year t is the row labelled t-1 in the thesis
@@ -15,12 +15,17 @@ Two timing conventions are reported:
 
 Run from the project root:   python code/00_audit/mechanical_lambda_check.py
 """
+import sys
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "code" / "lib"))
+from holdout import load_holdout_open  # noqa: E402
+
 RETURNS = "archive/thesis_2026-05/data_cleaned/Shiller_cleaned.csv"
 GRID = "archive/thesis_2026-05/data_cleaned/scf_final_grid.dta"
-NEW = "data/raw/scf/extract_2025usd"
 WAVES = [1989, 1992, 1995, 1998, 2001, 2004, 2007, 2010, 2013, 2016, 2019, 2022, 2025]
 AGES = np.arange(25, 76)
 LAMBDAS = [0.0, 1.0, 1.2, 2.5]
@@ -45,10 +50,8 @@ def cell_weights():
     g = pd.read_stata(GRID, columns=["y1", "year", "age", "wgt"], convert_categoricals=False)
     g = g[g.y1 % 10 == 1]
     parts = [g[["year", "age", "wgt"]]]
-    for yr in (2022, 2025):   # whitelist only: identifier, age, weight
-        e = pd.read_stata(f"{NEW}/rscfp{yr}.dta", columns=["y1", "age", "wgt"], convert_categoricals=False)
-        e = e[(e.y1 % 10 == 1) & e.age.between(25, 75)]
-        parts.append(e.assign(year=yr)[["year", "age", "wgt"]])
+    e = load_holdout_open(["y1", "year", "age", "wgt"])      # whitelist only, heads aged 25-75
+    parts.append(e[e.y1 % 10 == 1][["year", "age", "wgt"]])
     w = pd.concat(parts).groupby(["age", "year"]).wgt.sum().unstack().reindex(index=AGES, columns=WAVES)
     return w.fillna(0.0)
 

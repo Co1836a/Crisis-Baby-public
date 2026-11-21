@@ -19,10 +19,13 @@ reproduce the thesis exactly. Keep a backup.
 (risk tolerance) and X3822 (stock mutual funds). Not vintage-dependent in principle; a fresh download
 should match apart from any Fed revisions.
 
-## raw/scf/extract_2025usd/  (empty: to download)
+## raw/scf/extract_2025usd/
 
-All waves 1989-2025 from the current Fed page, in 2025 dollars. Used after Gate 0.
-For 2022 and 2025: download only. Do not open them; the build script reads them through a whitelist.
+All waves 1989-2025 from the current Fed page, in 2025 dollars (downloaded 20 Nov 2026). For 1989-2019 these
+are the thesis extracts times 1.0944, same households (`docs/phase0_checks.md`). Used after Gate 0.
+For 2022 and 2025: never opened by hand. `code/01_build/04_holdout_waves.do` reads only the whitelist
+(`holdout_whitelist` in `config/config.do`); the full files `p22i6.dta` and `p25i6.dta` are read only by the
+sealed part of that script, which runs only when `holdout_open` is 1.
 
 ## raw/scf/replicate_weights/  (empty: to download)
 
@@ -35,6 +38,14 @@ The replicate-weight files for every wave, needed for Step 1.4.
 `archive/thesis_2026-05/data_shiller_manual/`. The new pipeline must build the series from the raw
 file by code, and extend it to 2024.
 
+## derived/holdout_open.dta
+
+2022 and 2025, whitelist only: identifiers, weight, age, education, race, marital status, children, and the
+controls built from them, for all heads aged 25-75 (no sample rule). Experienced returns for these waves are
+in `derived/experience_lookup.dta`.
+
 ## sealed/
 
-2022 and 2025 variables that reveal participation. See `docs/holdout_disclosure_log.md`.
+2022 and 2025 variables that reveal participation. Empty until Phase 4: the sealed part of the build runs
+only when `holdout_open` is 1, and only `use_sealed` (Stata) or `holdout.load_sealed()` (Python) may load it.
+See `docs/holdout_disclosure_log.md`.

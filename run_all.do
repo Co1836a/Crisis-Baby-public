@@ -13,6 +13,7 @@ if _rc {
 }
 do "$root/config/config.do"
 do "$root/code/lib/rubin.do"
+do "$root/code/lib/holdout.do"
 
 capture log close _all
 log using "$root/output/logs/run_all.log", replace text name(master)
@@ -21,13 +22,16 @@ display "Settings: vintage=$extract_vintage educ=$educ_coding deflation=$deflati
 
 timer clear
 local step = 0
-foreach script in 01_build/01_returns 01_build/02_clean_scf 01_build/03_experience 02_analysis/01_gate0_participation {
+foreach script in 01_build/01_returns 01_build/02_clean_scf 01_build/03_experience 01_build/04_holdout_waves ///
+               02_analysis/01_gate0_participation {
     local ++step
     display _newline "=== `script' ==="
     timer on `step'
     do "$root/code/`script'.do"
     timer off `step'
 }
+display _newline "=== tests/stata/test_seal ==="
+do "$root/tests/stata/test_seal.do"
 timer list
 display "Finished $S_DATE $S_TIME"
 log close master

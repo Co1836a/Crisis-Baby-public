@@ -132,6 +132,52 @@ Full table and sources: `docs/scf_codebook_check.md`. 2022 and 2025 from the cod
 | Broader internet measure | institution dealt with online, 1995-2013; online banking (X7593), 2016-2025; computer to manage money (X6497), 2001-2013 | no: the extract's INTERNET switches definition at 2016 |
 | Whitelist demographics, 2022 and 2025 | AGE, EDUC/EDCL, RACE, MARRIED, KIDS | yes, except RACE: reference person's race from 2022, and Middle-Eastern counted as white from 2025 |
 
+## Step 0.8 2022 and 2025: whitelist built, everything else sealed (21 Nov)
+
+`code/01_build/04_holdout_waves.do`, run by `run_all.do`, reads only the whitelist
+(`yy1 y1 wgt age educ edcl race married kids`, set in `config/config.do`) from
+`data/raw/scf/extract_2025usd/rscfp2022.dta` and `rscfp2025.dta` and writes `data/derived/holdout_open.dta`:
+all heads aged 25 to 75, with the controls built from those variables (white, married, kids squared, both
+education codings). 4,038 households in 2022 and 3,826 in 2025, five implicates each. No sample rule is
+applied, because the positive-liquid-asset rule needs a sealed variable.
+
+The sealed part (every other variable the pipeline uses, X3014 and X3822 from the full files, and the sample
+flag) is the program `holdout_sealed_part`. It runs only when `holdout_open` is 1, so until Phase 4 no
+sealed 2022 or 2025 variable is read by anyone, and `data/sealed/` stays empty. This is stricter than
+writing the sealed file now and locking it, and it is what the plan's Phase 4 describes ("it builds the
+sealed covariates"). The code path is tested now: the seal test runs it on 2019, an open wave, and its sample
+flag reproduces the 2019 household count of the main build.
+
+The seal, both languages:
+
+| Where | Guard | Test |
+| --- | --- | --- |
+| Stata | `use_sealed` and `holdout_check_waves` (`code/lib/holdout.do`) stop with error 459 while the flag is off | `tests/stata/test_seal.do`, run at the end of `run_all.do`: PASS |
+| Python | `load_sealed()` and `load_holdout_open()` (`code/lib/holdout.py`) raise `SealedError`; a non-whitelisted column is refused before any file is opened. Python never reads the raw 2022/2025 files | `tests/test_seal.py`: also checks that `holdout_open` is 0, that the open file holds only whitelisted names, and that no other script names the raw 2022/2025 files or `data/sealed/` |
+
+`mechanical_lambda_check.py` now takes 2022 and 2025 ages and weights from `holdout_open.dta`; its Step 0.6
+log is reproduced line for line.
+
+Experienced returns: `data/derived/experience_lookup.dta` now covers all 13 waves (51 lambdas, ages 25-75).
+The Python and Stata versions agree to 1e-12 in every wave. The return series runs to the row labelled 2025
+(January 2024 to January 2025), which is what calendar timing needs for the 2025 wave.
+
+| Wave | Most recent return, thesis timing | Most recent return, calendar timing |
+| --- | --- | --- |
+| 2022 | +16.2% (January 2020 to January 2021) | +13.7% (2021) |
+| 2025 | +19.8% (January 2023 to January 2024) | +22.2% (2024) |
+
+Two facts for the paper: the COVID crash does not appear as a negative year in January-to-January annual
+returns (January 2020 to January 2021 is +16.2%); the 2022 fall (-17.3%, January 2022 to January 2023) is in
+the history of the 2025 wave only, under either timing.
+
+After the change, `run_all.do` still gives 7.991 (1.689), 8.985 (2.199) and 3.410 (2.538) under the thesis
+settings; `output/tables/gate0_comparison.csv` is unchanged to every digit. Whole run: 54 seconds.
+
+Not done here: the 2022 and 2025 replicate-weight files (with the rest, Step 1.4). Labour-force status,
+self-employment, DB coverage and risk tolerance are controls but are not on the whitelist, so they stay sealed;
+the plan's 2019 stand-ins (Step 1.9) do not need them.
+
 ## Data vintage check (20 Nov)
 
 2025-dollar extracts against the 2022-dollar extracts used in the thesis, 1989-2019, all 11 waves:
