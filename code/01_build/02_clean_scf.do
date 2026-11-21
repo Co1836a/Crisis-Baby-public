@@ -3,7 +3,8 @@
 *      data/raw/scf/full/pYYi6.dta            full public file, for X3014 (risk) and X3822 (stock funds)
 *      data/derived/returns_annual.dta        January CPI, used only by the thesis deflation
 * Out: data/derived/scf_households.dta
-* Switches: extract_vintage, deflation. Both education codings are kept; the analysis chooses.
+* Switches: extract_vintage, deflation, retirement_equity. Both education codings are kept and risk
+*           tolerance is kept as asked (X3014); the analysis chooses the coding and the scale.
 set varabbrev off
 
 
@@ -40,29 +41,37 @@ foreach y of global waves {
     merge m:1 year using `cpi', keep(match) nogenerate
 
     * --- dollar amounts
-    if "$deflation" == "thesis" {
-        * Thesis: treats the extract as nominal and deflates it again to 2019 with Shiller's CPI.
-        local f = `cpi_base'/cpi[1]
-        gen double real_income        = income   * `f'
-        gen double real_networth      = networth * `f'
-        gen double real_liq           = liq      * `f'
-        gen double real_fin           = fin      * `f'
-        gen double real_total_equity  = equity   * `f'
-        gen double real_taxable_equity = stocks * `f' + x3822 * `f'
-        gen double real_retirement_equity = max(real_total_equity - real_taxable_equity, 0)
-    }
-    else if "$deflation" == "single" {
-        * The extract is already in constant dollars; the Fed's own components are used throughout.
-        gen double real_income        = income
-        gen double real_networth      = networth
-        gen double real_liq           = liq
-        gen double real_fin           = fin
-        gen double real_total_equity  = equity
-        gen double real_taxable_equity = stocks + stmutf
-        gen double real_retirement_equity = reteq
-    }
+    * d: the thesis deflator, January CPI of 2019 over January CPI of the survey year (Shiller).
+    * f: what the extract amounts are multiplied by. The extract is already in constant dollars, so the
+    *    thesis deflation applies d a second time; single deflation leaves the extract as it is.
+    local d = `cpi_base'/cpi[1]
+    if      "$deflation" == "thesis" local f "`d'"
+    else if "$deflation" == "single" local f "1"
     else {
         display as error "deflation must be thesis or single"
+        exit 198
+    }
+    gen double real_income        = income   * `f'
+    gen double real_networth      = networth * `f'
+    gen double real_liq           = liq      * `f'
+    gen double real_fin           = fin      * `f'
+    gen double real_total_equity  = equity   * `f'
+
+    * --- taxable and retirement equity
+    if "$retirement_equity" == "thesis" {
+        * Thesis: stock mutual funds from the full file (X3822, nominal, times d), and retirement equity
+        * as what is left of total equity. Under single deflation the units are still mixed (extract
+        * dollars and 2019 dollars); the reteq setting is what removes the problem.
+        gen double real_taxable_equity    = stocks * `f' + x3822 * `d'
+        gen double real_retirement_equity = max(real_total_equity - real_taxable_equity, 0)
+    }
+    else if "$retirement_equity" == "reteq" {
+        * The Fed's own components: directly held stocks and stock mutual funds; equity in retirement accounts.
+        gen double real_taxable_equity    = (stocks + stmutf) * `f'
+        gen double real_retirement_equity = reteq * `f'
+    }
+    else {
+        display as error "retirement_equity must be thesis or reteq"
         exit 198
     }
     drop cpi

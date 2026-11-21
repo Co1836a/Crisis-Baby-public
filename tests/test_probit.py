@@ -32,7 +32,7 @@ def test_matches_stata_gate0(thesis_cfg):
     stata = pd.read_stata(path)
     index = {row["sample"]: lambda_index(row["lambda"], thesis_cfg) for _, row in stata.iterrows()}
     analysis = load_analysis([f"A_{j}" for j in sorted(set(index.values()))], thesis_cfg["educ_coding"],
-                             path=thesis_cfg["derived"] / "scf_analysis.dta")
+                             derived=thesis_cfg["derived"])
     post = analysis.year >= thesis_cfg["post_start"]
     masks = {"pooled": analysis.year > 0, "pre2008": ~post, "post2008": post}
     for _, row in stata.iterrows():

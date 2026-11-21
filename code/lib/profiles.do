@@ -38,6 +38,7 @@ program define use_profile
         capture mkdir "$derived"
     }
     global profile "`name'"
-    display as text "Profile `name': vintage=$extract_vintage educ=$educ_coding deflation=$deflation timing=$return_timing"
+    display as text "Profile `name': vintage=$extract_vintage educ=$educ_coding deflation=$deflation " ///
+        "risk=$risk_scale retirement=$retirement_equity timing=$return_timing"
     display as text "Derived files: $derived"
 end

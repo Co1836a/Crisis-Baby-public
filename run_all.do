@@ -1,7 +1,13 @@
 * Runs the Stata part of the project from raw data to tables.
-* Usage, from Stata:   cd "<project folder>"   then   do run_all.do
-* Builds the data under the settings in config/config.do (data/derived/), then runs the tests:
-* Gate 0 (the thesis profile still reproduces thesis Tables 2 and 3) and the holdout seal.
+* Usage, from Stata:   cd "<project folder>"   then
+*     do run_all.do           builds the data under the settings in config/config.do (data/derived/), then runs
+*                             the tests: lambda by value, Gate 0 (the thesis profile still reproduces thesis
+*                             Tables 2 and 3) and the holdout seal. Log: output/logs/run_all.log
+*     do run_all.do bridge    the same, and then the bridge table: rebuilds and re-estimates every step in
+*                             bridge_run (config/config.do). Log of that part: output/logs/run_bridge.log
+* Or double-click run_stata.bat / run_stata_bridge.bat.
+args mode
+if "`mode'" == "" local mode "main"
 version 19
 clear all
 set more off
@@ -16,6 +22,11 @@ if _rc {
 do "$root/config/config.do"
 foreach lib in rubin holdout lambda profiles {
     do "$root/code/lib/`lib'.do"
+}
+
+if !inlist("`mode'", "main", "bridge") {
+    display as error "run_all.do takes no argument, or the word bridge"
+    exit 198
 }
 
 capture log close _all
@@ -49,3 +60,12 @@ do "$root/tests/stata/test_seal.do"
 timer list
 display "Finished $S_DATE $S_TIME"
 log close master
+
+* Bridge table: only on request, and only after the build and the tests above have passed.
+if "`mode'" == "bridge" {
+    log using "$root/output/logs/run_bridge.log", replace text name(master)
+    display "Started $S_DATE $S_TIME | Stata `c(stata_version)' `c(edition_real)' | bridge steps: $bridge_run"
+    do "$root/code/02_analysis/02_bridge.do"
+    display "Finished $S_DATE $S_TIME"
+    log close master
+}

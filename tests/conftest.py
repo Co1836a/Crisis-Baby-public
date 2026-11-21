@@ -28,11 +28,11 @@ def thesis_cfg():
 
 @pytest.fixture(scope="session")
 def analysis(cfg):
-    path = cfg["derived"] / "scf_analysis.dta"
+    path = cfg["derived"] / "scf_households.dta"
     if not path.exists():
-        pytest.skip("data/derived/scf_analysis.dta not built; run run_all.do")
+        pytest.skip("data/derived/scf_households.dta not built; run run_all.do")
     from analysis_data import load_analysis
-    return load_analysis([f"A_{j}" for j in range(cfg["lambda_n"])], cfg["educ_coding"], path=path)
+    return load_analysis([f"A_{j}" for j in range(cfg["lambda_n"])], cfg["educ_coding"], derived=cfg["derived"])
 
 
 @pytest.fixture(scope="session")

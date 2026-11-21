@@ -28,7 +28,7 @@ if __name__ == "__main__":
     cfg = load_profile("thesis")          # the LR of the thesis is a statement about the thesis settings
     lams = sorted({0.6, 1.0, 1.2, 0.0})
     df = load_analysis([f"A_{lambda_index(l, cfg)}" for l in lams], cfg["educ_coding"],
-                       path=cfg["derived"] / "scf_analysis.dta")
+                       derived=cfg["derived"])
     d1 = df[df.implicate == 1]
 
     def loglik(mask, lam, weighted):

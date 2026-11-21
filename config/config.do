@@ -6,6 +6,8 @@ global waves            "1989 1992 1995 1998 2001 2004 2007 2010 2013 2016 2019"
 global extract_vintage  "extract_2022usd"
 global educ_coding      "thesis"
 global deflation        "thesis"
+global risk_scale       "thesis"
+global retirement_equity "thesis"
 global return_timing    "thesis"
 
 global age_min      25
@@ -23,6 +25,9 @@ global post_start   2010
 global thesis_lambda_pooled  1.0
 global thesis_lambda_pre     1.2
 global thesis_lambda_post    0.0
+global thesis_lambda_share   0.0
+global thesis_lambda_risk    1.5
+global thesis_lambda_account 1.0
 
 global base_seed    20261121
 
@@ -38,12 +43,27 @@ global holdout_whitelist "yy1 y1 wgt age educ edcl race married kids"
 * built into data/derived/profiles/<name>/, so it never overwrites the main build in data/derived/.
 * profile_thesis is the May 2026 thesis, errors included. tests/stata/test_gate0.do rebuilds it at the end
 * of every run of run_all.do and checks thesis Tables 2 and 3 (Gate 0); set check_gate0 to 0 to skip it.
-global profile_switches "extract_vintage educ_coding deflation return_timing"
-global profile_thesis   "extract_vintage=extract_2022usd educ_coding=thesis deflation=thesis return_timing=thesis"
+global profile_switches "extract_vintage educ_coding deflation risk_scale retirement_equity return_timing"
+global profile_thesis    "extract_vintage=extract_2022usd educ_coding=thesis    deflation=thesis risk_scale=thesis    retirement_equity=thesis return_timing=thesis"
 global check_gate0      1
 
+* Bridge from the thesis to the corrected specification (decision 37; docs/bridge_table.md). Each step
+* changes exactly one switch of the step before it (tests/test_config.py checks this). bridge_steps is the
+* order of the rows; bridge_run lists the steps that "do run_all.do bridge" rebuilds and re-estimates
+* (all of them unless only some need a rerun).
+global bridge_steps "thesis educ deflation risk reteq timing vintage"
+global profile_educ      "extract_vintage=extract_2022usd educ_coding=corrected deflation=thesis risk_scale=thesis    retirement_equity=thesis return_timing=thesis"
+global profile_deflation "extract_vintage=extract_2022usd educ_coding=corrected deflation=single risk_scale=thesis    retirement_equity=thesis return_timing=thesis"
+global profile_risk      "extract_vintage=extract_2022usd educ_coding=corrected deflation=single risk_scale=corrected retirement_equity=thesis return_timing=thesis"
+global profile_reteq     "extract_vintage=extract_2022usd educ_coding=corrected deflation=single risk_scale=corrected retirement_equity=reteq  return_timing=thesis"
+global profile_timing    "extract_vintage=extract_2022usd educ_coding=corrected deflation=single risk_scale=corrected retirement_equity=reteq  return_timing=calendar"
+global profile_vintage   "extract_vintage=extract_2025usd educ_coding=corrected deflation=single risk_scale=corrected retirement_equity=reteq  return_timing=calendar"
+global bridge_run   "thesis educ deflation risk reteq timing vintage"
+
 * Allowed values
-*   extract_vintage   extract_2022usd (thesis) | extract_2025usd
-*   educ_coding       thesis (educ==12/13/14)  | corrected (edcl)
-*   deflation         thesis (extract dollars deflated a second time) | single
-*   return_timing     thesis (histories end in January of the year before the survey) | calendar
+*   extract_vintage    extract_2022usd (thesis) | extract_2025usd
+*   educ_coding        thesis (educ==12/13/14)  | corrected (edcl)
+*   deflation          thesis (extract dollars deflated a second time) | single
+*   risk_scale         thesis (X3014 as asked: 1 substantial risk ... 4 no risk) | corrected (reversed: 4 = most tolerant)
+*   retirement_equity  thesis (total equity minus stocks minus X3822) | reteq (the Fed's RETEQ; taxable = STOCKS + STMUTF)
+*   return_timing      thesis (histories end in January of the year before the survey) | calendar

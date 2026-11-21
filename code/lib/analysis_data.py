@@ -1,4 +1,9 @@
-"""Load the Stata-built analysis file and build the thesis design matrix.
+"""Load the Stata-built household file with experienced returns, and build the thesis design matrix.
+
+load_analysis() reads scf_households.dta and merges the experienced-return columns it is asked for from
+experience_lookup.dta (year x age), both from one derived folder (data/derived/ for the main build,
+data/derived/profiles/<name>/ for a profile). The result is the same table as Stata's scf_analysis.dta,
+without reading that 0.3 GB file.
 
 The design is the thesis participation probit (code/02_analysis/01_gate0_participation.do):
   A(lambda), log income and its square, year x log liquid assets and year x its square, age dummies
@@ -17,7 +22,7 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
-ANALYSIS = ROOT / "data" / "derived" / "scf_analysis.dta"
+DERIVED = ROOT / "data" / "derived"
 
 BASE_COLUMNS = ["y1", "yy1", "wgt", "year", "age", "stock_participation", "log_income", "log_liq",
                 "married_d", "kids", "kids_sq", "race_white", "retired", "self_employed",
@@ -25,10 +30,17 @@ BASE_COLUMNS = ["y1", "yy1", "wgt", "year", "age", "stock_participation", "log_i
 EDUC = ["hs", "somecol", "college"]
 
 
-def load_analysis(a_columns, educ_coding, path=ANALYSIS):
-    """Rows of scf_analysis.dta with the base columns, the chosen education coding and A columns."""
+def load_analysis(a_columns, educ_coding, derived=DERIVED, extra=()):
+    """Household rows with the base columns, the chosen education coding, `extra` household columns
+    and the experienced-return columns `a_columns` (A_j, Apos_j, Aneg_j), sorted by year and y1."""
+    derived = Path(derived)
     educ_cols = [f"educ_{e}_{educ_coding}" for e in EDUC]
-    df = pd.read_stata(path, columns=BASE_COLUMNS + educ_cols + list(a_columns), convert_categoricals=False)
+    df = pd.read_stata(derived / "scf_households.dta", columns=BASE_COLUMNS + educ_cols + list(extra),
+                       convert_categoricals=False)
+    lookup = pd.read_stata(derived / "experience_lookup.dta", columns=["year", "age"] + list(a_columns))
+    df = df.merge(lookup, on=["year", "age"], how="left", validate="many_to_one")
+    if df[list(a_columns)].isna().any().any():
+        raise ValueError("experience_lookup.dta does not cover every year and age of the household file")
     df = df.rename(columns={f"educ_{e}_{educ_coding}": f"educ_{e}" for e in EDUC})
     df["implicate"] = (df.y1 % 10).astype(int)
     return df.sort_values(["year", "y1"]).reset_index(drop=True)
