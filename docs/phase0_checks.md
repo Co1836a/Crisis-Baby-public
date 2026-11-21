@@ -2,6 +2,29 @@
 
 Results of the Phase 0 steps that are checks, not code. Scripts are in `code/00_audit/`, logs in `output/logs/`.
 
+## Step 0.2 Rebuilt pipeline and Gate 0 (21 Nov)
+
+`do run_all.do`, thesis settings, StataNow 19.5 SE, 29 seconds from raw files to the comparison.
+
+| Sample | Lambda | Rebuilt beta (se) | Thesis | N, implicate 1 | Log-likelihood, implicate 1 |
+| --- | --- | --- | --- | --- | --- |
+| Pooled | 1.0 | 7.991 (1.689) | 7.991 (1.689) | 44,473 | -78,378,424 |
+| Pre-2008 | 1.2 | 8.985 (2.199) | 8.985 (2.199) | 23,686 | -48,335,999 |
+| Post-2008 | 0.0 | 3.410 (2.538) | 3.410 (2.538) | 20,787 | -29,693,305 |
+
+The rebuilt analysis file has the same 222,368 household-implicate rows as the thesis file. Every variable
+compared agrees to float rounding (the thesis file is stored in single precision); the education dummies
+agree under the corrected coding, and the thesis coding is what reproduces the tables. Three independent
+routes now give the same numbers: the thesis logs, the Python probit on the thesis data, and Stata from raw data.
+
+Not rebuilt yet: thesis Tables 1 and 4 to 10 and the figures. Table 11 cannot be reproduced exactly (decision 10).
+
+## Step 0.3 Timing so far (21 Nov)
+
+Stata SE uses one core: 1.4 seconds per weighted probit with robust errors (97 regressors, 44,473
+households). The hand-written Python probit takes 0.18 seconds from a cold start on a two-core machine.
+Still to do: warm starts along the lambda grid, the weight-based bootstrap, and the budget table.
+
 ## Step 0.4 Weight scale (answered 19 Nov; Stata confirmation pending)
 
 The thesis LR of 162.01 is unweighted, on implicate 1, with the pooled model at lambda 0.6. Table 10 is on

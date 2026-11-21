@@ -5,8 +5,16 @@ since the 2000s, and why? Survey of Consumer Finances, 1989-2025. The project st
 from an undergraduate thesis (May 2026) that replicated and extended Malmendier and
 Nagel (2011), and rebuilds it into a paper and a replication package.
 
-Status: Phase 0 (set up and check) of the plan in `docs/`. Nothing in `code/01_build`
-onward exists yet; the only code so far is the audit script in `code/00_audit`.
+Status: Phase 0. `run_all.do` rebuilds the data from the raw files and reproduces the experience
+coefficients of thesis Tables 2 and 3 to three decimals (Gate 0, 21 November 2026). The settings in
+`config/config.do` are still the thesis settings, errors included; Phase 1 switches them one at a time.
+
+## How to run
+
+In Stata (StataNow 19.5): `cd` to this folder, then `do run_all.do`. About 30 seconds. The log is
+`output/logs/run_all.log` and the comparison with the thesis is `output/tables/gate0_comparison.csv`.
+Stata builds the data and the main tables; Python (`code/00_audit`, later `code/02_analysis`) does the
+grid searches, bootstraps and simulations and reads the same `config/config.do`.
 
 ## Layout
 
@@ -17,7 +25,7 @@ onward exists yet; the only code so far is the audit script in `code/00_audit`.
 | `code/01_build/` | Clean the SCF, build experienced returns and exposure measures | yes |
 | `code/02_analysis/` | Estimation, tests, bootstrap, simulation | yes |
 | `code/03_output/` | Tables, figures, numbers quoted in the text | yes |
-| `code/lib/` | Reusable functions | yes |
+| `code/lib/` | Reusable functions: `rubin.do`, `config.py` | yes |
 | `tests/` | Known-truth tests | yes |
 | `data/raw/` | Downloads, never edited. See `data/README.md` | no |
 | `data/derived/` | Built by code only | no |
