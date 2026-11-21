@@ -25,15 +25,15 @@ grid searches, bootstraps and simulations and reads the same `config/config.do`.
 
 | Folder | Contents | In git? |
 | --- | --- | --- |
-| `config/` | One file with every parameter: lambda grid, sample years, seeds, draws, cores, `holdout_open` | yes |
+| `config/` | `config.do`: every parameter (lambda grid, sample years, seeds, draws, switches, profiles, `holdout_open`). `thesis_targets.csv`: the thesis numbers that the first bridge row must match | yes |
 | `code/00_audit/` | Checks on the thesis numbers (Python, no Stata needed) | yes |
 | `code/01_build/` | Clean the SCF, build experienced returns and exposure measures | yes |
 | `code/02_analysis/` | Estimation, tests, bootstrap, simulation | yes |
 | `code/03_output/` | Tables, figures, numbers quoted in the text | yes |
-| `code/lib/` | Reusable functions: `rubin.do`, `config.py` | yes |
+| `code/lib/` | Reusable functions, Stata (`rubin.do`, `lambda.do`, `profiles.do`, `holdout.do`) and Python (probit, grid search, bootstrap, Rubin, config) | yes |
 | `tests/` | Known-truth tests: `python -m pytest tests`; the Stata seal test runs inside `run_all.do` | yes |
 | `data/raw/` | Downloads, never edited. See `data/README.md` | no |
-| `data/derived/` | Built by code only | no |
+| `data/derived/` | Built by code only. `profiles/<name>/` holds the same build under a named profile (the thesis settings, the bridge steps) | no |
 | `data/sealed/` | 2022 and 2025 outcome and asset variables. Empty until Phase 4: built only when `holdout_open` is 1 | no |
 | `output/` | `tables/`, `figures/`, `numbers/`, `logs/`, all written by code | yes |
 | `paper/` | Paper source; reads `output/` | yes |
