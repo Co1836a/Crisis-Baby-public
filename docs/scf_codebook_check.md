@@ -3,7 +3,7 @@
 Which variables exist, in which waves, and whether they mean the same thing throughout.
 
 Sources. 1989-2019: variable labels of the full public files in `data/raw/scf/full/` and of the summary
-extracts (`code/00_audit/` was not needed; the labels were read with pandas, header only). 2022 and 2025:
+extracts (labels only, read from the file headers). 2022 and 2025:
 the Fed's codebooks only (`codebk2022.txt`, `codebk2025.txt`: question text and codes, no statistics), the
 2022 change list (`2022_scf_changes.txt`), the 2025 new-question document (`2025_scf_changes.pdf`) and the
 current SAS program that defines the extract variables (`bulletin.macro.txt`). No 2022 or 2025 data were read.
@@ -13,8 +13,8 @@ The codebooks are about 2.8 million characters each and were read in the section
 
 | Item | Variable(s) | Waves | Same meaning throughout? | Use |
 | --- | --- | --- | --- | --- |
-| Replicate weights | X42001 file per wave | all | yes (999 replicates; see the SE documentation) | Step 1.4; files still to download |
-| In a plan on the current job | X4135 (respondent), X4735 (spouse) | 1989-2025 | yes: "Aside from IRA or Keogh plans, are you included in any pension, retirement or tax-deferred savings plan connected with this job?" | eligibility = in a plan or eligible |
+| Replicate weights | X42001 file per wave | all | 999 replicates per the Fed's SE documentation (plan Step 0.7); to check when downloaded | Step 1.4; files still to download |
+| In a plan on the current job | X4135 (respondent), X4735 (spouse) | 1989-2025 | yes: the same label in every file 1989-2019, and in 2022 and 2025 the question asks, aside from IRA or Keogh plans, whether the person is included in any pension, retirement or tax-deferred savings plan on this job (paraphrased) | eligibility = in a plan or eligible |
 | Employer offers a plan | X4136, X4736 | 1989-2025 | yes; asked only if not in a plan (X4135 not 1) | |
 | Eligible for the employer's plan | X4137, X4737; will be eligible X4138, X4738 | 1989-2025 | yes, same skip pattern | Step 1.5 control; Step 5.1 default exposure |
 | Eligible for another plan, not participating | X11260, X11560 | 2004-2025 (2022: not in the added or removed lists; text read in 2025) | yes | finer eligibility from 2004 only |
@@ -35,7 +35,7 @@ The codebooks are about 2.8 million characters each and were read in the section
 | --- | --- | --- |
 | AGE | X14, all years | yes |
 | EDUC, EDCL | EDUC = X5931 from 2016 (built from X5901 before); EDCL from EDUC | yes from 2016; EDCL counts EDUC 12-15 as a degree from 2016 (12-14 before). The thesis coding (`educ == 12/13/14`) means something different again; see the audit |
-| RACE | X6809 | **no, twice.** From 2022 the Fed swaps in the reference person's race when the respondent is the spouse (before, the respondent's own race). From 2025 the new Middle-Eastern code 7 is counted as white non-Hispanic, and the separate Hispanic questions (X7004, X7404) are removed. `race_white` therefore shifts slightly in 2025 |
+| RACE | X6809 | **no, twice.** From 2022 the spouse's race is asked too (X8049-X8054), and the macro replaces the respondent's race with the spouse's answers when X8000 = 1, so RACE need not be the respondent's own answer (the meaning of X8000 is to check in the codebook). From 2025 the new Middle-Eastern code 7 is counted as white non-Hispanic, and the separate Hispanic questions (X7004, X7404) are removed. `race_white` therefore shifts slightly in 2025 |
 | MARRIED | X8023 in (1, 2), all years | yes |
 | KIDS | household listing, all years | yes |
 | WGT, Y1, YY1 | | yes |

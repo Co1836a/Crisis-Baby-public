@@ -136,7 +136,7 @@ Full table and sources: `docs/scf_codebook_check.md`. 2022 and 2025 from the cod
 | Automatic enrolment | no question in any wave | Plan B: eligibility x hired after 2006 |
 | Internet for saving and investment decisions | code 5 in X7112-X7121, X6865-X6868; extract IINTERNET from 1998 | yes, 1998-2025 |
 | Broader internet measure | institution dealt with online, 1995-2013; online banking (X7593), 2016-2025; computer to manage money (X6497), 2001-2013 | no: the extract's INTERNET switches definition at 2016 |
-| Whitelist demographics, 2022 and 2025 | AGE, EDUC/EDCL, RACE, MARRIED, KIDS | yes, except RACE: reference person's race from 2022, and Middle-Eastern counted as white from 2025 |
+| Whitelist demographics, 2022 and 2025 | AGE, EDUC/EDCL, RACE, MARRIED, KIDS | yes, except RACE: from 2022 the spouse's answers replace the respondent's when X8000 = 1, and from 2025 Middle-Eastern counts as white |
 
 ## Step 0.8 2022 and 2025: whitelist built, everything else sealed (21 Nov)
 
