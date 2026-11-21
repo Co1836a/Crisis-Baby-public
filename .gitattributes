@@ -11,3 +11,4 @@
 
 # The thesis archive is a record: store it byte-for-byte.
 archive/** -text
+*.bat text eol=crlf
