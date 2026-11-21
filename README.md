@@ -13,8 +13,11 @@ built from a whitelist only and the rest is sealed until Phase 4. The settings i
 ## How to run
 
 Double-click `run_stata.bat` (runs Stata in the background, no window), or in Stata (StataNow 19.5): `cd` to
-this folder, then `do run_all.do`. About one minute. The log is
-`output/logs/run_all.log` and the comparison with the thesis is `output/tables/gate0_comparison.csv`.
+this folder, then `do run_all.do`. About two minutes. The log is `output/logs/run_all.log`.
+`run_all.do` builds the data under the settings in `config/config.do` (into `data/derived/`) and then runs
+the tests. One of them is Gate 0: it rebuilds the data under the thesis settings (`profile_thesis`, into
+`data/derived/profiles/thesis/`) and checks that thesis Tables 2 and 3 still come out to three decimals
+(`output/tables/gate0_comparison.csv`). So the thesis can always be reproduced, whatever the main settings are.
 Stata builds the data and the main tables; Python (`code/00_audit`, later `code/02_analysis`) does the
 grid searches, bootstraps and simulations and reads the same `config/config.do`.
 

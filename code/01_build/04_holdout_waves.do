@@ -66,7 +66,7 @@ sort year y1
 isid year y1
 label data "2022/2025 whitelist, heads aged $age_min-$age_max, no sample rule; vintage $holdout_vintage"
 compress
-save "$root/data/derived/holdout_open.dta", replace
+save "$derived/holdout_open.dta", replace
 tabulate year implicate
 
 * --- sealed part: only in Phase 4

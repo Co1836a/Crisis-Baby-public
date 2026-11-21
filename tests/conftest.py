@@ -9,23 +9,30 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "code" / "lib"))
 
-from config import load_config  # noqa: E402
+from config import load_profile  # noqa: E402
 
 DERIVED = ROOT / "data" / "derived"
 
 
 @pytest.fixture(scope="session")
 def cfg():
-    return load_config()
+    """The settings in config/config.do (the main build, data/derived/)."""
+    return load_profile("main")
+
+
+@pytest.fixture(scope="session")
+def thesis_cfg():
+    """The thesis profile (data/derived/profiles/thesis/), rebuilt by the Gate 0 test in run_all.do."""
+    return load_profile("thesis")
 
 
 @pytest.fixture(scope="session")
 def analysis(cfg):
-    path = DERIVED / "scf_analysis.dta"
+    path = cfg["derived"] / "scf_analysis.dta"
     if not path.exists():
         pytest.skip("data/derived/scf_analysis.dta not built; run run_all.do")
     from analysis_data import load_analysis
-    return load_analysis([f"A_{j}" for j in range(cfg["lambda_n"])], cfg["educ_coding"])
+    return load_analysis([f"A_{j}" for j in range(cfg["lambda_n"])], cfg["educ_coding"], path=path)
 
 
 @pytest.fixture(scope="session")

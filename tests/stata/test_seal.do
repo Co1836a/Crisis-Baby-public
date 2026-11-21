@@ -22,7 +22,7 @@ if "`saved_open'" != "1" {
 }
 
 * 4. The open file: whitelisted and derived variables only, holdout waves only, ages in range
-use "$root/data/derived/holdout_open.dta", clear
+use "$derived/holdout_open.dta", clear
 unab present : _all
 local allowed $holdout_whitelist year implicate race_white married_d kids_sq            ///
               educ_hs_thesis educ_somecol_thesis educ_college_thesis                     ///
@@ -46,7 +46,7 @@ confirm variable lf occat1 income networth liq fin equity stocks stmutf reteq th
 merge 1:1 yy1 y1 using `ages', assert(match) nogenerate
 quietly count if in_sample == 1 & inrange(age, $age_min, $age_max)
 local n_rehearsal = r(N)
-use year using "$root/data/derived/scf_households.dta", clear
+use year using "$derived/scf_households.dta", clear
 quietly count if year == 2019
 assert r(N) == `n_rehearsal'
 

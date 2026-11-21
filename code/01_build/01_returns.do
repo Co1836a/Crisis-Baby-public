@@ -4,6 +4,7 @@
 *        real_return  January of year-1 to January of year (so the row labelled y is calendar year y-1)
 *        ret_pos, ret_neg  the same return split into gains and losses
 *        cpi          January CPI
+set varabbrev off
 
 import excel using "$root/data/raw/shiller/Shiller.xls", sheet("Data") cellrange(A9) clear
 keep A E J
@@ -28,4 +29,4 @@ keep year cpi real_return ret_pos ret_neg
 label variable real_return "Real total return, January of year-1 to January of year"
 label variable cpi         "CPI, January"
 compress
-save "$root/data/derived/returns_annual.dta", replace
+save "$derived/returns_annual.dta", replace

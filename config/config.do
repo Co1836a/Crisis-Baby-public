@@ -15,6 +15,15 @@ global lambda_min   0
 global lambda_step  0.1
 global lambda_n     51
 
+* First wave of the "post-2008" subsample; earlier waves are "pre-2008".
+global post_start   2010
+
+* Lambda values of the thesis (May 2026: grid search on implicate 1, grid 0 to 5). Scripts pick the
+* experienced-return column by these values (lambda_index), never by its position on the grid.
+global thesis_lambda_pooled  1.0
+global thesis_lambda_pre     1.2
+global thesis_lambda_post    0.0
+
 global base_seed    20261121
 
 * Holdout (plan Step 0.8 and Phase 4). While holdout_open is 0, only the whitelist of these waves is built
@@ -24,6 +33,14 @@ global holdout_open     0
 global holdout_waves    "2022 2025"
 global holdout_vintage  "extract_2025usd"
 global holdout_whitelist "yy1 y1 wgt age educ edcl race married kids"
+
+* Profiles: named sets of the switches above, applied by use_profile (code/lib/profiles.do). A profile is
+* built into data/derived/profiles/<name>/, so it never overwrites the main build in data/derived/.
+* profile_thesis is the May 2026 thesis, errors included. tests/stata/test_gate0.do rebuilds it at the end
+* of every run of run_all.do and checks thesis Tables 2 and 3 (Gate 0); set check_gate0 to 0 to skip it.
+global profile_switches "extract_vintage educ_coding deflation return_timing"
+global profile_thesis   "extract_vintage=extract_2022usd educ_coding=thesis deflation=thesis return_timing=thesis"
+global check_gate0      1
 
 * Allowed values
 *   extract_vintage   extract_2022usd (thesis) | extract_2025usd

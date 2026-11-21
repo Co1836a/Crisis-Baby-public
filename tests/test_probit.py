@@ -7,7 +7,6 @@ from analysis_data import normalise_weights, thesis_design
 from experience import lambda_grid, lambda_index
 from probit import fit_probit
 from rubin import rubin_scalar
-from conftest import DERIVED
 
 
 def test_matches_statsmodels_on_simulated_data(cfg):
@@ -24,15 +23,20 @@ def test_matches_statsmodels_on_simulated_data(cfg):
     assert ours.loglik == pytest.approx(glm.llf, abs=1e-6)
 
 
-def test_matches_stata_gate0(cfg, analysis):
-    """Same numbers as Stata's probit [pw=wgt], vce(robust) on the rebuilt data (gate0_results.dta)."""
-    path = DERIVED / "gate0_results.dta"
+def test_matches_stata_gate0(thesis_cfg):
+    """Same numbers as Stata's probit [pw=wgt], vce(robust) on the thesis profile (gate0_results.dta)."""
+    from analysis_data import load_analysis
+    path = thesis_cfg["derived"] / "gate0_results.dta"
     if not path.exists():
-        pytest.skip("gate0_results.dta not built")
+        pytest.skip("profiles/thesis/gate0_results.dta not built; run run_all.do")
     stata = pd.read_stata(path)
-    masks = {"pooled": analysis.year > 0, "pre2008": analysis.year <= 2007, "post2008": analysis.year >= 2010}
+    index = {row["sample"]: lambda_index(row["lambda"], thesis_cfg) for _, row in stata.iterrows()}
+    analysis = load_analysis([f"A_{j}" for j in sorted(set(index.values()))], thesis_cfg["educ_coding"],
+                             path=thesis_cfg["derived"] / "scf_analysis.dta")
+    post = analysis.year >= thesis_cfg["post_start"]
+    masks = {"pooled": analysis.year > 0, "pre2008": ~post, "post2008": post}
     for _, row in stata.iterrows():
-        j = lambda_index(row["lambda"], cfg)
+        j = index[row["sample"]]
         b, v = [], []
         for m in range(1, 6):
             d = analysis[(analysis.implicate == m) & masks[row["sample"]]]

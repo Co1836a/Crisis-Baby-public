@@ -30,12 +30,12 @@ import pandas as pd                                                   # noqa: E4
 
 from analysis_data import load_analysis, normalise_weights, thesis_design   # noqa: E402
 from bootstrap import Households, household_counts, row_counts, run_draws   # noqa: E402
-from config import load_config                                       # noqa: E402
+from config import load_profile                                      # noqa: E402
 from experience import lambda_index                                  # noqa: E402
 from lambda_grid import profile_lambda                               # noqa: E402
 from probit import fit_probit                                        # noqa: E402
 
-CFG = load_config()
+CFG = load_profile("thesis")              # timings are for the thesis specification
 L = CFG["lambda_n"]
 A_COLS = [f"A_{j}" for j in range(L)]
 DATA = {}
@@ -91,7 +91,7 @@ if __name__ == "__main__":
     print(f"Step 0.3 timing, {time.strftime('%d %b %Y %H:%M')}. Settings: vintage={CFG['extract_vintage']} "
           f"educ={CFG['educ_coding']} deflation={CFG['deflation']} timing={CFG['return_timing']}")
     print(f"Machine: {os.cpu_count()} cores visible; numpy {np.__version__}; all timings single-threaded.")
-    df, t = timed(load_analysis, A_COLS, CFG["educ_coding"])
+    df, t = timed(load_analysis, A_COLS, CFG["educ_coding"], CFG["derived"] / "scf_analysis.dta")
     w1 = df.implicate == 1
     df["w_norm"] = df.wgt * w1.sum() / df.wgt[w1].sum()       # mean one on the pooled sample, implicate 1
     print(f"Loaded {len(df):,} rows in {t:.1f} s")

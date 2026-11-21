@@ -5,6 +5,7 @@
 * Out: data/derived/experience_lookup.dta   year x age, columns A_j, Apos_j, Aneg_j with lambda = min + j*step,
 *                                            for $waves and the holdout waves $holdout_waves (ages and years only)
 *      data/derived/scf_analysis.dta
+set varabbrev off
 
 if      "$return_timing" == "thesis"   local shift = 0
 else if "$return_timing" == "calendar" local shift = 1
@@ -47,7 +48,7 @@ real matrix experience_table(real matrix R, real rowvector waves, real scalar am
 }
 end
 
-use "$root/data/derived/returns_annual.dta", clear
+use "$derived/returns_annual.dta", clear
 drop if missing(real_return)
 assert year == year[_n-1] + 1 if _n > 1
 
@@ -69,11 +70,11 @@ mata: st_store(., st_addvar("double", tokens(st_local("names"))), out)
 recast int year age
 label data "Experienced returns; lambda_j = $lambda_min + j*$lambda_step; timing: $return_timing"
 isid year age
-save "$root/data/derived/experience_lookup.dta", replace
+save "$derived/experience_lookup.dta", replace
 
-use "$root/data/derived/scf_households.dta", clear
-merge m:1 year age using "$root/data/derived/experience_lookup.dta", keep(master match)
+use "$derived/scf_households.dta", clear
+merge m:1 year age using "$derived/experience_lookup.dta", keep(master match)
 assert _merge == 3
 drop _merge
 sort year y1
-save "$root/data/derived/scf_analysis.dta", replace
+save "$derived/scf_analysis.dta", replace

@@ -4,10 +4,11 @@
 *      data/derived/returns_annual.dta        January CPI, used only by the thesis deflation
 * Out: data/derived/scf_households.dta
 * Switches: extract_vintage, deflation. Both education codings are kept; the analysis chooses.
+set varabbrev off
 
 
 tempfile pooled cpi
-use year cpi using "$root/data/derived/returns_annual.dta", clear
+use year cpi using "$derived/returns_annual.dta", clear
 quietly summarize cpi if year == 2019, meanonly
 local cpi_base = r(mean)
 save `cpi'
@@ -121,4 +122,4 @@ gen double log_liq    = ln(real_liq + 1)
 drop x3014 x3822
 compress
 isid year y1
-save "$root/data/derived/scf_households.dta", replace
+save "$derived/scf_households.dta", replace
