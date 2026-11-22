@@ -22,14 +22,18 @@ should match apart from any Fed revisions.
 ## raw/scf/extract_2025usd/
 
 All waves 1989-2025 from the current Fed page, in 2025 dollars (downloaded 20 Nov 2026). For 1989-2019 these
-are the thesis extracts times 1.0944, same households (`docs/phase0_checks.md`). Used after Gate 0.
+are the thesis extracts times 1.0944, same households (`docs/phase0_checks.md`). The main build reads these
+since 22 Nov 2026 (`docs/bridge_table.md`, step 6); the 2022-dollar files are read only by the thesis profile.
 For 2022 and 2025: never opened by hand. `code/01_build/04_holdout_waves.do` reads only the whitelist
 (`holdout_whitelist` in `config/config.do`); the full files `p22i6.dta` and `p25i6.dta` are read only by the
 sealed part of that script, which runs only when `holdout_open` is 1.
 
-## raw/scf/replicate_weights/  (empty: to download)
+## raw/scf/replicate_weights/
 
-The replicate-weight files for every wave, needed for Step 1.4.
+Replicate-weight files for all 13 waves (downloaded 21 Nov 2026), needed for Step 1.4. Twelve are named
+`pYY_rw1.dta`; the 2001 file is `scf2001rw1s.dta`, as the Fed's archive names it. Each holds the household
+identifier(s), 999 replicate weights (`wt1b1`-`wt1b999`) and 999 multiplicities (`mm1`-`mm999`); names are
+upper-case in some waves, and the 1989 file identifies households by `X1`.
 
 ## raw/shiller/
 

@@ -5,10 +5,12 @@ since the 2000s, and why? Survey of Consumer Finances, 1989-2025. The project st
 from an undergraduate thesis (May 2026) that replicated and extended Malmendier and
 Nagel (2011), and rebuilds it into a paper and a replication package.
 
-Status: Phase 0 closed, Gate 0 met (21 November 2026). `run_all.do` rebuilds the data from the raw files and
-reproduces the experience coefficients of thesis Tables 2 and 3 to three decimals; the 2022 and 2025 waves are
-built from a whitelist only and the rest is sealed until Phase 4. The settings in
-`config/config.do` are still the thesis settings, errors included; Phase 1 switches them one at a time.
+Status: Phase 1 under way (22 November 2026). Phase 0 is closed and Gate 0 is met. The five fixes found in
+the audit and the switch to the 2025-dollar extracts are in place, one commit each; `docs/bridge_table.md` shows
+what each one does to the thesis numbers. `config/config.do` now holds the corrected settings; the thesis
+settings are `profile_thesis`, rebuilt and checked against thesis Tables 2 and 3 at the end of every run.
+The 2022 and 2025 waves are built from a whitelist only and the rest is sealed until Phase 4.
+Next: plan Steps 1.1 to 1.9.
 
 ## How to run
 
@@ -18,6 +20,9 @@ this folder, then `do run_all.do`. About two minutes. The log is `output/logs/ru
 the tests. One of them is Gate 0: it rebuilds the data under the thesis settings (`profile_thesis`, into
 `data/derived/profiles/thesis/`) and checks that thesis Tables 2 and 3 still come out to three decimals
 (`output/tables/gate0_comparison.csv`). So the thesis can always be reproduced, whatever the main settings are.
+`run_stata_bridge.bat` (`do run_all.do bridge`) does the same and then rebuilds the bridge table: seven
+profiles from the thesis to the corrected settings, 16 minutes. Afterwards, in Python:
+`python code/02_analysis/03_bridge_table.py lambda <steps>` and `... table`.
 Stata builds the data and the main tables; Python (`code/00_audit`, later `code/02_analysis`) does the
 grid searches, bootstraps and simulations and reads the same `config/config.do`.
 
