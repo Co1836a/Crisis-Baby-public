@@ -40,7 +40,7 @@ instead of bachelor's, master's and doctorate (EDUC 12, 13, 14).
 
 Every experience coefficient rises a little and the pattern is unchanged; these are the numbers the audit
 previewed. Taxable and retirement coefficients rise by 0.4 to 0.7; risk tolerance goes from -1.328 to -1.451
-(still on the reversed scale); risky share does not move. On implicate 1 the pooled lambda becomes 0.9.
+(still on the question as asked); risky share does not move. On implicate 1 the pooled lambda becomes 0.9.
 
 ## Step 2. Single deflation
 
