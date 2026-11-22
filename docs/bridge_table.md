@@ -128,3 +128,19 @@ This is the fix that matters. Three things change:
    the thesis timing). Thesis Table 8 cannot be carried over with lambda fixed at 1.0.
 
 Risk tolerance: 1.372 (1.032) to 1.582 (1.192).
+
+## Step 6. 2025-dollar extracts
+
+Switch: `extract_vintage = extract_2025usd` (step (c) of decision 6). The Fed now serves every extract in 2025
+dollars: the same households, every dollar amount multiplied by 1.0944.
+
+| | Pooled, lambda 1.0 | Pre-2008, lambda 1.2 | Post-2008, lambda 0.0 |
+| --- | --- | --- | --- |
+| Before | 7.601 (1.904) | 9.239 (2.688) | 2.140 (2.867) |
+| After | 7.601 (1.904) | 9.239 (2.688) | 2.140 (2.867) |
+
+**The 1989-2019 results do not move.** The largest change in any of the eleven coefficients is 0.003 (taxable,
+post-2008, whose standard error is 10.8); the three participation coefficients change by at most 0.0003 and no
+chosen lambda changes. The only trace is the +1 inside ln(x + 1). Mean income is $121,606 in 2025 dollars
+($111,119 x 1.0944). From here on the pipeline reads `data/raw/scf/extract_2025usd/`; the 2022-dollar files
+are needed only by the thesis profile (Gate 0).
