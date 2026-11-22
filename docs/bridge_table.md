@@ -58,3 +58,17 @@ $111,119 (2022 dollars), so thesis Table 1's dollar figures were about a third t
 moves from -0.170 to -0.125; taxable pooled from 3.735 to 3.373. The sample and all participation rates are
 unchanged. In this row taxable and retirement equity are still built the thesis way (X3822 from the full
 file, retirement equity as a residual); step 4 replaces that.
+
+## Step 3. Risk-tolerance scale
+
+Switch: `risk_scale = corrected`. The ordered probit uses 5 - X3014, so that higher means more tolerant, as
+the thesis text describes.
+
+| | Risk tolerance (ordered probit, lambda 1.5) |
+| --- | --- |
+| Before | -1.448 (1.032) |
+| After | 1.448 (1.032) |
+
+The sign flips and nothing else changes, which confirms the audit's reading (problem 2): the thesis regression
+ran on the question as asked, where 1 is the most tolerant answer. The coefficient now has the sign Malmendier
+and Nagel report and is not significant. No other regression uses this variable.
