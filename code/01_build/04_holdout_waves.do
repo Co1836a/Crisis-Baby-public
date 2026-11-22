@@ -7,7 +7,8 @@ set varabbrev off
 *                                       and the controls built from them. No sample rule: the positive-liquid-
 *                                       asset rule needs a sealed variable.
 *      data/sealed/holdout_sealed.dta   written only when holdout_open = 1: every other variable the pipeline
-*                                       uses, X3014 and X3822, and the sample flag. Nothing is displayed.
+*                                       uses, X3014, X3822, the employer-plan questions (X4135-X4138,
+*                                       X4735-X4738) and the sample flag. Nothing is displayed.
 * The sealed part is a program, holdout_sealed_part, so that tests/stata/test_seal.do can rehearse it on 2019.
 * Experienced returns for these waves are in data/derived/experience_lookup.dta (03_experience.do).
 
@@ -21,7 +22,8 @@ program define holdout_sealed_part
     foreach y of local waves {
         local yy = substr("`y'", 3, 2)
         quietly {
-            use yy1 y1 x3014 x3822 using "$root/data/raw/scf/full/p`yy'i6.dta", clear
+            use yy1 y1 x3014 x3822 x4135 x4136 x4137 x4138 x4735 x4736 x4737 x4738 ///
+                using "$root/data/raw/scf/full/p`yy'i6.dta", clear
             save `full', replace
             use yy1 y1 lf occat1 income networth liq fin equity stocks stmutf reteq thrift irakh dbplant ///
                 internet iinternet using "$root/data/raw/scf/`vintage'/rscfp`y'.dta", clear

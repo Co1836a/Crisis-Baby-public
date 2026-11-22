@@ -1,9 +1,17 @@
 * Shared by the Phase 1 analysis scripts (code/02_analysis/1x_*.do). Loaded by run_all.do.
 *
+* pension_controls [name]
+*   The pension controls under a value of the pension_control switch (config/config.do; default: the value in
+*   force): thesis, eligibility, offered or none. Returns r(vars). Defined-benefit coverage is in every set.
+*
+* participation_controls [name]
+*   Every control of the participation probit (thesis Block_B2) with the pension controls of `name'.
+*   Returns r(controls). Python twin of both: PENSION_CONTROLS and thesis_design in code/lib/analysis_data.py.
+*
 * use_analysis
 *   Loads the analysis file of the profile in force with what every script needs: implicate, the education
 *   dummies of the coding in force, squared terms, and the step-function columns of experience_forms.dta.
-*   Sets $controls_part, the controls of the participation probit (thesis Block_B2).
+*   Sets $controls_part, the controls of the participation probit under the pension_control in force.
 *
 * fit5 depvar, regressors(varlist) [controls() cond() cmd() wvar()]
 *   Fits cmd (default probit) of depvar on the regressors and the controls on each of the five implicates,
@@ -15,6 +23,29 @@
 *     r(N)   5 x 1    observations
 *     r(K)   5 x 1    number of estimated parameters (rank of the covariance matrix)
 set varabbrev off
+
+capture program drop pension_controls
+program define pension_controls, rclass
+    args name
+    if "`name'" == "" local name "$pension_control"
+    if      "`name'" == "thesis"      local vars "has_db_pension has_dc_pension"
+    else if "`name'" == "eligibility" local vars "has_db_pension plan_eligible"
+    else if "`name'" == "offered"     local vars "has_db_pension plan_offered"
+    else if "`name'" == "none"        local vars "has_db_pension"
+    else {
+        display as error "pension_control must be thesis, eligibility, offered or none, got: `name'"
+        exit 198
+    }
+    return local vars "`vars'"
+end
+
+capture program drop participation_controls
+program define participation_controls, rclass
+    args name
+    pension_controls `name'
+    local pension "`r(vars)'"
+    return local controls "log_income log_income_sq i.year#c.log_liq i.year#c.log_liq_sq i.age educ_hs educ_somecol educ_college married_d kids kids_sq race_white retired self_employed `pension' i.year"
+end
 
 capture program drop use_analysis
 program define use_analysis
@@ -29,9 +60,8 @@ program define use_analysis
     assert _merge == 3
     drop _merge
     sort year y1
-    global controls_part log_income log_income_sq i.year#c.log_liq i.year#c.log_liq_sq i.age        ///
-                         educ_hs educ_somecol educ_college married_d kids kids_sq race_white        ///
-                         retired self_employed has_db_pension has_dc_pension i.year
+    participation_controls
+    global controls_part "`r(controls)'"
 end
 
 capture program drop fit5

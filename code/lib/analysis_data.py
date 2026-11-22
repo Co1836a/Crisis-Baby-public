@@ -8,7 +8,11 @@ without reading that 0.3 GB file.
 The design is the thesis participation probit (code/02_analysis/01_gate0_participation.do):
   A(lambda), log income and its square, year x log liquid assets and year x its square, age dummies
   (lowest age omitted), three education dummies, married, kids, kids squared, white, retired,
-  self-employed, DB and DC pension indicators, year dummies (first wave omitted), constant.
+  self-employed, the pension controls, year dummies (first wave omitted), constant.
+The pension controls follow the pension_control switch of config/config.do (plan Step 1.5; PENSION_CONTROLS
+below; Stata twin: pension_controls in code/lib/estimate.do). thesis_design() defaults to the thesis set (DB
+and DC pension indicators), which is what Gate 0 and the bridge table use; the Phase 1 scripts pass
+cfg["pension_control"].
 Columns that are constant within the sample (for example year dummies outside a subsample) are dropped,
 as Stata does. Rows with a missing regressor are dropped, as Stata does.
 
@@ -28,6 +32,13 @@ BASE_COLUMNS = ["y1", "yy1", "wgt", "year", "age", "stock_participation", "log_i
                 "married_d", "kids", "kids_sq", "race_white", "retired", "self_employed",
                 "has_db_pension", "has_dc_pension"]
 EDUC = ["hs", "somecol", "college"]
+# Values of the pension_control switch -> control columns. Defined-benefit coverage is in every set.
+PENSION_CONTROLS = {"thesis": ["has_db_pension", "has_dc_pension"],
+                    "eligibility": ["has_db_pension", "plan_eligible"],
+                    "offered": ["has_db_pension", "plan_offered"],
+                    "none": ["has_db_pension"]}
+# Household columns that the Phase 1 scripts load on top of BASE_COLUMNS (built since Step 1.5)
+PENSION_COLUMNS = ["plan_eligible", "plan_offered"]
 
 
 def load_analysis(a_columns, educ_coding, derived=DERIVED, extra=()):
@@ -77,8 +88,12 @@ def normalise_weights(w):
     return w * len(w) / w.sum()
 
 
-def thesis_design(d):
-    """Regressors other than A, in the thesis order, constant last. Returns (matrix, names, row mask)."""
+def thesis_design(d, pension="thesis", extra=()):
+    """Regressors other than A, in the thesis order, constant last. Returns (matrix, names, row mask).
+    `pension` is a value of the pension_control switch; `extra` names further control columns, placed
+    after the pension controls."""
+    if pension not in PENSION_CONTROLS:
+        raise ValueError(f"pension_control must be one of {sorted(PENSION_CONTROLS)}, got {pension!r}")
     years = sorted(d.year.unique())
     ages = sorted(d.age.unique())
     li, ll = d.log_income.to_numpy(float), d.log_liq.to_numpy(float)
@@ -90,8 +105,8 @@ def thesis_design(d):
     for a in ages[1:]:
         cols.append((d.age == a).to_numpy(float))
         names.append(f"age_{a}")
-    for c in [f"educ_{e}" for e in EDUC] + ["married_d", "kids", "kids_sq", "race_white", "retired",
-                                            "self_employed", "has_db_pension", "has_dc_pension"]:
+    for c in ([f"educ_{e}" for e in EDUC] + ["married_d", "kids", "kids_sq", "race_white", "retired", "self_employed"]
+              + PENSION_CONTROLS[pension] + list(extra)):
         cols.append(d[c].to_numpy(float))
         names.append(c)
     for yr in years[1:]:

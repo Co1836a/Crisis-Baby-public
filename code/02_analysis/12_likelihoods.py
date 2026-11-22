@@ -49,7 +49,7 @@ def run_python():
             par = chosen_lambda(cfg, "participation", sample, form, searched=True)
             j = int(np.argmin(np.abs(grids[form] - par)))
             assert abs(grids[form][j] - par) < 1e-9, f"{form} parameter {par} is not on its grid"
-            fits = fit_implicates(df, mask, [cols[form][j]])
+            fits = fit_implicates(df, mask, [cols[form][j]], pension=cfg["pension_control"])
             c = combine_coefficients(fits, ["experience"])["experience"]
             ll = np.array([f.loglik for f in fits])
             out.append({"table": "forms", "sample": sample, "form": form, "param": par, "b": c.b, "se": c.se,

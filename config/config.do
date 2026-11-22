@@ -11,6 +11,20 @@ global risk_scale       "corrected"
 global retirement_equity "reteq"
 global return_timing    "calendar"
 
+* Pension control of every regression (plan Step 1.5). Not a build switch: the build makes every variable
+* below, and the regressions choose (pension_controls in code/lib/estimate.do, PENSION_CONTROLS in
+* code/lib/analysis_data.py). Defined-benefit coverage (has_db_pension) is a control under every value.
+*   thesis       has_dc_pension: holds an account-type plan (THRIFT > 0). Partly the outcome itself: most
+*                such accounts hold equity. The thesis control; kept as a robustness row. The thesis
+*                regressions for the risky share and risk tolerance also had pct_liq_in_dc
+*   eligibility  plan_eligible: head or spouse is in a plan on the current job, or is eligible for the
+*                employer's plan (X4135, X4137, X4735, X4737 = 1). Set by the employer, not by the household
+*   offered      plan_offered: the employer offers a plan, whether or not the person is eligible yet
+*                (X4135, X4136, X4735, X4736 = 1)
+*   none         no account-plan control
+* Gate 0 and the bridge table keep the thesis control whatever this says.
+global pension_control  "eligibility"
+
 global age_min      25
 global age_max      75
 

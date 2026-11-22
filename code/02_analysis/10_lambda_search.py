@@ -15,6 +15,9 @@ Out: output/tables/lambda_profile.csv   every grid point: log-likelihood by impl
                                         lambda_choice (code/lib/lambda.do) and code/lib/lambda_rule.py
 Forms: power (the lambda grid of config/config.do) for every outcome in SEARCHES; exponential and
 hyperbolic (their own grids, exp_* and hyp_* in config/config.do) for participation, for thesis Table 10.
+Controls: the pension control in force (pension_control in config/config.do). The part_* searches are the
+participation probit under each other pension control, for the robustness rows of Step 1.5
+(14_pension_control), so that every row has the lambda its own specification chooses.
 Weights are divided by their mean on the pooled sample of implicate 1, so log-likelihoods are on the scale
 where weights average one. Ties go to the smaller parameter. A grid point where the experienced return
 cannot be told from the year effects (exponential weights with a large decay rate) has a missing
@@ -35,7 +38,8 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "code" / "lib"))
 
-from analysis_data import BASE_COLUMNS, EDUC, check_lookup, thesis_design   # noqa: E402
+from analysis_data import (BASE_COLUMNS, EDUC, PENSION_COLUMNS, PENSION_CONTROLS, check_lookup,   # noqa: E402
+                           thesis_design)
 from config import load_profile                                             # noqa: E402
 from estimate import IMPLICATES, SAMPLES, add_weights, sample_mask          # noqa: E402
 from experience import SHIFT, experience_table, form_grid, forms_table      # noqa: E402
@@ -43,17 +47,27 @@ from lambda_grid import profile_lambda                                      # no
 
 TABLES = ROOT / "output" / "tables"
 STUB = {"power": "A", "exp": "exp", "hyp": "hyp"}
-# outcome -> (column, forms searched)
-SEARCHES = {"participation": ("stock_participation", ["power", "exp", "hyp"]),
-            "taxable": ("taxable_participation", ["power"]),
-            "retirement": ("retirement_participation", ["power"])}
+# outcome -> (column, forms searched, pension control; None = the one in force)
+SEARCHES = {"participation": ("stock_participation", ["power", "exp", "hyp"], None),
+            "taxable": ("taxable_participation", ["power"], None),
+            "retirement": ("retirement_participation", ["power"], None),
+            **{f"part_{p}": ("stock_participation", ["power"], p) for p in PENSION_CONTROLS}}
+
+
+def searches_for(cfg, names=None):
+    """The searches to run: every outcome in SEARCHES, or those named. The part_* search of the pension
+    control in force would repeat `participation`, so it is left out."""
+    same = f"part_{cfg['pension_control']}"
+    if names and same in names:
+        sys.exit(f"{same} is the pension control in force: its search is `participation`")
+    return {o: SEARCHES[o] for o in (names or SEARCHES) if o != same}
 
 
 def load_with_experience(cfg, python_experience, outcomes):
     """Household rows with every grid column of every form."""
     derived = cfg["derived"]
     educ = [f"educ_{e}_{cfg['educ_coding']}" for e in EDUC]
-    extra = [c for c in outcomes if c not in BASE_COLUMNS]
+    extra = [c for c in dict.fromkeys(list(outcomes) + PENSION_COLUMNS) if c not in BASE_COLUMNS]
     df = pd.read_stata(derived / "scf_households.dta", columns=BASE_COLUMNS + educ + extra, convert_categoricals=False)
     df = df.rename(columns={f"educ_{e}_{cfg['educ_coding']}": f"educ_{e}" for e in EDUC})
     df["implicate"] = (df.y1 % 10).astype(int)
@@ -77,16 +91,17 @@ def load_with_experience(cfg, python_experience, outcomes):
 
 
 def search(cfg, python_experience=False, searches=None):
-    searches = SEARCHES if searches is None else searches
-    df, grids, cols = load_with_experience(cfg, python_experience, [c for c, _ in searches.values()])
+    searches = searches_for(cfg) if searches is None else searches
+    df, grids, cols = load_with_experience(cfg, python_experience, [s[0] for s in searches.values()])
     profiles, choices = [], []
-    for outcome, (column, forms) in searches.items():
+    for outcome, (column, forms, pension) in searches.items():
+        pension = cfg["pension_control"] if pension is None else pension
         for sample in SAMPLES:
             mask = sample_mask(df, sample, cfg)
             parts = []
             for m in IMPLICATES:
                 d = df[(df.implicate == m) & mask]
-                Xb, _, rows = thesis_design(d)
+                Xb, _, rows = thesis_design(d, pension)
                 assert rows.all()
                 parts.append((d, Xb))
             for form in forms:
@@ -113,11 +128,12 @@ def search(cfg, python_experience=False, searches=None):
     return pd.DataFrame(profiles), pd.DataFrame(choices)
 
 
-def update(old_path, new, outcomes):
-    """`new` with the rows of the other outcomes kept from the file, in the order of SEARCHES."""
+def update(old_path, new, outcomes, drop=()):
+    """`new` with the rows of the other outcomes kept from the file, in the order of SEARCHES. Outcomes in
+    `drop` are not kept (the part_* rows of the pension control in force, left over from another setting)."""
     if old_path.exists():
         old = pd.read_csv(old_path)
-        new = pd.concat([old[~old.outcome.isin(outcomes)], new], ignore_index=True)
+        new = pd.concat([old[~old.outcome.isin(list(outcomes) + list(drop))], new], ignore_index=True)
     order = {o: i for i, o in enumerate(SEARCHES)}
     return new.sort_values("outcome", key=lambda c: c.map(order), kind="stable").reset_index(drop=True)
 
@@ -129,11 +145,12 @@ if __name__ == "__main__":
     if set(outcomes) - set(SEARCHES):
         sys.exit(__doc__)
     cfg = load_profile("main")
-    todo = {o: SEARCHES[o] for o in (outcomes or SEARCHES)}
+    todo = searches_for(cfg, outcomes)
     profiles, choices = search(cfg, python_experience=python_experience, searches=todo)
     if outcomes:
-        profiles = update(TABLES / "lambda_profile.csv", profiles, outcomes)
-        choices = update(TABLES / "lambda_choice.csv", choices, outcomes)
+        same = [f"part_{cfg['pension_control']}"]
+        profiles = update(TABLES / "lambda_profile.csv", profiles, outcomes, drop=same)
+        choices = update(TABLES / "lambda_choice.csv", choices, outcomes, drop=same)
     profiles.to_csv(TABLES / "lambda_profile.csv", index=False, float_format="%.10g")
     choices.to_csv(TABLES / "lambda_choice.csv", index=False, float_format="%.10g")
     print(choices.to_string(index=False))

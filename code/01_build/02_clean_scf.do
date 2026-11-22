@@ -1,6 +1,7 @@
 * Household file: one row per household and implicate, all waves, sample restrictions applied.
 * In:  data/raw/scf/<vintage>/rscfpYYYY.dta   summary extract (real dollars of the vintage)
-*      data/raw/scf/full/pYYi6.dta            full public file, for X3014 (risk) and X3822 (stock funds)
+*      data/raw/scf/full/pYYi6.dta            full public file, for X3014 (risk), X3822 (stock funds) and
+*                                             X4135-X4138, X4735-X4738 (employer plans, head and spouse)
 *      data/derived/returns_annual.dta        January CPI, used only by the thesis deflation
 * Out: data/derived/scf_households.dta   (wgt_norm: the weight normalised once, on the pooled sample)
 * Switches: extract_vintage, deflation, retirement_equity. Both education codings are kept and risk
@@ -18,11 +19,13 @@ local first = 1
 foreach y of global waves {
     local yy = substr("`y'", 3, 2)
 
-    * --- two variables that the summary extract does not carry
-    capture use yy1 y1 x3014 x3822 using "$root/data/raw/scf/full/p`yy'i6.dta", clear
+    * --- variables that the summary extract does not carry
+    capture use yy1 y1 x3014 x3822 x4135 x4136 x4137 x4138 x4735 x4736 x4737 x4738 ///
+        using "$root/data/raw/scf/full/p`yy'i6.dta", clear
     if _rc {
-        use YY1 Y1 X3014 X3822 using "$root/data/raw/scf/full/p`yy'i6.dta", clear
-        rename (YY1 Y1 X3014 X3822) (yy1 y1 x3014 x3822)
+        use YY1 Y1 X3014 X3822 X4135 X4136 X4137 X4138 X4735 X4736 X4737 X4738 ///
+            using "$root/data/raw/scf/full/p`yy'i6.dta", clear
+        rename *, lower
     }
     tempfile full
     save `full'
@@ -98,6 +101,16 @@ gen byte retired       = lf == 0
 gen byte self_employed = occat1 == 2
 gen byte has_db_pension = dbplant == 1 if !missing(dbplant)
 gen byte has_dc_pension = thrift > 0   if !missing(thrift)
+
+* Employer plans on the current main job (plan Step 1.5; docs/scf_codebook_check.md). Head: X4135 in a plan
+* (1 yes, 5 no, 0 not working); asked only of those not in a plan: X4136 employer offers a plan, X4137
+* eligible for it, X4138 will become eligible. Spouse or partner: X4735 to X4738. Households with no one
+* at work are 0. X4138 is not used on its own: it is asked only when X4136 = 1.
+gen byte plan_eligible = x4135 == 1 | x4137 == 1 | x4735 == 1 | x4737 == 1
+gen byte plan_offered  = x4135 == 1 | x4136 == 1 | x4735 == 1 | x4736 == 1
+label variable plan_eligible "Head or spouse in a plan on the current job, or eligible for the employer's plan"
+label variable plan_offered  "Head or spouse in a plan on the current job, or the employer offers one"
+assert plan_offered >= plan_eligible
 gen double pct_liq_in_dc = min(real_retirement_equity/real_liq, 1) if real_liq > 0
 
 * Education, both codings. EDUC is a category code (12 bachelor's, 13 master's, 14 doctorate),
@@ -135,7 +148,7 @@ quietly summarize wgt if mod(y1, 10) == 1, meanonly
 gen double wgt_norm = wgt/r(mean)
 label variable wgt_norm "SCF weight divided by its mean on the pooled sample, implicate 1"
 
-drop x3014 x3822
+drop x3014 x3822 x4135 x4136 x4137 x4138 x4735 x4736 x4737 x4738
 compress
 isid year y1
 save "$derived/scf_households.dta", replace

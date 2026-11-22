@@ -1,7 +1,8 @@
 """Fits on each implicate and their combination, shared by the Phase 1 analysis scripts.
 
-fit_implicates() fits the participation probit (thesis controls) on each of the five implicates of one
-sample, with the experience regressors it is given placed first, and returns for each implicate the
+fit_implicates() fits the participation probit on each of the five implicates of one sample, with the
+controls of thesis_design under the pension control it is told to use (cfg["pension_control"], or another
+value for a robustness row) and the regressors it is given placed first, and returns for each implicate the
 coefficients and robust covariance of those regressors and the log-likelihood. Weights are the SCF
 weights divided by one constant (their mean on the pooled sample, implicate 1: `add_weights`), the same
 in every sample and implicate, so log-likelihoods are on the scale where weights average one.
@@ -40,12 +41,14 @@ def sample_mask(df, sample, cfg):
     return {"pooled": df.year > 0, "pre": ~post, "post": post}[sample]
 
 
-def fit_implicates(df, mask, regressors, outcome="stock_participation", robust=True, starts=None):
-    """One ImplicateFit per implicate. `regressors` are column names; `starts` optional warm starts."""
+def fit_implicates(df, mask, regressors, *, pension, outcome="stock_participation", robust=True, starts=None):
+    """One ImplicateFit per implicate. `regressors` are column names; `pension` is a value of the
+    pension_control switch (no default, so that no table falls back on the thesis control unnoticed);
+    `starts` optional warm starts."""
     fits = []
     for i, m in enumerate(IMPLICATES):
         d = df[(df.implicate == m) & mask]
-        Xb, _, rows = thesis_design(d)
+        Xb, _, rows = thesis_design(d, pension)
         assert rows.all()
         X = np.column_stack([d[list(regressors)].to_numpy(float), Xb])
         res = fit_probit(d[outcome].to_numpy(float), X, d.w.to_numpy(float), robust=robust,

@@ -223,3 +223,105 @@ five), 163.95 (implicate 1), 64 extra parameters.
   widens the set of lambdas the data cannot reject. Dropping it is `lambda_min 0`, `lambda_n 51`.
 - **Calendar timing (A3).** All of Phase 1 so far is under calendar timing (decision 36). Under the thesis
   timing the same code runs from `profile_reteq`; nothing has been estimated there beyond the bridge.
+
+## Step 1.5. Plan eligibility as the pension control (22 Nov 2026)
+
+What changed: the controls. The thesis controlled for holding an account-type employer plan
+(`has_dc_pension`, the extract's THRIFT > 0). Most such accounts hold equity, so the control is partly the
+outcome. The main specification now controls for eligibility instead: `plan_eligible` = the head or the
+spouse is in a plan on the current job (X4135, X4735 = 1) or is eligible for the employer's plan (X4137,
+X4737 = 1). Defined-benefit coverage (`has_db_pension`) stays in every specification. The switch is
+`pension_control` in `config/config.do` (`thesis`, `eligibility`, `offered`, `none`); Gate 0 and the bridge
+table keep the thesis control whatever it says. Under `eligibility` and `none`, `pct_liq_in_dc` (retirement
+equity over liquid assets, a control of the thesis risky-share and risk-tolerance regressions) is dropped
+too, for the same reason (Step 1.6).
+
+- Code: `plan_eligible` and `plan_offered` in `code/01_build/02_clean_scf.do` (from the full public files);
+  `pension_controls` in `code/lib/estimate.do`, `PENSION_CONTROLS` in `code/lib/analysis_data.py`;
+  `code/02_analysis/14_pension_control.do` and `.py`; searches `part_thesis`, `part_offered`, `part_none` in
+  `10_lambda_search.py`. For 2022 and 2025 the questions are not on the whitelist: they are read only by the
+  sealed part of the build.
+- Numbers: `output/tables/pension_control.md`, `pension_control.csv` (Stata), `pension_control_python.csv`.
+- All searches and the tables of Steps 1.1 to 1.3 were re-run under the new control; their files in
+  `output/tables/` are the new versions, and the sections above describe the versions under the thesis
+  control (commits `0613344`, `472b20e`, `fec3991`).
+
+### The variables
+
+| Wave | Defined-benefit coverage | Holds an account plan | In a plan or eligible | Employer offers a plan |
+| --- | --- | --- | --- | --- |
+| 1989 | 49.9% | 24.7% | 52.3% | 56.8% |
+| 1998 | 36.0% | 38.2% | 55.8% | 59.8% |
+| 2007 | 32.9% | 40.6% | 56.0% | 59.3% |
+| 2019 | 29.2% | 37.3% | 51.0% | 53.8% |
+
+Holding rose by 16 points from 1989 to 2007; eligibility moved within 51% to 57% in every wave. Every
+household that holds an account plan is eligible (no exception in 222,368 rows); 17.5% of households are
+eligible without holding one (pooled, implicate 1). "Employer offers a plan" adds those who are not yet
+eligible. The SCF asks about "any such plans", so eligibility for an account plan cannot be told from
+eligibility for a defined-benefit plan among those not in a plan (`docs/scf_codebook_check.md`).
+
+### Participation under each pension control
+
+Coefficient on the experienced return (standard error), five implicates, Rubin's rules. "Main lambda": the
+lambda the main specification chooses (1.1 pooled, 1.2 before 2008, 2.2 after), so only the control differs
+between rows. "Own lambda": what each specification chooses itself.
+
+| Pension control | Sample | At the main lambda | Own lambda | Coefficient there | Coefficient on the control |
+| --- | --- | --- | --- | --- | --- |
+| Holds an account plan (thesis) | Pooled | 7.353 (1.875) | 0.9 | 7.687 (1.927) | 1.699 (0.030) |
+| | Before 2008 | 9.239 (2.688) | 1.1 | 9.172 (2.671) | 1.569 (0.036) |
+| | After 2008 | 9.064 (5.058) | 2.5 | 7.867 (4.305) | 1.919 (0.051) |
+| **In a plan or eligible (main)** | Pooled | 7.735 (1.758) | 1.1 | 7.735 (1.758) | 0.964 (0.023) |
+| | Before 2008 | 10.016 (2.593) | 1.2 | 10.016 (2.593) | 0.882 (0.031) |
+| | After 2008 | 8.610 (4.584) | 2.2 | 8.610 (4.584) | 1.087 (0.034) |
+| Employer offers a plan | Pooled | 7.324 (1.746) | 1.1 | 7.324 (1.746) | 0.882 (0.023) |
+| | Before 2008 | 9.757 (2.584) | 1.3 | 9.840 (2.578) | 0.812 (0.032) |
+| | After 2008 | 7.811 (4.564) | 2.2 | 7.811 (4.564) | 0.982 (0.032) |
+| No account-plan control | Pooled | 6.683 (1.704) | 1.2 | 6.607 (1.653) | |
+| | Before 2008 | 10.264 (2.530) | 1.3 | 10.461 (2.522) | |
+| | After 2008 | 7.147 (4.323) | 2.1 | 7.646 (4.617) | |
+
+1. **The experience coefficient does not depend much on the pension control.** Pooled it is 6.6 to 7.7,
+   before 2008 9.2 to 10.5, after 2008 7.1 to 9.1 with standard errors of 4.3 to 5.1. The thesis rows at
+   their own lambdas are the Step 1.3 numbers, reproduced.
+2. **Replacing holding by eligibility raises the coefficient a little, as the bad-control argument
+   predicts**: at the same lambda, 7.35 to 7.74 pooled and 9.24 to 10.02 before 2008. Standard errors fall
+   by 3 to 9 per cent.
+3. **Dropping the control altogether lowers the pooled coefficient (6.68)**, the direction of thesis
+   footnote 3 (7.99 to 6.72). So the control also absorbs something that differs by age and over time
+   (the plan's reading: coverage by account plans spread fastest among the young). Eligibility absorbs it
+   without conditioning on the outcome, which is the case for it as the main control.
+4. The holding control fits far better (log-likelihood -17,997 against -21,144 pooled, mean of five
+   implicates) and has twice the coefficient (1.70 against 0.96). That is what a control that is partly the
+   outcome looks like; it is not a reason to keep it.
+5. The chosen lambdas move by 0.1 to 0.3: 0.9 to 1.1 pooled, 1.1 to 1.2 before 2008, 2.5 to 2.2 after.
+
+### Steps 1.1 to 1.3 under the new control
+
+- **Lambda (Step 1.3).** Pooled 1.1 (within 1.92 of the best: 0.9 to 1.4), before 2008 1.2 (0.9 to 1.5),
+  after 2008 2.2 (-1.0 to -0.5; 0.4 to 0.9; 1.4 to 4.9). After 2008 there are still three peaks (-1.0, 0.7
+  and 2.2, within 1.7 of each other), and at lambda 0 the coefficient is -0.13 (2.60) against 8.61 (4.58)
+  at 2.2. Decision 69 stands: after 2008 lambda is not pinned down, and the size of the coefficient goes
+  with it.
+- **Account split.** Taxable: 2.538 (1.811) at lambda 0.6 pooled, 5.481 (2.338) at 0.7 before 2008, 10.962
+  (5.914) at 2.0 after. Retirement: 6.165 (1.628) at 1.5, 7.298 (2.656) at 1.5, and after 2008 -11.455
+  (7.573) at 0.7 on a likelihood that is flat over the whole grid. Decision 70 stands.
+- **Gains and losses (Step 1.1).** Pooled, lambda 1.1: gains 9.826 (3.123), losses 3.980 (4.410),
+  difference 5.845 (6.642), 95% interval -7.20 to 18.89, p = 0.38. Under the thesis control the difference
+  was -0.275 (6.588). The point estimates are now less alike, the interval is as wide as before, and the
+  conclusion is the same: no evidence of asymmetry, and moderate asymmetry cannot be ruled out. "Weighted
+  alike" (the title the plan suggests for the section) is stronger than these numbers; see Step 1.8. Before
+  2008: 1.384 (10.014), -18.25 to 21.02. After 2008: 28.9 (18.9), not informative.
+- **Step function.** Equal weights rejected pooled (F = 11.20, 6.79, 6.49 for halves, thirds, quarters; p
+  from 0.0002 to 0.0012) and before 2008 (p from 0.0003 to 0.008); after 2008 p = 0.016, 0.31, 0.034.
+- **Weighting forms (Step 1.2).** Gaps to the power form, mean of five implicates: exponential -11.1
+  pooled and -10.4 before 2008; hyperbolic -14.5 and -11.9; after 2008 -1.4 and -2.3. The power form is
+  preferred more clearly than under the thesis control (-6.5 and -9.3 pooled). Split statistic: 150.11
+  (mean of five), 142.08 (implicate 1), 64 extra parameters; descriptive only.
+
+### What depends on the mentor's answer
+
+Question B2 (is eligibility the right control?). If the answer is no, `pension_control "thesis"` puts the
+thesis control back; the searches and the Phase 1 scripts are then re-run. The table
+above already shows both.

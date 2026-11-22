@@ -53,7 +53,7 @@ def run_python():
                     j = lambda_index(value, cfg)
                 except ValueError:
                     continue                                   # a neighbour beyond the edge of the grid
-                fits = fit_implicates(df, mask, [cols["power"][j]], outcome=column)
+                fits = fit_implicates(df, mask, [cols["power"][j]], pension=cfg["pension_control"], outcome=column)
                 c = combine_coefficients(fits, ["experience"])["experience"]
                 ll = np.array([f.loglik for f in fits])
                 best = ll.mean() if item == "chosen" else best

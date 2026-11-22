@@ -42,7 +42,7 @@ use yy1 y1 age using "$root/data/raw/scf/$holdout_vintage/rscfp2019.dta", clear
 save `ages'
 use "`rehearsal'", clear
 confirm variable lf occat1 income networth liq fin equity stocks stmutf reteq thrift irakh dbplant ///
-                 internet iinternet x3014 x3822 in_sample year
+                 internet iinternet x3014 x3822 x4135 x4136 x4137 x4138 x4735 x4736 x4737 x4738 in_sample year
 merge 1:1 yy1 y1 using `ages', assert(match) nogenerate
 quietly count if in_sample == 1 & inrange(age, $age_min, $age_max)
 local n_rehearsal = r(N)

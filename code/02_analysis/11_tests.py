@@ -24,7 +24,7 @@ from scipy.stats import chi2, t as t_dist
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "code" / "lib"))
 
-from analysis_data import check_lookup, load_analysis                     # noqa: E402
+from analysis_data import PENSION_COLUMNS, check_lookup, load_analysis    # noqa: E402
 from compare import compare_tables                                        # noqa: E402
 from config import load_profile                                           # noqa: E402
 from estimate import (SAMPLES, add_weights, combine_coefficients, contrast, fit_implicates,   # noqa: E402
@@ -83,7 +83,8 @@ def run_python():
     need = sorted({lambda_index(l, cfg) for l in lams.values()})
     a_cols = [f"{stub}_{j}" for j in need for stub in ("A", "Apos", "Aneg")]
     check_lookup(cfg, cfg["derived"])
-    df = add_weights(load_analysis(a_cols, cfg["educ_coding"], derived=cfg["derived"]))
+    pension = cfg["pension_control"]
+    df = add_weights(load_analysis(a_cols, cfg["educ_coding"], derived=cfg["derived"], extra=PENSION_COLUMNS))
 
     # Segment averages, built here from the return series (Stata builds its own: experience_forms.dta)
     r = pd.read_stata(cfg["derived"] / "returns_annual.dta").dropna(subset=["real_return"])
@@ -98,15 +99,15 @@ def run_python():
         lam = lams[sample]
         j = lambda_index(lam, cfg)
         out += coefficient_rows("gains_losses", sample, "symmetric", lam,
-                                fit_implicates(df, mask, [f"A_{j}"]), ["experience"])
-        fits = fit_implicates(df, mask, [f"Apos_{j}", f"Aneg_{j}"])
+                                fit_implicates(df, mask, [f"A_{j}"], pension=pension), ["experience"])
+        fits = fit_implicates(df, mask, [f"Apos_{j}", f"Aneg_{j}"], pension=pension)
         out += coefficient_rows("gains_losses", sample, "asymmetric", lam, fits, ["gains", "losses"])
         out.append(difference_row("gains_losses", sample, "asymmetric", lam, "gains_minus_losses", fits, [1, -1]))
         out += joint_rows("gains_losses", sample, "asymmetric", lam, "equal", fits, [1, -1])
         out += joint_rows("gains_losses", sample, "asymmetric", lam, "joint_zero", fits, np.eye(2))
         for S in specs:
             names = [f"seg{S}_{s}" for s in range(1, S + 1)]
-            fits = fit_implicates(df, mask, names)
+            fits = fit_implicates(df, mask, names, pension=pension)
             spec = SPEC_NAMES[S]
             out += coefficient_rows("step_function", sample, spec, np.nan, fits, [f"segment{s}" for s in range(1, S + 1)])
             ends = np.zeros(S)
