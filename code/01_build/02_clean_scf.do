@@ -2,7 +2,7 @@
 * In:  data/raw/scf/<vintage>/rscfpYYYY.dta   summary extract (real dollars of the vintage)
 *      data/raw/scf/full/pYYi6.dta            full public file, for X3014 (risk) and X3822 (stock funds)
 *      data/derived/returns_annual.dta        January CPI, used only by the thesis deflation
-* Out: data/derived/scf_households.dta
+* Out: data/derived/scf_households.dta   (wgt_norm: the weight normalised once, on the pooled sample)
 * Switches: extract_vintage, deflation, retirement_equity. Both education codings are kept and risk
 *           tolerance is kept as asked (X3014); the analysis chooses the coding and the scale.
 set varabbrev off
@@ -127,6 +127,13 @@ foreach v in real_income real_liq {
 }
 gen double log_income = ln(real_income + 1)
 gen double log_liq    = ln(real_liq + 1)
+
+* --- weights normalised once (plan Steps 0.4 and 1.2): divided by their mean on the pooled sample of
+* implicate 1, so that they average one there. The same numbers are used in every subsample and implicate,
+* which keeps log-likelihoods comparable across samples. Coefficients do not depend on the scale.
+quietly summarize wgt if mod(y1, 10) == 1, meanonly
+gen double wgt_norm = wgt/r(mean)
+label variable wgt_norm "SCF weight divided by its mean on the pooled sample, implicate 1"
 
 drop x3014 x3822
 compress

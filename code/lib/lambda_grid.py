@@ -5,10 +5,16 @@ else re-estimated. With warm=True the fits run along the grid in order and each 
 the previous solution: A changes little between neighbouring grid points, so each fit needs two or
 three Newton steps instead of six or more. `start` seeds the first fit (or, if it is a matrix with
 one row per grid point, every fit: used when a bootstrap draw starts from the full-sample solution).
+
+skip_singular=True: a grid point where A is, to machine precision, a combination of the other regressors
+gets a missing log-likelihood instead of stopping the search. This happens with exponential weights and a
+large decay rate: all the weight is on the last year, so A is the same for everyone in a wave and the
+year effects absorb it.
 """
 from typing import NamedTuple
 
 import numpy as np
+from numpy.linalg import LinAlgError
 
 from probit import fit_probit
 
@@ -20,7 +26,7 @@ class Profile(NamedTuple):
     iterations: np.ndarray  # (L,) Newton steps
 
 
-def profile_lambda(y, X_base, A, w, start=None, warm=True, tol=1e-10):
+def profile_lambda(y, X_base, A, w, start=None, warm=True, tol=1e-10, skip_singular=False):
     n, L = A.shape
     X = np.empty((n, X_base.shape[1] + 1))
     X[:, 1:] = X_base
@@ -36,7 +42,13 @@ def profile_lambda(y, X_base, A, w, start=None, warm=True, tol=1e-10):
             b0 = previous                      # warm start along the grid
         else:
             b0 = start                         # first point, or every point when warm=False
-        res = fit_probit(y, X, w, start=b0, tol=tol)
+        try:
+            res = fit_probit(y, X, w, start=b0, tol=tol)
+        except LinAlgError:
+            if not skip_singular:
+                raise
+            ll[j], beta[j], its[j], coef[j] = np.nan, np.nan, 0, np.nan
+            continue
         if not res.converged:
             raise RuntimeError(f"probit did not converge at grid point {j}")
         ll[j], beta[j], its[j], coef[j] = res.loglik, res.coef[0], res.iterations, res.coef
@@ -45,6 +57,6 @@ def profile_lambda(y, X_base, A, w, start=None, warm=True, tol=1e-10):
 
 
 def best_lambda(loglik, lambdas):
-    """Grid point with the highest log-likelihood (ties: the smallest lambda)."""
-    j = int(np.argmax(loglik))
+    """Grid point with the highest log-likelihood (ties: the smallest lambda; missing values ignored)."""
+    j = int(np.nanargmax(loglik))
     return j, float(lambdas[j])

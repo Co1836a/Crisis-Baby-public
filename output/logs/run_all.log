@@ -2,15 +2,15 @@
       name:  master
        log:  C:\Economic Research\On-going\Crisis Baby/output/logs/run_all.log
   log type:  text
- opened on:  21 Nov 2026, 23:43:33
+ opened on:  22 Nov 2026, 12:13:46
 
 . display "Started $S_DATE $S_TIME | Stata `c(stata_version)' `c(edition_real)'
 > "
-Started 21 Nov 2026 23:43:33 | Stata 19.5 SE
+Started 22 Nov 2026 12:13:46 | Stata 19.5 SE
 
 . use_profile main
-Profile main: vintage=extract_2022usd educ=thesis deflation=thesis risk=thesis 
-> retirement=thesis timing=thesis
+Profile main: vintage=extract_2025usd educ=corrected deflation=single risk=corr
+> ected retirement=reteq timing=calendar
 Derived files: C:\Economic Research\On-going\Crisis Baby/data/derived
 
 . 
@@ -111,7 +111,8 @@ end of do-file
 > sk) and X3822 (stock funds)
 . *      data/derived/returns_annual.dta        January CPI, used only by the t
 > hesis deflation
-. * Out: data/derived/scf_households.dta
+. * Out: data/derived/scf_households.dta   (wgt_norm: the weight normalised onc
+> e, on the pooled sample)
 . * Switches: extract_vintage, deflation, retirement_equity. Both education cod
 > ings are kept and risk
 . *           tolerance is kept as asked (X3014); the analysis chooses the codi
@@ -129,7 +130,7 @@ end of do-file
 . local cpi_base = r(mean)
 
 . save `cpi'
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000002.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000002.tmp saved as .dta
     format
 
 . 
@@ -211,7 +212,7 @@ file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000002.tmp saved as .dta
  46.     save `pooled', replace
  47.     local first = 0
  48. }
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000003.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000003.tmp saved as .dta
     format
 (15,715 missing values generated)
 
@@ -226,10 +227,10 @@ file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000003.tmp saved as .dta
     Not matched                             0
     Matched                            15,715  
     -----------------------------------------
-(file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp not found)
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
+(file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000001.tmp not found)
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000004.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000004.tmp saved as .dta
     format
 (19,530 missing values generated)
 
@@ -244,9 +245,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000004.tmp saved as .dta
     Not matched                             0
     Matched                            19,530  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000005.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000005.tmp saved as .dta
     format
 (21,495 missing values generated)
 
@@ -261,9 +262,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000005.tmp saved as .dta
     Not matched                             0
     Matched                            21,495  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000006.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000006.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -277,9 +278,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000006.tmp saved as .dta
     Not matched                             0
     Matched                            21,525  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000007.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000007.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -293,9 +294,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000007.tmp saved as .dta
     Not matched                             0
     Matched                            22,210  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000008.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000008.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -309,9 +310,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000008.tmp saved as .dta
     Not matched                             0
     Matched                            22,595  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000009.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000009.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -325,9 +326,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000009.tmp saved as .dta
     Not matched                             0
     Matched                            22,085  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_00000a.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_00000a.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -341,9 +342,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_00000a.tmp saved as .dta
     Not matched                             0
     Matched                            32,410  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_00000b.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_00000b.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -357,9 +358,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_00000b.tmp saved as .dta
     Not matched                             0
     Matched                            30,075  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_00000c.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_00000c.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -373,9 +374,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_00000c.tmp saved as .dta
     Not matched                             0
     Matched                            31,240  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_00000d.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_00000d.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -389,7 +390,7 @@ file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_00000d.tmp saved as .dta
     Not matched                             0
     Matched                            28,885  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000001.tmp saved as .dta
     format
 
 . sort year y1
@@ -482,6 +483,20 @@ file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
 . gen double log_liq    = ln(real_liq + 1)
 
 . 
+. * --- weights normalised once (plan Steps 0.4 and 1.2): divided by their mean
+>  on the pooled sample of
+. * implicate 1, so that they average one there. The same numbers are used in e
+> very subsample and implicate,
+. * which keeps log-likelihoods comparable across samples. Coefficients do not 
+> depend on the scale.
+. quietly summarize wgt if mod(y1, 10) == 1, meanonly
+
+. gen double wgt_norm = wgt/r(mean)
+
+. label variable wgt_norm "SCF weight divided by its mean on the pooled sample,
+>  implicate 1"
+
+. 
 . drop x3014 x3822
 
 . compress
@@ -510,7 +525,20 @@ end of do-file
 > Aneg_j with lambda = min + j*step,
 . *                                            for $waves and the holdout waves
 >  $holdout_waves (ages and years only)
-. *      data/derived/scf_analysis.dta
+. *      data/derived/experience_forms.dta    year x age, other summaries of th
+> e same histories:
+. *                                            seg<S>_<s>  plain average return
+>  in piece s (1 = earliest) of S equal
+. *                                                        pieces, S in $segmen
+> t_specs (thesis Table 9)
+. *                                            exp_j, hyp_j  A under exponentia
+> l weights exp(-rho k) and hyperbolic
+. *                                                        weights 1/(1 + h k),
+>  k = years before the survey, with
+. *                                                        parameter <form>_min
+>  + j*<form>_step (thesis Table 10)
+. *      data/derived/scf_analysis.dta        the household file with experienc
+> e_lookup.dta merged on
 . set varabbrev off
 
 . 
@@ -555,6 +583,103 @@ end of do-file
 >                 out[row, 2 + j]        = quadcross(w, x[., 1])/quadsum(w)
 >                 out[row, 2 + nl + j]   = quadcross(w, x[., 2])/quadsum(w)
 >                 out[row, 2 + 2*nl + j] = quadcross(w, x[., 3])/quadsum(w)
+>             }
+>         }
+>     }
+>     return(out)
+> }
+
+: end
+-------------------------------------------------------------------------------
+
+. 
+. * segment_table: the history of age a in wave t has a-1 returns. It is cut in
+> to S consecutive pieces of
+. * floor((a-1)/S) years; the years left over go one each to the most recent pi
+> eces (as in the thesis).
+. capture mata: mata drop segment_table()
+
+. mata:
+------------------------------------------------- mata (type end to exit) -----
+: real matrix segment_table(real matrix R, real rowvector waves, real scalar am
+> in, real scalar amax,
+>                           real rowvector specs, real scalar shift)
+> {
+>     real scalar    t, a, i, s, S, row, c, n, base, extra, len, start
+>     real colvector k, idx, x
+>     real matrix    out
+> 
+>     out = J(cols(waves)*(amax - amin + 1), 2 + sum(specs), .)
+>     row = 0
+>     for (t = 1; t <= cols(waves); t++) {
+>         for (a = amin; a <= amax; a++) {
+>             row++
+>             n   = a - 1
+>             k   = (n::1)
+>             idx = (waves[t] :- k :+ shift) :- R[1, 1] :+ 1
+>             if (min(idx) < 1 | max(idx) > rows(R)) _error("return series too 
+> short for wave " + strofreal(waves[t]))
+>             x = R[idx, 2]
+>             if (hasmissing(x)) _error("missing return inside a history")
+>             out[row, 1] = waves[t]
+>             out[row, 2] = a
+>             c = 2
+>             for (i = 1; i <= cols(specs); i++) {
+>                 S     = specs[i]
+>                 base  = floor(n/S)
+>                 extra = n - base*S
+>                 start = 1
+>                 for (s = 1; s <= S; s++) {
+>                     len = base + (s > S - extra)
+>                     c++
+>                     out[row, c] = mean(x[|start \ start + len - 1|])
+>                     start = start + len
+>                 }
+>             }
+>         }
+>     }
+>     return(out)
+> }
+
+: end
+-------------------------------------------------------------------------------
+
+. 
+. * altform_table: A under the exponential and the hyperbolic form, one column 
+> per grid value of the parameter.
+. capture mata: mata drop altform_table()
+
+. mata:
+------------------------------------------------- mata (type end to exit) -----
+: real matrix altform_table(real matrix R, real rowvector waves, real scalar am
+> in, real scalar amax,
+>                           real colvector rho, real colvector h, real scalar s
+> hift)
+> {
+>     real scalar    t, a, j, row
+>     real colvector k, idx, x, w
+>     real matrix    out
+> 
+>     out = J(cols(waves)*(amax - amin + 1), 2 + rows(rho) + rows(h), .)
+>     row = 0
+>     for (t = 1; t <= cols(waves); t++) {
+>         for (a = amin; a <= amax; a++) {
+>             row++
+>             k   = (1::(a - 1))
+>             idx = (waves[t] :- k :+ shift) :- R[1, 1] :+ 1
+>             if (min(idx) < 1 | max(idx) > rows(R)) _error("return series too 
+> short for wave " + strofreal(waves[t]))
+>             x = R[idx, 2]
+>             if (hasmissing(x)) _error("missing return inside a history")
+>             out[row, 1] = waves[t]
+>             out[row, 2] = a
+>             for (j = 1; j <= rows(rho); j++) {
+>                 w = exp(-rho[j] :* k)
+>                 out[row, 2 + j] = quadcross(w, x)/quadsum(w)
+>             }
+>             for (j = 1; j <= rows(h); j++) {
+>                 w = 1 :/ (1 :+ h[j] :* k)
+>                 out[row, 2 + rows(rho) + j] = quadcross(w, x)/quadsum(w)
 >             }
 >         }
 >     }
@@ -610,6 +735,57 @@ end of do-file
 . save "$derived/experience_lookup.dta", replace
 file C:\Economic Research\On-going\Crisis
     Baby/data/derived/experience_lookup.dta saved
+
+. 
+. * Other summaries of the same histories (R and the list of waves are still in
+>  memory)
+. local specs "$segment_specs"
+
+. local names "year age"
+
+. foreach S of local specs {
+  2.     forvalues s = 1/`S' {
+  3.         local names "`names' seg`S'_`s'"
+  4.     }
+  5. }
+
+. forvalues j = 0/`=$exp_n - 1' {
+  2.     local names "`names' exp_`j'"
+  3. }
+
+. forvalues j = 0/`=$hyp_n - 1' {
+  2.     local names "`names' hyp_`j'"
+  3. }
+
+. mata: out = segment_table(R, strtoreal(tokens(st_local("lookup_waves"))), $ag
+> e_min, $age_max, strtoreal(tokens(st_local("specs"))), `shift')
+
+. mata: alt = altform_table(R, strtoreal(tokens(st_local("lookup_waves"))), $ag
+> e_min, $age_max, $exp_min :+ $exp_step :* (0::($exp_n - 1)), $hyp_min :+ $hyp
+> _step :* (0::($hyp_n - 1)), `shift')
+
+. mata: assert(out[., (1, 2)] == alt[., (1, 2)])
+
+. mata: out = (out, alt[|1, 3 \ ., .|])
+
+. clear
+
+. mata: st_addobs(rows(out))
+
+. mata: st_store(., st_addvar("double", tokens(st_local("names"))), out)
+
+. recast int year age
+
+. label data "Step-function averages and alternative weighting forms; timing: $
+> return_timing"
+
+. isid year age
+
+. save "$derived/experience_forms.dta", replace
+(file C:\Economic Research\On-going\Crisis
+    Baby/data/derived/experience_forms.dta not found)
+file C:\Economic Research\On-going\Crisis
+    Baby/data/derived/experience_forms.dta saved
 
 . 
 . use "$derived/scf_households.dta", clear
@@ -713,11 +889,11 @@ end of do-file
   7.     local first = 0
   8. }
 (2,785 observations deleted)
-(file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp not found)
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
+(file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000001.tmp not found)
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000001.tmp saved as .dta
     format
 (2,670 observations deleted)
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000001.tmp saved as .dta
     format
 
 . gen byte implicate = mod(y1, 10)
@@ -877,6 +1053,63 @@ LAMBDA INDEX TEST: PASS
 . 
 end of do-file
 
+. display _newline "=== tests/stata/test_rubin ==="
+
+=== tests/stata/test_rubin ===
+
+. do "$root/tests/stata/test_rubin.do"
+
+. * rubin_contrast (code/lib/rubin.do) reproduces two examples worked by hand. 
+> Run by run_all.do.
+. * Five implicates, two coefficients: (1,0), (2,0), (3,0), (4,0), (5,0), each 
+> with the identity as covariance.
+. set varabbrev off
+
+. matrix B = (1, 0 \ 2, 0 \ 3, 0 \ 4, 0 \ 5, 0)
+
+. matrix V = I(2) \ I(2) \ I(2) \ I(2) \ I(2)
+
+. 
+. * One combination, the first coefficient: mean 3, within 1, between 2.5, tota
+> l 1 + 1.2*2.5 = 4, se 2;
+. * r = 3, df = 4*(1 + 1/3)^2 = 64/9. F = t^2 = 2.25 with the same df.
+. matrix R = (1, 0)
+
+. rubin_contrast B V R
+
+. assert reldif(r(b), 3) < 1e-12 & reldif(r(se), 2) < 1e-12 & reldif(r(df), 64/
+> 9) < 1e-12
+
+. assert reldif(r(F), 2.25) < 1e-12 & reldif(r(df2), 64/9) < 1e-12 & r(df1) == 
+> 1
+
+. assert reldif(r(p), 2*ttail(64/9, 1.5)) < 1e-12 & reldif(r(pF), r(p)) < 1e-10
+
+. assert reldif(r(lo), 3 - 2*invttail(64/9, 0.025)) < 1e-12
+
+. assert reldif(r(chi2_imp1), 1) < 1e-12
+
+. 
+. * Both coefficients zero: Qbar = (3, 0), Ubar = I, between = diag(2.5, 0), r1
+>  = 1.2*2.5/2 = 1.5,
+. * D1 = 9/(2*2.5) = 1.8; t = 2*4 = 8 > 4, so df2 = 4 + 4*(1 + 0.75/1.5)^2 = 13
+> .
+. matrix R = I(2)
+
+. rubin_contrast B V R
+
+. assert reldif(r(F), 1.8) < 1e-12 & r(df1) == 2 & reldif(r(df2), 13) < 1e-12
+
+. assert reldif(r(pF), Ftail(2, 13, 1.8)) < 1e-12
+
+. assert r(b) >= .
+
+. display as result "RUBIN TEST: PASS"
+RUBIN TEST: PASS
+
+. 
+end of do-file
+
 . if "$check_gate0" == "1" {
 .     local ++step
 .     display _newline "=== tests/stata/test_gate0 ==="
@@ -977,8 +1210,6 @@ Time variable: year, 1871 to 2025
   (0 bytes saved)
 
 . save "$derived/returns_annual.dta", replace
-(file C:\Economic Research\On-going\Crisis
-    Baby/data/derived/profiles/thesis/returns_annual.dta not found)
 file C:\Economic Research\On-going\Crisis
     Baby/data/derived/profiles/thesis/returns_annual.dta saved
 
@@ -995,7 +1226,8 @@ end of do-file
 > sk) and X3822 (stock funds)
 . *      data/derived/returns_annual.dta        January CPI, used only by the t
 > hesis deflation
-. * Out: data/derived/scf_households.dta
+. * Out: data/derived/scf_households.dta   (wgt_norm: the weight normalised onc
+> e, on the pooled sample)
 . * Switches: extract_vintage, deflation, retirement_equity. Both education cod
 > ings are kept and risk
 . *           tolerance is kept as asked (X3014); the analysis chooses the codi
@@ -1013,7 +1245,7 @@ end of do-file
 . local cpi_base = r(mean)
 
 . save `cpi'
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000002.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000002.tmp saved as .dta
     format
 
 . 
@@ -1095,7 +1327,7 @@ file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000002.tmp saved as .dta
  46.     save `pooled', replace
  47.     local first = 0
  48. }
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000003.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000003.tmp saved as .dta
     format
 (15,715 missing values generated)
 
@@ -1110,10 +1342,10 @@ file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000003.tmp saved as .dta
     Not matched                             0
     Matched                            15,715  
     -----------------------------------------
-(file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp not found)
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
+(file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000001.tmp not found)
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000004.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000004.tmp saved as .dta
     format
 (19,530 missing values generated)
 
@@ -1128,9 +1360,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000004.tmp saved as .dta
     Not matched                             0
     Matched                            19,530  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000005.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000005.tmp saved as .dta
     format
 (21,495 missing values generated)
 
@@ -1145,9 +1377,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000005.tmp saved as .dta
     Not matched                             0
     Matched                            21,495  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000006.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000006.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -1161,9 +1393,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000006.tmp saved as .dta
     Not matched                             0
     Matched                            21,525  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000007.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000007.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -1177,9 +1409,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000007.tmp saved as .dta
     Not matched                             0
     Matched                            22,210  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000008.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000008.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -1193,9 +1425,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000008.tmp saved as .dta
     Not matched                             0
     Matched                            22,595  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000009.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000009.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -1209,9 +1441,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000009.tmp saved as .dta
     Not matched                             0
     Matched                            22,085  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_00000a.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_00000a.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -1225,9 +1457,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_00000a.tmp saved as .dta
     Not matched                             0
     Matched                            32,410  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_00000b.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_00000b.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -1241,9 +1473,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_00000b.tmp saved as .dta
     Not matched                             0
     Matched                            30,075  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_00000c.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_00000c.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -1257,9 +1489,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_00000c.tmp saved as .dta
     Not matched                             0
     Matched                            31,240  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_00000d.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_00000d.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -1273,7 +1505,7 @@ file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_00000d.tmp saved as .dta
     Not matched                             0
     Matched                            28,885  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000001.tmp saved as .dta
     format
 
 . sort year y1
@@ -1366,6 +1598,20 @@ file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
 . gen double log_liq    = ln(real_liq + 1)
 
 . 
+. * --- weights normalised once (plan Steps 0.4 and 1.2): divided by their mean
+>  on the pooled sample of
+. * implicate 1, so that they average one there. The same numbers are used in e
+> very subsample and implicate,
+. * which keeps log-likelihoods comparable across samples. Coefficients do not 
+> depend on the scale.
+. quietly summarize wgt if mod(y1, 10) == 1, meanonly
+
+. gen double wgt_norm = wgt/r(mean)
+
+. label variable wgt_norm "SCF weight divided by its mean on the pooled sample,
+>  implicate 1"
+
+. 
 . drop x3014 x3822
 
 . compress
@@ -1375,8 +1621,6 @@ file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
 . isid year y1
 
 . save "$derived/scf_households.dta", replace
-(file C:\Economic Research\On-going\Crisis
-    Baby/data/derived/profiles/thesis/scf_households.dta not found)
 file C:\Economic Research\On-going\Crisis
     Baby/data/derived/profiles/thesis/scf_households.dta saved
 
@@ -1396,7 +1640,20 @@ end of do-file
 > Aneg_j with lambda = min + j*step,
 . *                                            for $waves and the holdout waves
 >  $holdout_waves (ages and years only)
-. *      data/derived/scf_analysis.dta
+. *      data/derived/experience_forms.dta    year x age, other summaries of th
+> e same histories:
+. *                                            seg<S>_<s>  plain average return
+>  in piece s (1 = earliest) of S equal
+. *                                                        pieces, S in $segmen
+> t_specs (thesis Table 9)
+. *                                            exp_j, hyp_j  A under exponentia
+> l weights exp(-rho k) and hyperbolic
+. *                                                        weights 1/(1 + h k),
+>  k = years before the survey, with
+. *                                                        parameter <form>_min
+>  + j*<form>_step (thesis Table 10)
+. *      data/derived/scf_analysis.dta        the household file with experienc
+> e_lookup.dta merged on
 . set varabbrev off
 
 . 
@@ -1451,6 +1708,103 @@ end of do-file
 -------------------------------------------------------------------------------
 
 . 
+. * segment_table: the history of age a in wave t has a-1 returns. It is cut in
+> to S consecutive pieces of
+. * floor((a-1)/S) years; the years left over go one each to the most recent pi
+> eces (as in the thesis).
+. capture mata: mata drop segment_table()
+
+. mata:
+------------------------------------------------- mata (type end to exit) -----
+: real matrix segment_table(real matrix R, real rowvector waves, real scalar am
+> in, real scalar amax,
+>                           real rowvector specs, real scalar shift)
+> {
+>     real scalar    t, a, i, s, S, row, c, n, base, extra, len, start
+>     real colvector k, idx, x
+>     real matrix    out
+> 
+>     out = J(cols(waves)*(amax - amin + 1), 2 + sum(specs), .)
+>     row = 0
+>     for (t = 1; t <= cols(waves); t++) {
+>         for (a = amin; a <= amax; a++) {
+>             row++
+>             n   = a - 1
+>             k   = (n::1)
+>             idx = (waves[t] :- k :+ shift) :- R[1, 1] :+ 1
+>             if (min(idx) < 1 | max(idx) > rows(R)) _error("return series too 
+> short for wave " + strofreal(waves[t]))
+>             x = R[idx, 2]
+>             if (hasmissing(x)) _error("missing return inside a history")
+>             out[row, 1] = waves[t]
+>             out[row, 2] = a
+>             c = 2
+>             for (i = 1; i <= cols(specs); i++) {
+>                 S     = specs[i]
+>                 base  = floor(n/S)
+>                 extra = n - base*S
+>                 start = 1
+>                 for (s = 1; s <= S; s++) {
+>                     len = base + (s > S - extra)
+>                     c++
+>                     out[row, c] = mean(x[|start \ start + len - 1|])
+>                     start = start + len
+>                 }
+>             }
+>         }
+>     }
+>     return(out)
+> }
+
+: end
+-------------------------------------------------------------------------------
+
+. 
+. * altform_table: A under the exponential and the hyperbolic form, one column 
+> per grid value of the parameter.
+. capture mata: mata drop altform_table()
+
+. mata:
+------------------------------------------------- mata (type end to exit) -----
+: real matrix altform_table(real matrix R, real rowvector waves, real scalar am
+> in, real scalar amax,
+>                           real colvector rho, real colvector h, real scalar s
+> hift)
+> {
+>     real scalar    t, a, j, row
+>     real colvector k, idx, x, w
+>     real matrix    out
+> 
+>     out = J(cols(waves)*(amax - amin + 1), 2 + rows(rho) + rows(h), .)
+>     row = 0
+>     for (t = 1; t <= cols(waves); t++) {
+>         for (a = amin; a <= amax; a++) {
+>             row++
+>             k   = (1::(a - 1))
+>             idx = (waves[t] :- k :+ shift) :- R[1, 1] :+ 1
+>             if (min(idx) < 1 | max(idx) > rows(R)) _error("return series too 
+> short for wave " + strofreal(waves[t]))
+>             x = R[idx, 2]
+>             if (hasmissing(x)) _error("missing return inside a history")
+>             out[row, 1] = waves[t]
+>             out[row, 2] = a
+>             for (j = 1; j <= rows(rho); j++) {
+>                 w = exp(-rho[j] :* k)
+>                 out[row, 2 + j] = quadcross(w, x)/quadsum(w)
+>             }
+>             for (j = 1; j <= rows(h); j++) {
+>                 w = 1 :/ (1 :+ h[j] :* k)
+>                 out[row, 2 + rows(rho) + j] = quadcross(w, x)/quadsum(w)
+>             }
+>         }
+>     }
+>     return(out)
+> }
+
+: end
+-------------------------------------------------------------------------------
+
+. 
 . use "$derived/returns_annual.dta", clear
 
 . drop if missing(real_return)
@@ -1494,10 +1848,59 @@ end of do-file
 . isid year age
 
 . save "$derived/experience_lookup.dta", replace
-(file C:\Economic Research\On-going\Crisis
-    Baby/data/derived/profiles/thesis/experience_lookup.dta not found)
 file C:\Economic Research\On-going\Crisis
     Baby/data/derived/profiles/thesis/experience_lookup.dta saved
+
+. 
+. * Other summaries of the same histories (R and the list of waves are still in
+>  memory)
+. local specs "$segment_specs"
+
+. local names "year age"
+
+. foreach S of local specs {
+  2.     forvalues s = 1/`S' {
+  3.         local names "`names' seg`S'_`s'"
+  4.     }
+  5. }
+
+. forvalues j = 0/`=$exp_n - 1' {
+  2.     local names "`names' exp_`j'"
+  3. }
+
+. forvalues j = 0/`=$hyp_n - 1' {
+  2.     local names "`names' hyp_`j'"
+  3. }
+
+. mata: out = segment_table(R, strtoreal(tokens(st_local("lookup_waves"))), $ag
+> e_min, $age_max, strtoreal(tokens(st_local("specs"))), `shift')
+
+. mata: alt = altform_table(R, strtoreal(tokens(st_local("lookup_waves"))), $ag
+> e_min, $age_max, $exp_min :+ $exp_step :* (0::($exp_n - 1)), $hyp_min :+ $hyp
+> _step :* (0::($hyp_n - 1)), `shift')
+
+. mata: assert(out[., (1, 2)] == alt[., (1, 2)])
+
+. mata: out = (out, alt[|1, 3 \ ., .|])
+
+. clear
+
+. mata: st_addobs(rows(out))
+
+. mata: st_store(., st_addvar("double", tokens(st_local("names"))), out)
+
+. recast int year age
+
+. label data "Step-function averages and alternative weighting forms; timing: $
+> return_timing"
+
+. isid year age
+
+. save "$derived/experience_forms.dta", replace
+(file C:\Economic Research\On-going\Crisis
+    Baby/data/derived/profiles/thesis/experience_forms.dta not found)
+file C:\Economic Research\On-going\Crisis
+    Baby/data/derived/profiles/thesis/experience_forms.dta saved
 
 . 
 . use "$derived/scf_households.dta", clear
@@ -1518,8 +1921,6 @@ file C:\Economic Research\On-going\Crisis
 . sort year y1
 
 . save "$derived/scf_analysis.dta", replace
-(file C:\Economic Research\On-going\Crisis
-    Baby/data/derived/profiles/thesis/scf_analysis.dta not found)
 file C:\Economic Research\On-going\Crisis
     Baby/data/derived/profiles/thesis/scf_analysis.dta saved
 
@@ -1578,8 +1979,6 @@ end of do-file
 . postfile `results' str12 sample double(lambda b se b_imp1 n_imp1 ll_imp1 thes
 > is_b thesis_se) ///
 >          using "$derived/gate0_results.dta", replace
-(file C:\Economic Research\On-going\Crisis
-    Baby/data/derived/profiles/thesis/gate0_results.dta not found)
 
 . 
 . capture program drop gate0_case
@@ -1676,8 +2075,8 @@ GATE 0 (Tables 2 and 3, experience coefficient): PASS
 end of do-file
 
 . use_profile main
-Profile main: vintage=extract_2022usd educ=thesis deflation=thesis risk=thesis 
-> retirement=thesis timing=thesis
+Profile main: vintage=extract_2025usd educ=corrected deflation=single risk=corr
+> ected retirement=reteq timing=calendar
 Derived files: C:\Economic Research\On-going\Crisis Baby/data/derived
 
 . display as result "GATE 0 TEST: PASS"
@@ -1771,13 +2170,13 @@ Sealed: wave 2025 is in the 2022/2025 holdout and holdout_open is off (config/c
 . tempfile rehearsal ages
 
 . holdout_sealed_part "2019" "$holdout_vintage" "`rehearsal'"
-Sealed part written: C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp
+Sealed part written: C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000001.tmp
 
 . use yy1 y1 age using "$root/data/raw/scf/$holdout_vintage/rscfp2019.dta", cle
 > ar
 
 . save `ages'
-file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000002.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_735c_50t5_000002.tmp saved as .dta
     format
 
 . use "`rehearsal'", clear
@@ -1816,18 +2215,18 @@ SEAL TEST: PASS
 end of do-file
 
 . timer list
-   1:      0.65 /        1 =       0.6480
-   2:      9.28 /        1 =       9.2780
-   3:      1.57 /        1 =       1.5690
-   4:      0.33 /        1 =       0.3290
-   5:     43.47 /        1 =      43.4670
+   1:      0.83 /        1 =       0.8290
+   2:      9.46 /        1 =       9.4570
+   3:      1.94 /        1 =       1.9350
+   4:      0.25 /        1 =       0.2510
+   5:     51.56 /        1 =      51.5570
 
 . display "Finished $S_DATE $S_TIME"
-Finished 21 Nov 2026 23:44:29
+Finished 22 Nov 2026 12:14:50
 
 . log close master
       name:  master
        log:  C:\Economic Research\On-going\Crisis Baby/output/logs/run_all.log
   log type:  text
- closed on:  21 Nov 2026, 23:44:29
+ closed on:  22 Nov 2026, 12:14:50
 -------------------------------------------------------------------------------
