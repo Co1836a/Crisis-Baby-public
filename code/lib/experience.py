@@ -49,3 +49,68 @@ def lambda_index(lam, cfg):
     if not 0 <= j < cfg["lambda_n"] or abs(lambda_grid(cfg)[j] - lam) > 1e-9:
         raise ValueError(f"lambda {lam} is not on the configured grid")
     return j
+
+
+def history_returns(returns, age, wave, shift):
+    """The age-1 returns of a history, most recent first (k = 1, ..., age-1)."""
+    k = np.arange(1, age)
+    r = returns.reindex(wave - k + shift).to_numpy(dtype=float)
+    if np.isnan(r).any():
+        raise ValueError(f"return series does not cover the history of age {age} in {wave}")
+    return r
+
+
+def segment_sizes(n, segments):
+    """Lengths of `segments` consecutive pieces of a history of n years, earliest piece first.
+    Every piece has floor(n/segments) years; the years left over go one each to the most recent pieces."""
+    base, extra = divmod(n, segments)
+    return [base + (1 if s >= segments - extra else 0) for s in range(segments)]
+
+
+def segment_means(returns, age, wave, segments, shift):
+    """Plain average return in each of `segments` equal pieces of a history, earliest piece first
+    (thesis Table 9; Malmendier and Nagel 2011, Online Appendix E)."""
+    r = history_returns(returns, age, wave, shift)[::-1]          # chronological order
+    edges = np.cumsum([0] + segment_sizes(len(r), segments))
+    return [float(r[a:b].mean()) for a, b in zip(edges[:-1], edges[1:])]
+
+
+def form_weights(age, form, param):
+    """Weights on the returns k = 1, ..., age-1 years back under one of three one-parameter forms:
+    power (age-k)^param, exponential exp(-param k), hyperbolic 1/(1 + param k). They sum to one."""
+    k = np.arange(1, age).astype(float)
+    if form == "power":
+        w = (age - k) ** param
+    elif form == "exp":
+        w = np.exp(-param * k)
+    elif form == "hyp":
+        w = 1.0 / (1.0 + param * k)
+    else:
+        raise ValueError(f"unknown weighting form {form}")
+    return w / w.sum()
+
+
+def forms_table(returns, waves, ages, segment_specs, form_grids, shift):
+    """Year x age table with the segment means seg<S>_<s> (s = 1 earliest) and the experienced return
+    under each alternative form, <form>_<j> with parameter form_grids[form][j]. Python twin of the
+    second half of code/01_build/03_experience.do (experience_forms.dta)."""
+    rows = []
+    for t in waves:
+        for a in ages:
+            r = history_returns(returns, a, t, shift)
+            row = {"year": t, "age": a}
+            for S in segment_specs:
+                for s, v in enumerate(segment_means(returns, a, t, S, shift), start=1):
+                    row[f"seg{S}_{s}"] = v
+            for form, grid in form_grids.items():
+                for j, p in enumerate(grid):
+                    row[f"{form}_{j}"] = float(form_weights(a, form, p) @ r)
+            rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def form_grid(cfg, form):
+    """Parameter grid of a weighting form: the lambda grid for the power form, <form>_min, _step, _n otherwise."""
+    if form == "power":
+        return lambda_grid(cfg)
+    return cfg[f"{form}_min"] + cfg[f"{form}_step"] * np.arange(cfg[f"{form}_n"])

@@ -30,6 +30,28 @@ global thesis_lambda_share   0.0
 global thesis_lambda_risk    1.5
 global thesis_lambda_account 1.0
 
+* Which lambda the tables use (plan Step 1.3; lambda_choice in code/lib/lambda.do, code/lib/lambda_rule.py).
+*   thesis  the thesis lambdas above, as in the bridge table
+*   sum5    for each outcome and sample, the grid point with the highest log-likelihood summed over the
+*           five implicates (output/tables/lambda_choice.csv, written by code/02_analysis/10_lambda_search.py)
+global lambda_rule  "thesis"
+
+* Grids for the two alternative weighting forms of thesis Table 10: exponential exp(-rho k) and hyperbolic
+* 1/(1 + h k), k = years before the survey; <form>_min + j*<form>_step, j = 0, ..., <form>_n-1.
+* The thesis searched both on 0 to 2 in steps of 0.05. For the exponential form that grid is almost all
+* unusable: from rho = 0.2 on, less than 0.002% of the variance of A is left within a survey wave (with heads
+* aged 25 or more, nearly all the weight is on the same few recent years for everyone), so the year effects
+* absorb it. Its grid is therefore 0 to 0.2 in steps of 0.005 (docs/phase1_results.md, Step 1.2).
+global exp_min   0
+global exp_step  0.005
+global exp_n     41
+global hyp_min   0
+global hyp_step  0.05
+global hyp_n     41
+
+* Step function of thesis Table 9: the history is cut into this many equal pieces (one specification each).
+global segment_specs "2 3 4"
+
 global base_seed    20261121
 
 * Holdout (plan Step 0.8 and Phase 4). While holdout_open is 0, only the whitelist of these waves is built
