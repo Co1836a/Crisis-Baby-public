@@ -2,15 +2,16 @@
       name:  master
        log:  C:\Economic Research\On-going\Crisis Baby/output/logs/run_all.log
   log type:  text
- opened on:  21 Nov 2026, 14:25:26
+ opened on:  21 Nov 2026, 23:43:33
 
 . display "Started $S_DATE $S_TIME | Stata `c(stata_version)' `c(edition_real)'
 > "
-Started 21 Nov 2026 14:25:26 | Stata 19.5 SE
+Started 21 Nov 2026 23:43:33 | Stata 19.5 SE
 
-. display "Settings: vintage=$extract_vintage educ=$educ_coding deflation=$defl
-> ation timing=$return_timing"
-Settings: vintage=extract_2022usd educ=thesis deflation=thesis timing=thesis
+. use_profile main
+Profile main: vintage=extract_2022usd educ=thesis deflation=thesis risk=thesis 
+> retirement=thesis timing=thesis
+Derived files: C:\Economic Research\On-going\Crisis Baby/data/derived
 
 . 
 . timer clear
@@ -18,8 +19,7 @@ Settings: vintage=extract_2022usd educ=thesis deflation=thesis timing=thesis
 . local step = 0
 
 . foreach script in 01_build/01_returns 01_build/02_clean_scf 01_build/03_exper
-> ience 01_build/04_holdout_waves ///
->                02_analysis/01_gate0_participation {
+> ience 01_build/04_holdout_waves {
   2.     local ++step
   3.     display _newline "=== `script' ==="
   4.     timer on `step'
@@ -37,6 +37,8 @@ Settings: vintage=extract_2022usd educ=thesis deflation=thesis timing=thesis
 > ed y is calendar year y-1)
 . *        ret_pos, ret_neg  the same return split into gains and losses
 . *        cpi          January CPI
+. set varabbrev off
+
 . 
 . import excel using "$root/data/raw/shiller/Shiller.xls", sheet("Data") cellra
 > nge(A9) clear
@@ -92,7 +94,7 @@ Time variable: year, 1871 to 2025
 . compress
   (0 bytes saved)
 
-. save "$root/data/derived/returns_annual.dta", replace
+. save "$derived/returns_annual.dta", replace
 file C:\Economic Research\On-going\Crisis
     Baby/data/derived/returns_annual.dta saved
 
@@ -110,20 +112,24 @@ end of do-file
 . *      data/derived/returns_annual.dta        January CPI, used only by the t
 > hesis deflation
 . * Out: data/derived/scf_households.dta
-. * Switches: extract_vintage, deflation. Both education codings are kept; the 
-> analysis chooses.
+. * Switches: extract_vintage, deflation, retirement_equity. Both education cod
+> ings are kept and risk
+. *           tolerance is kept as asked (X3014); the analysis chooses the codi
+> ng and the scale.
+. set varabbrev off
+
 . 
 . 
 . tempfile pooled cpi
 
-. use year cpi using "$root/data/derived/returns_annual.dta", clear
+. use year cpi using "$derived/returns_annual.dta", clear
 
 . quietly summarize cpi if year == 2019, meanonly
 
 . local cpi_base = r(mean)
 
 . save `cpi'
-file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_000002.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000002.tmp saved as .dta
     format
 
 . 
@@ -158,41 +164,54 @@ file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_000002.tmp saved as .dta
  19.     merge m:1 year using `cpi', keep(match) nogenerate
  20. 
 .     * --- dollar amounts
-.     if "$deflation" == "thesis" {
- 21.         * Thesis: treats the extract as nominal and deflates it again to 2
-> 019 with Shiller's CPI.
-.         local f = `cpi_base'/cpi[1]
- 22.         gen double real_income        = income   * `f'
- 23.         gen double real_networth      = networth * `f'
- 24.         gen double real_liq           = liq      * `f'
- 25.         gen double real_fin           = fin      * `f'
- 26.         gen double real_total_equity  = equity   * `f'
- 27.         gen double real_taxable_equity = stocks * `f' + x3822 * `f'
- 28.         gen double real_retirement_equity = max(real_total_equity - real_t
+.     * d: the thesis deflator, January CPI of 2019 over January CPI of the sur
+> vey year (Shiller).
+.     * f: what the extract amounts are multiplied by. The extract is already i
+> n constant dollars, so the
+.     *    thesis deflation applies d a second time; single deflation leaves th
+> e extract as it is.
+.     local d = `cpi_base'/cpi[1]
+ 21.     if      "$deflation" == "thesis" local f "`d'"
+ 22.     else if "$deflation" == "single" local f "1"
+ 23.     else {
+ 24.         display as error "deflation must be thesis or single"
+ 25.         exit 198
+ 26.     }
+ 27.     gen double real_income        = income   * `f'
+ 28.     gen double real_networth      = networth * `f'
+ 29.     gen double real_liq           = liq      * `f'
+ 30.     gen double real_fin           = fin      * `f'
+ 31.     gen double real_total_equity  = equity   * `f'
+ 32. 
+.     * --- taxable and retirement equity
+.     if "$retirement_equity" == "thesis" {
+ 33.         * Thesis: stock mutual funds from the full file (X3822, nominal, t
+> imes d), and retirement equity
+.         * as what is left of total equity. Under single deflation the units a
+> re still mixed (extract
+.         * dollars and 2019 dollars); the reteq setting is what removes the pr
+> oblem.
+.         gen double real_taxable_equity    = stocks * `f' + x3822 * `d'
+ 34.         gen double real_retirement_equity = max(real_total_equity - real_t
 > axable_equity, 0)
- 29.     }
- 30.     else if "$deflation" == "single" {
- 31.         * The extract is already in constant dollars; the Fed's own compon
-> ents are used throughout.
-.         gen double real_income        = income
- 32.         gen double real_networth      = networth
- 33.         gen double real_liq           = liq
- 34.         gen double real_fin           = fin
- 35.         gen double real_total_equity  = equity
- 36.         gen double real_taxable_equity = stocks + stmutf
- 37.         gen double real_retirement_equity = reteq
- 38.     }
- 39.     else {
- 40.         display as error "deflation must be thesis or single"
- 41.         exit 198
- 42.     }
- 43.     drop cpi
- 44. 
+ 35.     }
+ 36.     else if "$retirement_equity" == "reteq" {
+ 37.         * The Fed's own components: directly held stocks and stock mutual 
+> funds; equity in retirement accounts.
+.         gen double real_taxable_equity    = (stocks + stmutf) * `f'
+ 38.         gen double real_retirement_equity = reteq * `f'
+ 39.     }
+ 40.     else {
+ 41.         display as error "retirement_equity must be thesis or reteq"
+ 42.         exit 198
+ 43.     }
+ 44.     drop cpi
+ 45. 
 .     if `first' == 0 append using `pooled'
- 45.     save `pooled', replace
- 46.     local first = 0
- 47. }
-file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_000003.tmp saved as .dta
+ 46.     save `pooled', replace
+ 47.     local first = 0
+ 48. }
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000003.tmp saved as .dta
     format
 (15,715 missing values generated)
 
@@ -207,10 +226,10 @@ file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_000003.tmp saved as .dta
     Not matched                             0
     Matched                            15,715  
     -----------------------------------------
-(file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_000001.tmp not found)
-file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_000001.tmp saved as .dta
+(file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp not found)
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_000004.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000004.tmp saved as .dta
     format
 (19,530 missing values generated)
 
@@ -225,9 +244,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_000004.tmp saved as .dta
     Not matched                             0
     Matched                            19,530  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_000005.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000005.tmp saved as .dta
     format
 (21,495 missing values generated)
 
@@ -242,9 +261,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_000005.tmp saved as .dta
     Not matched                             0
     Matched                            21,495  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_000006.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000006.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -258,9 +277,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_000006.tmp saved as .dta
     Not matched                             0
     Matched                            21,525  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_000007.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000007.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -274,9 +293,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_000007.tmp saved as .dta
     Not matched                             0
     Matched                            22,210  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_000008.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000008.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -290,9 +309,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_000008.tmp saved as .dta
     Not matched                             0
     Matched                            22,595  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_000009.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000009.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -306,9 +325,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_000009.tmp saved as .dta
     Not matched                             0
     Matched                            22,085  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_00000a.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_00000a.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -322,9 +341,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_00000a.tmp saved as .dta
     Not matched                             0
     Matched                            32,410  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_00000b.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_00000b.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -338,9 +357,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_00000b.tmp saved as .dta
     Not matched                             0
     Matched                            30,075  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_00000c.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_00000c.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -354,9 +373,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_00000c.tmp saved as .dta
     Not matched                             0
     Matched                            31,240  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_00000d.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_00000d.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -370,7 +389,7 @@ file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_00000d.tmp saved as .dta
     Not matched                             0
     Matched                            28,885  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
     format
 
 . sort year y1
@@ -471,7 +490,7 @@ file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_000001.tmp saved as .dta
 
 . isid year y1
 
-. save "$root/data/derived/scf_households.dta", replace
+. save "$derived/scf_households.dta", replace
 file C:\Economic Research\On-going\Crisis
     Baby/data/derived/scf_households.dta saved
 
@@ -492,6 +511,8 @@ end of do-file
 . *                                            for $waves and the holdout waves
 >  $holdout_waves (ages and years only)
 . *      data/derived/scf_analysis.dta
+. set varabbrev off
+
 . 
 . if      "$return_timing" == "thesis"   local shift = 0
 
@@ -544,7 +565,7 @@ end of do-file
 -------------------------------------------------------------------------------
 
 . 
-. use "$root/data/derived/returns_annual.dta", clear
+. use "$derived/returns_annual.dta", clear
 
 . drop if missing(real_return)
 (1 observation deleted)
@@ -586,15 +607,14 @@ end of do-file
 
 . isid year age
 
-. save "$root/data/derived/experience_lookup.dta", replace
+. save "$derived/experience_lookup.dta", replace
 file C:\Economic Research\On-going\Crisis
     Baby/data/derived/experience_lookup.dta saved
 
 . 
-. use "$root/data/derived/scf_households.dta", clear
+. use "$derived/scf_households.dta", clear
 
-. merge m:1 year age using "$root/data/derived/experience_lookup.dta", keep(mas
-> ter match)
+. merge m:1 year age using "$derived/experience_lookup.dta", keep(master match)
 (variable age was byte, now int to accommodate using data's values)
 
     Result                      Number of obs
@@ -609,7 +629,7 @@ file C:\Economic Research\On-going\Crisis
 
 . sort year y1
 
-. save "$root/data/derived/scf_analysis.dta", replace
+. save "$derived/scf_analysis.dta", replace
 file C:\Economic Research\On-going\Crisis Baby/data/derived/scf_analysis.dta
     saved
 
@@ -693,11 +713,11 @@ end of do-file
   7.     local first = 0
   8. }
 (2,785 observations deleted)
-(file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_000001.tmp not found)
-file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_000001.tmp saved as .dta
+(file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp not found)
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
     format
 (2,670 observations deleted)
-file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
     format
 
 . gen byte implicate = mod(y1, 10)
@@ -731,9 +751,7 @@ file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_000001.tmp saved as .dta
   variable kids_sq was int now byte
   (39,320 bytes saved)
 
-. save "$root/data/derived/holdout_open.dta", replace
-(file C:\Economic Research\On-going\Crisis Baby/data/derived/holdout_open.dta
-    not found)
+. save "$derived/holdout_open.dta", replace
 file C:\Economic Research\On-going\Crisis Baby/data/derived/holdout_open.dta
     saved
 
@@ -764,17 +782,778 @@ holdout_open = 0: sealed part not built; no 2022/2025 variable outside the whit
 . 
 end of do-file
 
-=== 02_analysis/01_gate0_participation ===
+. 
+. * Tests
+. display _newline "=== tests/stata/test_lambda ==="
+
+=== tests/stata/test_lambda ===
+
+. do "$root/tests/stata/test_lambda.do"
+
+. * lambda_index (code/lib/lambda.do) finds lambda by value on the thesis grid 
+> and on the wider Step 1.3 grid,
+. * and refuses values that are off the grid. Run by run_all.do.
+. set varabbrev off
+
+. local saved_min  "$lambda_min"
+
+. local saved_step "$lambda_step"
+
+. local saved_n    "$lambda_n"
+
+. 
+. * Thesis grid: 0, 0.1, ..., 5
+. global lambda_min  0
+
+. global lambda_step 0.1
+
+. global lambda_n    51
+
+. lambda_index 1.2
+
+. assert r(j) == 12 & "`r(A)'" == "A_12"
+
+. lambda_index 0.0
+
+. assert r(j) == 0
+
+. lambda_index 5
+
+. assert r(j) == 50
+
+. capture noisily lambda_index 5.1
+lambda 5.1 is not on the grid 0 + j*0.1, j = 0, ..., 50
+
+. assert _rc == 198
+
+. capture noisily lambda_index 1.25
+lambda 1.25 is not on the grid 0 + j*0.1, j = 0, ..., 50
+
+. assert _rc == 198
+
+. 
+. * Step 1.3 grid: -1, -0.9, ..., 5. The same values of lambda sit ten columns 
+> further along.
+. global lambda_min  -1
+
+. global lambda_n    61
+
+. lambda_index 1.2
+
+. assert r(j) == 22 & "`r(A)'" == "A_22"
+
+. lambda_index -1
+
+. assert r(j) == 0
+
+. lambda_index 0
+
+. assert r(j) == 10
+
+. lambda_index 5
+
+. assert r(j) == 60
+
+. capture noisily lambda_index -1.1
+lambda -1.1 is not on the grid -1 + j*0.1, j = 0, ..., 60
+
+. assert _rc == 198
+
+. capture noisily lambda_index abc
+lambda_index needs a number, got: abc
+
+. assert _rc == 198
+
+. 
+. global lambda_min  `saved_min'
+
+. global lambda_step `saved_step'
+
+. global lambda_n    `saved_n'
+
+. display as result "LAMBDA INDEX TEST: PASS"
+LAMBDA INDEX TEST: PASS
+
+. 
+end of do-file
+
+. if "$check_gate0" == "1" {
+.     local ++step
+.     display _newline "=== tests/stata/test_gate0 ==="
+
+=== tests/stata/test_gate0 ===
+.     timer on `step'
+.     do "$root/tests/stata/test_gate0.do"
+
+. * Gate 0 as a standing test (plan Gate 0): whatever the settings i
+> n config/config.do, the build
+. * run under the thesis profile must still give thesis Tables 2 and 3 to three
+>  decimals.
+. * Rebuilds data/derived/profiles/thesis/ from the raw files and runs the comp
+> arison, then puts the main
+. * settings back. Run by run_all.do when check_gate0 is 1 (about one minute). 
+> Stops with error 9 on a mismatch.
+. set varabbrev off
+
+. 
+. use_profile thesis
+Profile thesis: vintage=extract_2022usd educ=thesis deflation=thesis risk=thesi
+> s retirement=thesis timing=thesis
+Derived files: C:\Economic Research\On-going\Crisis Baby/data/derived/profiles/
+> thesis
+
+. foreach script in 01_build/01_returns 01_build/02_clean_scf 01_build/03_exper
+> ience ///
+>                   02_analysis/01_gate0_participation {
+  2.     display _newline "--- thesis profile: `script' ---"
+  3.     do "$root/code/`script'.do"
+  4. }
+
+--- thesis profile: 01_build/01_returns ---
+
+. * Annual real stock returns and January CPI from Shiller's monthly file.
+. * In:  data/raw/shiller/Shiller.xls (sheet "Data": column A date as yyyy.mm, 
+> E CPI, J real total return price)
+. * Out: data/derived/returns_annual.dta, one row per year:
+. *        real_return  January of year-1 to January of year (so the row labell
+> ed y is calendar year y-1)
+. *        ret_pos, ret_neg  the same return split into gains and losses
+. *        cpi          January CPI
+. set varabbrev off
+
+. 
+. import excel using "$root/data/raw/shiller/Shiller.xls", sheet("Data") cellra
+> nge(A9) clear
+(26 vars, 2,486 obs)
+
+. keep A E J
+
+. foreach v in A E J {
+  2.     capture confirm numeric variable `v'
+  3.     if _rc destring `v', replace force
+  4. }
+E: contains nonnumeric characters; replaced as double
+(626 missing values generated)
+
+. rename (A E J) (date cpi rtr_price)
+
+. drop if missing(date) | missing(rtr_price)
+(626 observations deleted)
+
+. 
+. gen int year  = floor(date)
+
+. gen int month = round((date - year)*100)
+
+. keep if month == 1
+(1,705 observations deleted)
+
+. isid year
+
+. tsset year
+
+Time variable: year, 1871 to 2025
+        Delta: 1 unit
+
+. 
+. gen double real_return = rtr_price/L.rtr_price - 1
+(1 missing value generated)
+
+. gen double ret_pos = max(real_return, 0) if !missing(real_return)
+(1 missing value generated)
+
+. gen double ret_neg = min(real_return, 0) if !missing(real_return)
+(1 missing value generated)
+
+. 
+. keep year cpi real_return ret_pos ret_neg
+
+. label variable real_return "Real total return, January of year-1 to January o
+> f year"
+
+. label variable cpi         "CPI, January"
+
+. compress
+  (0 bytes saved)
+
+. save "$derived/returns_annual.dta", replace
+(file C:\Economic Research\On-going\Crisis
+    Baby/data/derived/profiles/thesis/returns_annual.dta not found)
+file C:\Economic Research\On-going\Crisis
+    Baby/data/derived/profiles/thesis/returns_annual.dta saved
+
+. 
+end of do-file
+
+--- thesis profile: 01_build/02_clean_scf ---
+
+. * Household file: one row per household and implicate, all waves, sample rest
+> rictions applied.
+. * In:  data/raw/scf/<vintage>/rscfpYYYY.dta   summary extract (real dollars o
+> f the vintage)
+. *      data/raw/scf/full/pYYi6.dta            full public file, for X3014 (ri
+> sk) and X3822 (stock funds)
+. *      data/derived/returns_annual.dta        January CPI, used only by the t
+> hesis deflation
+. * Out: data/derived/scf_households.dta
+. * Switches: extract_vintage, deflation, retirement_equity. Both education cod
+> ings are kept and risk
+. *           tolerance is kept as asked (X3014); the analysis chooses the codi
+> ng and the scale.
+. set varabbrev off
+
+. 
+. 
+. tempfile pooled cpi
+
+. use year cpi using "$derived/returns_annual.dta", clear
+
+. quietly summarize cpi if year == 2019, meanonly
+
+. local cpi_base = r(mean)
+
+. save `cpi'
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000002.tmp saved as .dta
+    format
+
+. 
+. local first = 1
+
+. foreach y of global waves {
+  2.     local yy = substr("`y'", 3, 2)
+  3. 
+.     * --- two variables that the summary extract does not carry
+.     capture use yy1 y1 x3014 x3822 using "$root/data/raw/scf/full/p`yy'i6.dta
+> ", clear
+  4.     if _rc {
+  5.         use YY1 Y1 X3014 X3822 using "$root/data/raw/scf/full/p`yy'i6.dta"
+> , clear
+  6.         rename (YY1 Y1 X3014 X3822) (yy1 y1 x3014 x3822)
+  7.     }
+  8.     tempfile full
+  9.     save `full'
+ 10. 
+.     * --- summary extract
+.     use "$root/data/raw/scf/$extract_vintage/rscfp`y'.dta", clear
+ 11.     capture rename *, lower
+ 12.     capture rename x1 y1
+ 13.     capture rename xx1 yy1
+ 14.     capture confirm variable iinternet
+ 15.     if _rc gen byte iinternet = .
+ 16.     keep yy1 y1 wgt age married kids lf occat1 race educ edcl income netwo
+> rth liq fin ///
+>          equity stocks stmutf reteq thrift irakh dbplant iinternet
+ 17.     merge 1:1 yy1 y1 using `full', assert(match) nogenerate
+ 18.     gen int year = `y'
+ 19.     merge m:1 year using `cpi', keep(match) nogenerate
+ 20. 
+.     * --- dollar amounts
+.     * d: the thesis deflator, January CPI of 2019 over January CPI of the sur
+> vey year (Shiller).
+.     * f: what the extract amounts are multiplied by. The extract is already i
+> n constant dollars, so the
+.     *    thesis deflation applies d a second time; single deflation leaves th
+> e extract as it is.
+.     local d = `cpi_base'/cpi[1]
+ 21.     if      "$deflation" == "thesis" local f "`d'"
+ 22.     else if "$deflation" == "single" local f "1"
+ 23.     else {
+ 24.         display as error "deflation must be thesis or single"
+ 25.         exit 198
+ 26.     }
+ 27.     gen double real_income        = income   * `f'
+ 28.     gen double real_networth      = networth * `f'
+ 29.     gen double real_liq           = liq      * `f'
+ 30.     gen double real_fin           = fin      * `f'
+ 31.     gen double real_total_equity  = equity   * `f'
+ 32. 
+.     * --- taxable and retirement equity
+.     if "$retirement_equity" == "thesis" {
+ 33.         * Thesis: stock mutual funds from the full file (X3822, nominal, t
+> imes d), and retirement equity
+.         * as what is left of total equity. Under single deflation the units a
+> re still mixed (extract
+.         * dollars and 2019 dollars); the reteq setting is what removes the pr
+> oblem.
+.         gen double real_taxable_equity    = stocks * `f' + x3822 * `d'
+ 34.         gen double real_retirement_equity = max(real_total_equity - real_t
+> axable_equity, 0)
+ 35.     }
+ 36.     else if "$retirement_equity" == "reteq" {
+ 37.         * The Fed's own components: directly held stocks and stock mutual 
+> funds; equity in retirement accounts.
+.         gen double real_taxable_equity    = (stocks + stmutf) * `f'
+ 38.         gen double real_retirement_equity = reteq * `f'
+ 39.     }
+ 40.     else {
+ 41.         display as error "retirement_equity must be thesis or reteq"
+ 42.         exit 198
+ 43.     }
+ 44.     drop cpi
+ 45. 
+.     if `first' == 0 append using `pooled'
+ 46.     save `pooled', replace
+ 47.     local first = 0
+ 48. }
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000003.tmp saved as .dta
+    format
+(15,715 missing values generated)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                            15,715  
+    -----------------------------------------
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                            15,715  
+    -----------------------------------------
+(file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp not found)
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
+    format
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000004.tmp saved as .dta
+    format
+(19,530 missing values generated)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                            19,530  
+    -----------------------------------------
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                            19,530  
+    -----------------------------------------
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
+    format
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000005.tmp saved as .dta
+    format
+(21,495 missing values generated)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                            21,495  
+    -----------------------------------------
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                            21,495  
+    -----------------------------------------
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
+    format
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000006.tmp saved as .dta
+    format
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                            21,525  
+    -----------------------------------------
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                            21,525  
+    -----------------------------------------
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
+    format
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000007.tmp saved as .dta
+    format
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                            22,210  
+    -----------------------------------------
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                            22,210  
+    -----------------------------------------
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
+    format
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000008.tmp saved as .dta
+    format
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                            22,595  
+    -----------------------------------------
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                            22,595  
+    -----------------------------------------
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
+    format
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000009.tmp saved as .dta
+    format
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                            22,085  
+    -----------------------------------------
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                            22,085  
+    -----------------------------------------
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
+    format
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_00000a.tmp saved as .dta
+    format
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                            32,410  
+    -----------------------------------------
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                            32,410  
+    -----------------------------------------
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
+    format
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_00000b.tmp saved as .dta
+    format
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                            30,075  
+    -----------------------------------------
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                            30,075  
+    -----------------------------------------
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
+    format
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_00000c.tmp saved as .dta
+    format
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                            31,240  
+    -----------------------------------------
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                            31,240  
+    -----------------------------------------
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
+    format
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_00000d.tmp saved as .dta
+    format
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                            28,885  
+    -----------------------------------------
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                            28,885  
+    -----------------------------------------
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp saved as .dta
+    format
+
+. sort year y1
+
+. 
+. * --- outcomes
+. gen byte stock_participation      = real_total_equity > 0
+
+. gen byte taxable_participation    = real_taxable_equity > 0
+
+. gen byte retirement_participation = real_retirement_equity > 0
+
+. gen double risky_share = min(real_total_equity/real_fin, 1) if real_fin > 0
+(12,422 missing values generated)
+
+. gen byte risk_tolerance = x3014
+
+. label variable risk_tolerance "X3014 as asked: 1 substantial risk ... 4 no ri
+> sk"
+
+. 
+. * --- controls
+. gen byte race_white    = race == 1
+
+. gen byte married_d     = married == 1
+
+. gen int  kids_sq       = kids^2
+
+. gen byte retired       = lf == 0
+
+. gen byte self_employed = occat1 == 2
+
+. gen byte has_db_pension = dbplant == 1 if !missing(dbplant)
+
+. gen byte has_dc_pension = thrift > 0   if !missing(thrift)
+
+. gen double pct_liq_in_dc = min(real_retirement_equity/real_liq, 1) if real_li
+> q > 0
+(16,477 missing values generated)
+
+. 
+. * Education, both codings. EDUC is a category code (12 bachelor's, 13 master'
+> s, 14 doctorate),
+. * so the thesis coding is wrong; EDCL is 1 no high school, 2 high school, 3 s
+> ome college, 4 degree.
+. gen byte educ_hs_thesis      = educ == 12
+
+. gen byte educ_somecol_thesis = educ == 13
+
+. gen byte educ_college_thesis = educ == 14
+
+. gen byte educ_hs_corrected      = edcl == 2
+
+. gen byte educ_somecol_corrected = edcl == 3
+
+. gen byte educ_college_corrected = edcl == 4
+
+. 
+. * --- sample: heads aged 25-75 with positive liquid assets (applied to each i
+> mplicate, as in the thesis)
+. count
+  267,765
+
+. keep if inrange(age, $age_min, $age_max)
+(31,331 observations deleted)
+
+. drop if real_liq <= 0
+(14,066 observations deleted)
+
+. count
+  222,368
+
+. 
+. * --- winsorise income and liquid assets at the 1st and 99th weighted percent
+> iles within wave, then logs
+. foreach v in real_income real_liq {
+  2.     foreach y of global waves {
+  3.         quietly summarize `v' if year == `y' [aw=wgt], detail
+  4.         local p1  = r(p1)
+  5.         local p99 = r(p99)
+  6.         quietly replace `v' = `p99' if `v' > `p99' & year == `y' & !missin
+> g(`v')
+  7.         quietly replace `v' = `p1'  if `v' < `p1'  & year == `y' & !missin
+> g(`v')
+  8.     }
+  9. }
+
+. gen double log_income = ln(real_income + 1)
+
+. gen double log_liq    = ln(real_liq + 1)
+
+. 
+. drop x3014 x3822
+
+. compress
+  variable kids_sq was int now byte
+  (222,368 bytes saved)
+
+. isid year y1
+
+. save "$derived/scf_households.dta", replace
+(file C:\Economic Research\On-going\Crisis
+    Baby/data/derived/profiles/thesis/scf_households.dta not found)
+file C:\Economic Research\On-going\Crisis
+    Baby/data/derived/profiles/thesis/scf_households.dta saved
+
+. 
+end of do-file
+
+--- thesis profile: 01_build/03_experience ---
+
+. * Experienced returns A(age, wave; lambda) on the lambda grid, merged onto th
+> e household file.
+. *   A = sum_{k=1}^{age-1} (age-k)^lambda * R[wave-k+shift] / sum_{k=1}^{age-1
+> } (age-k)^lambda
+. *   shift = 0 (thesis timing) or 1 (calendar timing); R[y] is the row labelle
+> d y in returns_annual.dta.
+. * In:  data/derived/returns_annual.dta, data/derived/scf_households.dta
+. * Out: data/derived/experience_lookup.dta   year x age, columns A_j, Apos_j, 
+> Aneg_j with lambda = min + j*step,
+. *                                            for $waves and the holdout waves
+>  $holdout_waves (ages and years only)
+. *      data/derived/scf_analysis.dta
+. set varabbrev off
+
+. 
+. if      "$return_timing" == "thesis"   local shift = 0
+
+. else if "$return_timing" == "calendar" local shift = 1
+
+. else {
+.     display as error "return_timing must be thesis or calendar"
+.     exit 198
+. }
+
+. 
+. capture mata: mata drop experience_table()
+
+. mata:
+------------------------------------------------- mata (type end to exit) -----
+: real matrix experience_table(real matrix R, real rowvector waves, real scalar
+>  amin, real scalar amax,
+>                              real colvector lam, real scalar shift)
+> {
+>     real scalar    t, a, j, row, nl
+>     real colvector k, w, idx
+>     real matrix    x, out
+> 
+>     nl  = rows(lam)
+>     out = J(cols(waves)*(amax - amin + 1), 2 + 3*nl, .)
+>     row = 0
+>     for (t = 1; t <= cols(waves); t++) {
+>         for (a = amin; a <= amax; a++) {
+>             row++
+>             k   = (1::(a - 1))
+>             idx = (waves[t] :- k :+ shift) :- R[1, 1] :+ 1
+>             if (min(idx) < 1 | max(idx) > rows(R)) _error("return series too 
+> short for wave " + strofreal(waves[t]))
+>             x = R[idx, 2..4]
+>             if (hasmissing(x)) _error("missing return inside a history")
+>             out[row, 1] = waves[t]
+>             out[row, 2] = a
+>             for (j = 1; j <= nl; j++) {
+>                 w = (a :- k):^lam[j]
+>                 out[row, 2 + j]        = quadcross(w, x[., 1])/quadsum(w)
+>                 out[row, 2 + nl + j]   = quadcross(w, x[., 2])/quadsum(w)
+>                 out[row, 2 + 2*nl + j] = quadcross(w, x[., 3])/quadsum(w)
+>             }
+>         }
+>     }
+>     return(out)
+> }
+
+: end
+-------------------------------------------------------------------------------
+
+. 
+. use "$derived/returns_annual.dta", clear
+
+. drop if missing(real_return)
+(1 observation deleted)
+
+. assert year == year[_n-1] + 1 if _n > 1
+
+. 
+. local names "year age"
+
+. foreach stub in A Apos Aneg {
+  2.     forvalues j = 0/`=$lambda_n - 1' {
+  3.         local names "`names' `stub'_`j'"
+  4.     }
+  5. }
+
+. mata: R    = st_data(., ("year", "real_return", "ret_pos", "ret_neg"))
+
+. mata: lam  = $lambda_min :+ $lambda_step :* (0::($lambda_n - 1))
+
+. local open_waves "$waves"
+
+. local sealed_waves "$holdout_waves"
+
+. local lookup_waves : list open_waves | sealed_waves
+
+. mata: out  = experience_table(R, strtoreal(tokens(st_local("lookup_waves"))),
+>  $age_min, $age_max, lam, `shift')
+
+. clear
+
+. mata: st_addobs(rows(out))
+
+. mata: st_store(., st_addvar("double", tokens(st_local("names"))), out)
+
+. recast int year age
+
+. label data "Experienced returns; lambda_j = $lambda_min + j*$lambda_step; tim
+> ing: $return_timing"
+
+. isid year age
+
+. save "$derived/experience_lookup.dta", replace
+(file C:\Economic Research\On-going\Crisis
+    Baby/data/derived/profiles/thesis/experience_lookup.dta not found)
+file C:\Economic Research\On-going\Crisis
+    Baby/data/derived/profiles/thesis/experience_lookup.dta saved
+
+. 
+. use "$derived/scf_households.dta", clear
+
+. merge m:1 year age using "$derived/experience_lookup.dta", keep(master match)
+(variable age was byte, now int to accommodate using data's values)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                           222,368  (_merge==3)
+    -----------------------------------------
+
+. assert _merge == 3
+
+. drop _merge
+
+. sort year y1
+
+. save "$derived/scf_analysis.dta", replace
+(file C:\Economic Research\On-going\Crisis
+    Baby/data/derived/profiles/thesis/scf_analysis.dta not found)
+file C:\Economic Research\On-going\Crisis
+    Baby/data/derived/profiles/thesis/scf_analysis.dta saved
+
+. 
+end of do-file
+
+--- thesis profile: 02_analysis/01_gate0_participation ---
 
 . * Gate 0: the participation probit of thesis Tables 2 and 3, five implicates,
 >  Rubin's rules.
-. * In:  data/derived/scf_analysis.dta
-. * Out: output/tables/gate0_comparison.csv   rebuilt estimates next to the the
+. * In:  $derived/scf_analysis.dta, built under the thesis profile (config/conf
+> ig.do, profile_thesis)
+. * Out: $derived/gate0_results.dta
+. *      output/tables/gate0_comparison.csv   rebuilt estimates next to the the
 > sis numbers
-. * The comparison is meaningful only under the thesis settings in config/confi
-> g.do.
+. * Run by tests/stata/test_gate0.do. It refuses any profile but "thesis": the 
+> comparison means nothing
+. * under other settings. Lambda is named by value (thesis_lambda_* in config/c
+> onfig.do) and found on the
+. * grid by lambda_index, so the grid can be widened without changing which lam
+> bda is compared.
+. * Stops with error 9 if any of the six numbers differs from the thesis at thr
+> ee decimals.
+. set varabbrev off
+
 . 
-. use "$root/data/derived/scf_analysis.dta", clear
+. if "$profile" != "thesis" {
+.     display as error "01_gate0_participation.do runs under the thesis profile
+>  only (use_profile thesis)"
+.     exit 198
+. }
+
+. 
+. use "$derived/scf_analysis.dta", clear
 
 . gen byte implicate = mod(y1, 10)
 
@@ -798,55 +1577,63 @@ end of do-file
 
 . postfile `results' str12 sample double(lambda b se b_imp1 n_imp1 ll_imp1 thes
 > is_b thesis_se) ///
->          using "$root/data/derived/gate0_results.dta", replace
+>          using "$derived/gate0_results.dta", replace
+(file C:\Economic Research\On-going\Crisis
+    Baby/data/derived/profiles/thesis/gate0_results.dta not found)
 
 . 
 . capture program drop gate0_case
 
 . program define gate0_case
-  1.     args results label j cond thesis_b thesis_se
-  2.     tempname B V
-  3.     matrix `B' = J(5, 1, .)
-  4.     matrix `V' = J(5, 1, .)
-  5.     forvalues m = 1/5 {
-  6.         quietly probit stock_participation A_`j' $controls if implicate ==
->  `m' & `cond' [pw=wgt], vce(robust)
-  7.         matrix `B'[`m', 1] = _b[A_`j']
-  8.         matrix `V'[`m', 1] = _se[A_`j']^2
-  9.         if `m' == 1 {
- 10.             local b1  = _b[A_`j']
- 11.             local n1  = e(N)
- 12.             local ll1 = e(ll)
- 13.         }
- 14.     }
- 15.     rubin_scalar `B' `V'
- 16.     display as text %-10s "`label'" " lambda " %3.1f ($lambda_min + `j'*$l
-> ambda_step)        ///
+  1.     args results label lambda cond thesis_b thesis_se
+  2.     lambda_index `lambda'
+  3.     local A "`r(A)'"
+  4.     tempname B V
+  5.     matrix `B' = J(5, 1, .)
+  6.     matrix `V' = J(5, 1, .)
+  7.     forvalues m = 1/5 {
+  8.         quietly probit stock_participation `A' $controls if implicate == `
+> m' & `cond' [pw=wgt], vce(robust)
+  9.         matrix `B'[`m', 1] = _b[`A']
+ 10.         matrix `V'[`m', 1] = _se[`A']^2
+ 11.         if `m' == 1 {
+ 12.             local b1  = _b[`A']
+ 13.             local n1  = e(N)
+ 14.             local ll1 = e(ll)
+ 15.         }
+ 16.     }
+ 17.     rubin_scalar `B' `V'
+ 18.     display as text %-10s "`label'" " lambda " %3.1f `lambda' " (`A')"    
+>                     ///
 >         "  beta " %7.3f r(b) " (" %5.3f r(se) ")   thesis " %7.3f `thesis_b' 
 > " (" %5.3f `thesis_se' ")" ///
 >         "   N1 " %6.0f `n1' "  LL1 " %14.0fc `ll1'
- 17.     post `results' ("`label'") ($lambda_min + `j'*$lambda_step) (r(b)) (r(
-> se)) (`b1') (`n1') (`ll1') ///
->         (`thesis_b') (`thesis_se')
- 18. end
+ 19.     post `results' ("`label'") (`lambda') (r(b)) (r(se)) (`b1') (`n1') (`l
+> l1') (`thesis_b') (`thesis_se')
+ 20. end
 
 . 
-. gate0_case `results' pooled   10 "year>=1989" 7.991 1.689
-pooled     lambda 1.0  beta   7.991 (1.689)   thesis   7.991 (1.689)   N1  4447
-> 3  LL1    -78,378,424
+. * Thesis Table 2 (pooled) and Table 3 (before and after 2008): coefficient an
+> d standard error as printed.
+. gate0_case `results' pooled   $thesis_lambda_pooled "year < ."            7.9
+> 91 1.689
+pooled     lambda 1.0 (A_10)  beta   7.991 (1.689)   thesis   7.991 (1.689)   N
+> 1  44473  LL1    -78,378,424
 
-. gate0_case `results' pre2008  12 "year<=2007" 8.985 2.199
-pre2008    lambda 1.2  beta   8.985 (2.199)   thesis   8.985 (2.199)   N1  2368
-> 6  LL1    -48,335,999
+. gate0_case `results' pre2008  $thesis_lambda_pre    "year < $post_start"  8.9
+> 85 2.199
+pre2008    lambda 1.2 (A_12)  beta   8.985 (2.199)   thesis   8.985 (2.199)   N
+> 1  23686  LL1    -48,335,999
 
-. gate0_case `results' post2008  0 "year>=2010" 3.410 2.538
-post2008   lambda 0.0  beta   3.410 (2.538)   thesis   3.410 (2.538)   N1  2078
-> 7  LL1    -29,693,305
+. gate0_case `results' post2008 $thesis_lambda_post   "year >= $post_start" 3.4
+> 10 2.538
+post2008   lambda 0.0 (A_0)  beta   3.410 (2.538)   thesis   3.410 (2.538)   N1
+>   20787  LL1    -29,693,305
 
 . postclose `results'
 
 . 
-. use "$root/data/derived/gate0_results.dta", clear
+. use "$derived/gate0_results.dta", clear
 
 . gen double diff_b  = b - thesis_b
 
@@ -876,15 +1663,32 @@ file C:\Economic Research\On-going\Crisis Baby/output/tables/gate0_comparison.c
 
 . quietly count if match == 0
 
-. if r(N) == 0 display as result "GATE 0 (Tables 2 and 3, experience coefficien
-> t): PASS"
-GATE 0 (Tables 2 and 3, experience coefficient): PASS
+. if r(N) > 0 {
+.     display as error "GATE 0: " r(N) " of " _N " rows do not match the thesis
+>  to three decimals"
+.     exit 9
+. }
 
-. else         display as error  "GATE 0: " r(N) " of " _N " rows do not match 
-> to three decimals"
+. display as result "GATE 0 (Tables 2 and 3, experience coefficient): PASS"
+GATE 0 (Tables 2 and 3, experience coefficient): PASS
 
 . 
 end of do-file
+
+. use_profile main
+Profile main: vintage=extract_2022usd educ=thesis deflation=thesis risk=thesis 
+> retirement=thesis timing=thesis
+Derived files: C:\Economic Research\On-going\Crisis Baby/data/derived
+
+. display as result "GATE 0 TEST: PASS"
+GATE 0 TEST: PASS
+
+. 
+end of do-file
+.     timer off `step'
+. }
+
+. else display _newline "check_gate0 is off: the Gate 0 test was skipped."
 
 . display _newline "=== tests/stata/test_seal ==="
 
@@ -934,7 +1738,7 @@ Sealed: wave 2025 is in the 2022/2025 holdout and holdout_open is off (config/c
 . 
 . * 4. The open file: whitelisted and derived variables only, holdout waves onl
 > y, ages in range
-. use "$root/data/derived/holdout_open.dta", clear
+. use "$derived/holdout_open.dta", clear
 (2022/2025 whitelist, heads aged 25-75, no sample rule; vintage extract_2025usd
 > )
 
@@ -967,13 +1771,13 @@ Sealed: wave 2025 is in the 2022/2025 holdout and holdout_open is off (config/c
 . tempfile rehearsal ages
 
 . holdout_sealed_part "2019" "$holdout_vintage" "`rehearsal'"
-Sealed part written: C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_000001.tmp
+Sealed part written: C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000001.tmp
 
 . use yy1 y1 age using "$root/data/raw/scf/$holdout_vintage/rscfp2019.dta", cle
 > ar
 
 . save `ages'
-file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_000002.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a084_rm5e_000002.tmp saved as .dta
     format
 
 . use "`rehearsal'", clear
@@ -996,7 +1800,7 @@ file C:\Users\chb26\AppData\Local\Temp\ST_cf70_e5ck_000002.tmp saved as .dta
 
 . local n_rehearsal = r(N)
 
-. use year using "$root/data/derived/scf_households.dta", clear
+. use year using "$derived/scf_households.dta", clear
 
 . quietly count if year == 2019
 
@@ -1012,18 +1816,18 @@ SEAL TEST: PASS
 end of do-file
 
 . timer list
-   1:      1.67 /        1 =       1.6740
-   2:     10.92 /        1 =      10.9230
-   3:      1.62 /        1 =       1.6230
-   4:      0.23 /        1 =       0.2270
-   5:     39.85 /        1 =      39.8460
+   1:      0.65 /        1 =       0.6480
+   2:      9.28 /        1 =       9.2780
+   3:      1.57 /        1 =       1.5690
+   4:      0.33 /        1 =       0.3290
+   5:     43.47 /        1 =      43.4670
 
 . display "Finished $S_DATE $S_TIME"
-Finished 21 Nov 2026 14:26:20
+Finished 21 Nov 2026 23:44:29
 
 . log close master
       name:  master
        log:  C:\Economic Research\On-going\Crisis Baby/output/logs/run_all.log
   log type:  text
- closed on:  21 Nov 2026, 14:26:20
+ closed on:  21 Nov 2026, 23:44:29
 -------------------------------------------------------------------------------

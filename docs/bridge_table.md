@@ -1,0 +1,29 @@
+# Bridge table: from the thesis numbers to the corrected specification
+
+Decision 37. Every fix found in the audit (`docs/thesis_audit_2026-11-19.md`) is applied on its own, in a
+fixed order, and each row shows what that one change does to the thesis regressions. The regressions, the
+lambdas and the inference are those of the thesis throughout (five implicates, Rubin's rules, robust standard
+errors), so nothing but the listed change moves a number. Steps 1.1 to 1.7 of the plan change the
+specification and the inference afterwards.
+
+- Numbers: `output/tables/bridge_table.md` (the table), `bridge_table.csv` (every number), `bridge_lambda.csv`.
+  They are written by code; this file only comments on them.
+- To reproduce: double-click `run_stata_bridge.bat` (Stata, 16 minutes on 22 Nov 2026; log
+  `output/logs/run_bridge.log`), then `python code/02_analysis/03_bridge_table.py lambda <steps>` and
+  `python code/02_analysis/03_bridge_table.py table`.
+- Each step is a profile in `config/config.do` (`profile_<step>`), built into `data/derived/profiles/<step>/`.
+  A test checks that each profile differs from the one before it in exactly one switch.
+- The switch behind each step was turned on in `config/config.do` in its own commit, in the order below.
+
+## Step 0. The thesis, rebuilt (22 Nov 2026)
+
+Under the thesis settings the rebuilt pipeline gives every number of thesis Tables 2, 3, 7 and 8 that the
+bridge follows, to three decimals: participation 7.991 (1.689), 8.985 (2.199), 3.410 (2.538); risky share
+-0.171 (0.220); risk tolerance -1.328 (1.031); taxable 3.283, 5.218, 3.808; retirement 6.288, 7.357, 1.412.
+Table 1's participation rates and mean income also match (0.541, 0.245, 0.499; $149,099). Stata and the
+Python probit agree to 5e-7 on every participation coefficient of every step.
+
+The rule for lambda matters before any fix. On implicate 1 (the thesis rule) the best lambdas are 1.0, 1.2
+and 0.0, as in the thesis. On the log-likelihood summed over five implicates (Step 1.3's rule) they are 1.2,
+1.3 and 2.6: after 2008 the surface has two peaks, 0.01 log points apart on implicate 1 and 4.2 apart on
+the sum.
