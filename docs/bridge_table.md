@@ -27,3 +27,17 @@ The rule for lambda matters before any fix. On implicate 1 (the thesis rule) the
 and 0.0, as in the thesis. On the log-likelihood summed over five implicates (Step 1.3's rule) they are 1.2,
 1.3 and 2.6: after 2008 the surface has two peaks, 0.01 log points apart on implicate 1 and 4.2 apart on
 the sum.
+
+## Step 1. Education from EDCL
+
+Switch: `educ_coding = corrected`. The three dummies become high school, some college and degree (EDCL 2, 3, 4)
+instead of bachelor's, master's and doctorate (EDUC 12, 13, 14).
+
+| | Pooled | Pre-2008 | Post-2008 |
+| --- | --- | --- | --- |
+| Before | 7.991 (1.689) | 8.985 (2.199) | 3.410 (2.538) |
+| After | 8.534 (1.691) | 9.683 (2.209) | 3.732 (2.549) |
+
+Every experience coefficient rises a little and the pattern is unchanged; these are the numbers the audit
+previewed. Taxable and retirement coefficients rise by 0.4 to 0.7; risk tolerance goes from -1.328 to -1.451
+(still on the reversed scale); risky share does not move. On implicate 1 the pooled lambda becomes 0.9.
