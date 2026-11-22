@@ -1,6 +1,7 @@
 * Every parameter of the project, in one place.
 * Stata reads this file directly. Python reads the same file through code/lib/config.py.
-* The "thesis" settings reproduce the May 2026 thesis, errors included (docs/thesis_audit_2026-11-19.md).
+* The switches below are the corrected settings (Phase 1; one fix per commit, docs/bridge_table.md).
+* The May 2026 thesis, errors included, is profile_thesis further down (docs/thesis_audit_2026-11-19.md).
 
 global waves            "1989 1992 1995 1998 2001 2004 2007 2010 2013 2016 2019"
 global extract_vintage  "extract_2025usd"
