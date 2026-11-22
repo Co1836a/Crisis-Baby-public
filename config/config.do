@@ -5,7 +5,7 @@
 global waves            "1989 1992 1995 1998 2001 2004 2007 2010 2013 2016 2019"
 global extract_vintage  "extract_2022usd"
 global educ_coding      "corrected"
-global deflation        "thesis"
+global deflation        "single"
 global risk_scale       "thesis"
 global retirement_equity "thesis"
 global return_timing    "thesis"

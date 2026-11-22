@@ -41,3 +41,20 @@ instead of bachelor's, master's and doctorate (EDUC 12, 13, 14).
 Every experience coefficient rises a little and the pattern is unchanged; these are the numbers the audit
 previewed. Taxable and retirement coefficients rise by 0.4 to 0.7; risk tolerance goes from -1.328 to -1.451
 (still on the reversed scale); risky share does not move. On implicate 1 the pooled lambda becomes 0.9.
+
+## Step 2. Single deflation
+
+Switch: `deflation = single`. The extract amounts are used as they are (constant dollars of the extract's
+vintage) instead of being multiplied again by CPI(2019)/CPI(wave).
+
+| | Pooled | Pre-2008 | Post-2008 |
+| --- | --- | --- | --- |
+| Before | 8.534 (1.691) | 9.683 (2.209) | 3.732 (2.549) |
+| After | 8.373 (1.687) | 9.480 (2.209) | 3.724 (2.548) |
+
+A small fall before 2008 and pooled, nothing after 2008: the second deflation distorted the two income terms
+most in the early waves, where the factor was largest. Mean income in the sample falls from $149,099 to
+$111,119 (2022 dollars), so thesis Table 1's dollar figures were about a third too high on average. Risky share
+moves from -0.170 to -0.125; taxable pooled from 3.735 to 3.373. The sample and all participation rates are
+unchanged. In this row taxable and retirement equity are still built the thesis way (X3822 from the full
+file, retirement equity as a residual); step 4 replaces that.
