@@ -13,6 +13,8 @@ fit_probit(y, X, w, start=None) maximises  sum_i w_i log Phi(q_i x_i'b),  q_i = 
 - robust=True adds the sandwich covariance with Stata's n/(n-1) factor, which is what
   `probit ... [pw=w], vce(robust)` reports. Rows with zero weight count in n only if passed, so
   drop them first if they are not real observations (bootstrap draws do this).
+- cluster=<group of each row> gives the clustered sandwich instead (scores summed within groups),
+  with Stata's G/(G-1) factor for maximum-likelihood models: `probit ..., vce(cluster g)`.
 
 Assumptions: y is 0/1; X has full column rank on the rows with positive weight.
 """
@@ -41,7 +43,7 @@ def _pieces(q, xb, w):
     return float(w @ logcdf), lam
 
 
-def fit_probit(y, X, w, start=None, tol=1e-10, max_iter=100, robust=False):
+def fit_probit(y, X, w, start=None, tol=1e-10, max_iter=100, robust=False, cluster=None):
     y = np.asarray(y, dtype=float)
     X = np.asarray(X, dtype=float)
     w = np.asarray(w, dtype=float)
@@ -74,10 +76,17 @@ def fit_probit(y, X, w, start=None, tol=1e-10, max_iter=100, robust=False):
             converged = True
             break
     cov = None
-    if robust:
+    if robust or cluster is not None:
         h = wi * lam * (lam + xb)
         Xs = X * np.sqrt(h)[:, None]
         hinv = np.linalg.inv(Xs.T @ Xs)
         s = X * (wi * lam)[:, None]
-        cov = hinv @ (s.T @ s) @ hinv * n / (n - 1)
+        if cluster is None:
+            cov = hinv @ (s.T @ s) @ hinv * n / (n - 1)
+        else:
+            groups = np.unique(np.asarray(cluster), return_inverse=True)[1]
+            g = int(groups.max()) + 1
+            S = np.zeros((g, X.shape[1]))
+            np.add.at(S, groups, s)
+            cov = hinv @ (S.T @ S) @ hinv * g / (g - 1)
     return ProbitResult(b, ll * scale, it, converged, cov)

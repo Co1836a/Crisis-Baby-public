@@ -10,6 +10,8 @@ fit, which saves about a third of the work.
 Seeds: draw d uses numpy's default generator seeded with base_seed + d, so the draws do not depend
 on how many processes run them or in what order.
 """
+import multiprocessing
+import os
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
@@ -45,6 +47,16 @@ def copied_rows(households, counts):
     """Row indices of the equivalent copied-rows sample (used only to test the weight version)."""
     rc = row_counts(households, counts)
     return np.repeat(np.arange(len(rc)), rc)
+
+
+def worker_pool(jobs, initializer=None, initargs=()):
+    """jobs worker processes, each started fresh ("spawn", as Windows always does) and using one BLAS thread.
+    Forking a process whose BLAS threads have run can leave the children hanging; one thread per worker keeps
+    jobs processes on jobs cores."""
+    for var in ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "OMP_NUM_THREADS"):
+        os.environ[var] = "1"
+    return ProcessPoolExecutor(max_workers=jobs, mp_context=multiprocessing.get_context("spawn"),
+                               initializer=initializer, initargs=initargs)
 
 
 def run_draws(procedure, draws, n_jobs=1):

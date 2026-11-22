@@ -70,6 +70,17 @@ global segment_specs "2 3 4"
 
 global base_seed    20261121
 
+* Step 1.4. Replicate weights: the Fed's 999 bootstrap replicate weights (data/raw/scf/replicate_weights/), used
+* on implicate 1 (code/lib/replicate.py). rep_check: how many of the replicate fits of each spec Stata redoes, as
+* its check of the Python loop (17_replicate_se.do).
+global rep_check    3
+* Bootstrap that redoes the lambda search in every draw (18_bootstrap.py, run_bootstrap.bat): number of draws,
+* draws per chunk file (a stopped run loses at most the chunks in progress), worker processes (at most the
+* number of processor cores). Draw d uses the seed base_seed + d.
+global boot_draws   1000
+global boot_chunk   20
+global boot_jobs    12
+
 * Holdout (plan Step 0.8 and Phase 4). While holdout_open is 0, only the whitelist of these waves is built
 * (identifiers, weights, age, education, race, marital status, children); every other variable stays
 * unread until Phase 4 sets holdout_open to 1.

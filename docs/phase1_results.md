@@ -444,3 +444,133 @@ standard deviation of exp(omega) after 2008):
 
 For the text (Step 1.8): one paragraph, and this table in the appendix. The paragraph should say that a
 change of scale cannot account for a weaker post-2008 coefficient, not that a fall has been confirmed.
+
+## Step 1.4. Survey-design standard errors and the bootstrap (22 Nov 2026)
+
+What changed: the standard errors. Until now every standard error was the robust (sandwich) variance of each
+implicate combined with Rubin's rules, which treats households as independent draws with unequal weights. The
+SCF is a dual-frame, stratified sample whose weights are calibrated, and the Fed provides 999 bootstrap
+replicate weights that reproduce that design. From Step 1.4 on, the main standard errors follow the Fed's
+recipe: the sampling variance is the variance of the 999 estimates on implicate 1, each with replicate weight
+WT1Br x MMr, and the imputation variance (1 + 1/5) times the variance of the five full-sample estimates is
+added. The bootstrap that redoes the lambda search in every draw (1,000 draws) gives percentile intervals
+that include the uncertainty about lambda.
+
+- The recipe. Replicate weight r = WT1Br x MMr, 0 where missing (the household was not drawn); it sums to the
+  population in every replicate (2019: 1.286e8 households, to within 0.02%), WT1Br alone does not. Sampling
+  variance on the first implicate only and the factor 1 + 1/5: the Fed's Standard Error Documentation. The
+  variance formula (divisor R - 1, centred on the mean of the replicates) and the combination
+  T = V_rep + (1 + 1/5) B: the open-source `scf_MIcombine` and its replicate design. The code of the Fed's
+  SCFCOMBO could not be read from here, so this is the documented recipe, not a line-by-line copy.
+- Code: `code/lib/replicate.py` (reading the files, the variance, the combination, the replicate fits in
+  parallel), `code/02_analysis/17_replicate_se.py` (the 999 fits of 14 specs, `replicates`; the table) and
+  `17_replicate_se.do` (the table in Stata, which also re-estimates the first `rep_check` = 3 replicates of
+  every spec as its check of the Python loop); clustered standard errors (`cluster=` in `code/lib/probit.py`,
+  `vce()` in `fit5`). Bootstrap: `code/02_analysis/18_bootstrap.py`, `18_bootstrap.do`, `run_bootstrap.bat`.
+  `do run_all.do only <scripts>` (`run_stata_step14.bat`) runs named scripts on the data as built.
+- Numbers: `output/tables/replicate_se.md`, `replicate_se.csv` (Stata), `replicate_se_python.csv`,
+  `replicate_draws.csv` (the 13,986 replicate estimates).
+
+### Standard errors of the main coefficients
+
+| Outcome | Sample | Lambda | Coefficient | Model s.e. | Clustered s.e. | Replicate s.e. | Ratio | 95% interval (replicate) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Participation | Pooled | 1.1 | 7.735 | 1.758 | 1.968 | 1.610 | 0.92 | 4.57 to 10.90 |
+| Participation | Before 2008 | 1.2 | 10.016 | 2.593 | 2.685 | 2.256 | 0.87 | 5.58 to 14.45 |
+| Participation | After 2008 | 2.2 | 8.610 | 4.584 | 4.366 | 3.402 | 0.74 | 1.91 to 15.31 |
+| Taxable | Pooled | 0.6 | 2.538 | 1.811 | 1.951 | 1.374 | 0.76 | -0.16 to 5.23 |
+| Taxable | Before 2008 | 0.7 | 5.481 | 2.338 | 2.238 | 1.808 | 0.77 | 1.94 to 9.02 |
+| Taxable | After 2008 | 2.0 | 10.962 | 5.914 | 5.384 | 4.087 | 0.69 | 2.95 to 18.97 |
+| Retirement | Pooled | 1.5 | 6.165 | 1.628 | 1.717 | 1.303 | 0.80 | 3.57 to 8.76 |
+| Retirement | Before 2008 | 1.5 | 7.298 | 2.656 | 2.802 | 2.019 | 0.76 | 3.30 to 11.30 |
+| Retirement | After 2008 | 0.7 | -11.455 | 7.573 | 7.925 | 5.844 | 0.77 | -23.09 to 0.18 |
+| Participation (common lambda) | Before 2008 | 1.1 | 9.784 | 2.583 | 2.594 | 2.288 | 0.89 | 5.28 to 14.29 |
+| Participation (common lambda) | After 2008 | 1.1 | -1.734 | 11.076 | 14.555 | 8.089 | 0.73 | -17.74 to 14.27 |
+| Risky share | Pooled | -0.6 | -0.216 | 0.101 |  | 0.079 | 0.79 | -0.38 to -0.05 |
+| Share all | Pooled | 1.1 | 3.903 | 1.227 |  | 0.946 | 0.77 | 2.05 to 5.76 |
+| Risk tolerance | Pooled | 1.7 | 2.560 | 1.132 |  | 0.896 | 0.79 | 0.80 to 4.32 |
+
+1. **The replicate standard errors are smaller than the robust ones**, by a factor of 0.69 to
+   0.92 (0.77 at the median). The likely reason is that the robust formula ignores the
+   stratification of the SCF sample and the calibration of its weights, both of which make estimates more
+   precise; this has not been tested here, and the plan expected the opposite sign. For pooled
+   participation the replicate sampling standard error alone is 1.542.
+2. **Clustering by wave x five-year cohort** (the thesis definition) changes the robust standard errors by a
+   factor of 0.91 to 1.31: 1.12 for pooled participation (the
+   thesis found 1.09), with 121 clusters pooled and
+   44 after 2008, so the clustered numbers after 2008 rest on few
+   clusters. Clustering is a robustness row; the replicate weights are the design.
+3. **What the new standard errors change.** Participation: 7.735 (1.610) pooled,
+   10.016 (2.256) before 2008, 8.610 (3.402) after 2008 at its own lambda. Risk tolerance:
+   2.560 (0.896), 95% interval 0.80 to
+   4.32. The post-2008 coefficient at the pooled lambda is still not
+   informative: -1.734 (8.089). Nothing that was in doubt is settled by the smaller standard
+   errors: after 2008 the coefficient goes with lambda (decision 69), and that is the bootstrap's question.
+4. **Not yet redone with replicate weights:** the joint tests of Steps 1.1 and 1.2 (gains and losses, step
+   function, weighting forms) still use the robust variances. Replicating them needs the replicate covariance
+   of several coefficients; it is a small extension of the same loop.
+
+### The bootstrap with the lambda search redone in every draw
+
+1,000 draws; households drawn with replacement within each wave, the five implicates of a household together,
+weights multiplied by the counts (decision 27); the same draws for the pooled, pre- and post-2008 samples; in
+each draw and sample the participation probit at every lambda of the grid on every implicate and the Step 1.3
+rule. Draw 1 is checked twice: the warm-started grid search gives the same coefficients as cold fits
+(differences below 1e-9), and Stata re-estimates its 15 fits (rows `draw1_imp*` of `bootstrap.csv`). Run on
+22 Nov from `run_bootstrap.bat` (12 processes, about two and a half hours); the draws are filed under the
+specification (`data/derived/bootstrap/<tag>/`), so a change of specification starts a fresh set.
+Numbers: `output/tables/bootstrap.md`, `bootstrap.csv` (Stata), `bootstrap_python.csv`, `bootstrap_draws.csv`.
+
+| Sample | Replicate s.e. | Bootstrap s.d., fixed lambda | 95% interval, fixed lambda | 95% interval, lambda searched | Lambda chosen: median (95% range) | Share of draws with lambda < 0 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Pooled | 1.610 | 1.608 | 4.74 to 11.07 | 4.68 to 11.42 | 1.1 (0.7 to 1.5) | 0.01 |
+| Before 2008 | 2.256 | 2.389 | 5.34 to 14.91 | 5.52 to 14.97 | 1.2 (0.7 to 1.7) | 0.00 |
+| After 2008 | 3.402 | 4.217 | 0.21 to 17.10 | -24.58 to 19.77 | 1.8 (-1.0 to 3.0) | 0.17 |
+
+| After minus before 2008 | s.d. | 95% interval | Share of draws below 0 |
+| --- | --- | --- | --- |
+| At one common lambda | 10.488 | -30.52 to 10.62 | 0.86 |
+| Each period at the lambda it chooses in the draw | 13.115 | -35.72 to 10.32 | 0.67 |
+
+1. **Pooled and before 2008 the search costs little.** Searching lambda in every draw widens the interval
+   only slightly (4.74 to 11.07 at the fixed lambda,
+   4.68 to 11.42 with the search, pooled), and the
+   lambda chosen stays between 0.7 and 1.5 pooled and
+   between 0.7 and 1.7 before 2008. The bootstrap spread at
+   the fixed lambda is 1.608 pooled, 2.389 before 2008 and
+   4.217 after, against replicate standard errors of 1.610,
+   2.256 and 3.402: the same pooled, and
+   larger in the two subsamples. The two are different designs (households drawn within waves here; the Fed's
+   strata and calibrated weights there), and the replicate figure also carries the imputation variance.
+2. **After 2008 the uncertainty about lambda dominates everything.** At the fixed lambda of the full sample the
+   interval is 0.21 to 17.10; with the search it is
+   -24.58 to 19.77. The lambda chosen ranges from
+   -1.0 to 2.95; 17%
+   of the draws choose a negative lambda and 9.1% an edge of the grid (pooled:
+   0.6%). The draws fall into three groups, lambda below 0 (170 draws),
+   0.1 to 1.0 (261) and above 1.0 (569): the three peaks of the full-sample likelihood
+   (decision 69), now as a sampling distribution. The fixed-lambda standard error after 2008, replicate or
+   bootstrap, is therefore conditional on a lambda the data do not determine and understates the uncertainty.
+3. **The change after 2008.** After minus before 2008, at one common lambda: 95% interval
+   -30.52 to 10.62, with
+   85.7% of the draws below zero; with each period at the
+   lambda it chooses in the draw, -35.72 to
+   10.32 and 67.4%.
+   Zero is well inside both intervals: the draws lean towards a fall, and do not establish one.
+4. **Against the thesis bootstrap** (200 draws on the thesis data, grid from 0; only its results file exists,
+   decision 10). There 34% of the post-2008 draws chose lambda = 0, the lower edge of that
+   grid; here no draw chooses 0 and 17% go below it, 8.0%
+   to the new edge at -1. So the pile-up at 0 in the thesis was the grid's edge, as the plan suspected, and the
+   wider grid moves part of it rather than removing it. The two bootstraps differ in data, controls and
+   timing, so only this pattern is compared.
+
+### What depends on the mentor's answers
+
+- **Bootstrap design (B8).** Households resampled within wave for the lambda-search bootstrap; replicate
+  weights for the main standard errors, as proposed.
+- **Power simulation (Step 1.9).** The plan scales simulated noise by r = (variance of the pooled coefficient
+  from Step 1.4) / (robust variance from one fit), expecting r > 1. With the replicate standard errors r is
+  below 1 for pooled participation, so the correction would not add noise. Which variance r should use is a
+  question for the mentor.
+- Any change of specification (pension control, lambda rule, grid, timing) means rerunning the replicate loop
+  (about 15 minutes) and the bootstrap (about two and a half hours on 12 processes).

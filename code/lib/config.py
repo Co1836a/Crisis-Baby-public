@@ -52,6 +52,19 @@ def load_profile(name, path=ROOT / "config" / "config.do"):
     return cfg
 
 
+def spec_tag(cfg):
+    """Short name of the specification behind the main estimates: switches, pension control, sample, lambda
+    grid and rule, seed. Folders of results that take long to compute (replicate fits, bootstrap draws) are
+    named by it, so that results from another specification are never mixed in."""
+    import hashlib
+    keys = ["waves", "extract_vintage", "educ_coding", "deflation", "risk_scale", "retirement_equity",
+            "return_timing", "pension_control", "age_min", "age_max", "post_start", "lambda_min", "lambda_step",
+            "lambda_n", "lambda_rule", "base_seed"]
+    text = ";".join(f"{k}={cfg[k]}" for k in keys)
+    digest = hashlib.sha1(text.encode()).hexdigest()[:8]
+    return f"{cfg['pension_control']}-{cfg['return_timing']}-{cfg['lambda_rule']}-{digest}"
+
+
 if __name__ == "__main__":
     for key, value in load_config().items():
         print(f"{key:16s} {value}")

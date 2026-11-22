@@ -31,9 +31,11 @@ sealed part of that script, which runs only when `holdout_open` is 1.
 ## raw/scf/replicate_weights/
 
 Replicate-weight files for all 13 waves (downloaded 21 Nov 2026), needed for Step 1.4. Twelve are named
-`pYY_rw1.dta`; the 2001 file is `scf2001rw1s.dta`, as the Fed's archive names it. Each holds the household
-identifier(s), 999 replicate weights (`wt1b1`-`wt1b999`) and 999 multiplicities (`mm1`-`mm999`); names are
-upper-case in some waves, and the 1989 file identifies households by `X1`.
+`pYY_rw1.dta`; the 2001 file is `scf2001rw1s.dta`, as the Fed's archive names it. Each holds one row per
+household of implicate 1, the identifiers, 999 replicate weights (`wt1b1`-`wt1b999`) and 999 multiplicities
+(`mm1`-`mm999`; both missing when the household was not drawn in that replicate). Names are lower case in 2001
+and 2019 and upper case otherwise; the 1989 file names the identifiers `X1` (implicate) and `XX1` (household).
+The weight of replicate r is `wt1b`r x `mm`r (`code/lib/replicate.py`).
 
 ## raw/shiller/
 

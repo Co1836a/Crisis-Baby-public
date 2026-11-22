@@ -14,10 +14,11 @@
 *   step-function columns of experience_forms.dta.
 *   Sets $controls_part, the controls of the participation probit under the pension_control in force.
 *
-* fit5 depvar, regressors(varlist) [controls() cond() cmd() wvar()]
-*   Fits cmd (default probit) of depvar on the regressors and the controls on each of the five implicates,
-*   with weights wvar (default wgt) and robust standard errors. The regressors come first, so their
-*   coefficients are the first columns of e(b). Returns
+* fit5 depvar, regressors(varlist) [controls() cond() cmd() wvar() vce()]
+*   Fits cmd (default probit; also regress, fracreg probit, oprobit) of depvar on the regressors and the
+*   controls on each of the five implicates, with weights wvar (default wgt) and the variance vce (default
+*   robust; e.g. cluster cluster_id). The regressors come first, so their coefficients are the first columns
+*   of e(b). Returns
 *     r(B)   5 x k    coefficients of the regressors, one row per implicate
 *     r(V)   5k x k   their covariance matrices, stacked (the layout rubin_contrast expects)
 *     r(ll)  5 x 1    log-likelihoods (on the scale of the weights)
@@ -75,10 +76,12 @@ end
 
 capture program drop fit5
 program define fit5, rclass
-    syntax varname, regressors(varlist) [controls(string asis) cond(string asis) cmd(name) wvar(varname)]
+    syntax varname, regressors(varlist) [controls(string asis) cond(string asis) cmd(string) wvar(varname) ///
+        vce(string)]
     if `"`cond'"' == "" local cond "1"
     if "`cmd'" == ""    local cmd "probit"
     if "`wvar'" == ""   local wvar "wgt"
+    if "`vce'" == ""    local vce "robust"
     local k : word count `regressors'
     tempname B V ll N K b v
     matrix `B'  = J(5, `k', .)
@@ -87,7 +90,7 @@ program define fit5, rclass
     matrix `N'  = J(5, 1, .)
     matrix `K'  = J(5, 1, .)
     forvalues m = 1/5 {
-        quietly `cmd' `varlist' `regressors' `controls' if implicate == `m' & (`cond') [pw=`wvar'], vce(robust)
+        quietly `cmd' `varlist' `regressors' `controls' if implicate == `m' & (`cond') [pw=`wvar'], vce(`vce')
         matrix `b' = e(b)
         matrix `v' = e(V)
         matrix `B'[`m', 1] = `b'[1, 1..`k']

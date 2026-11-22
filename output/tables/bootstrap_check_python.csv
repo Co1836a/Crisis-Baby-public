@@ -1,0 +1,16 @@
+sample,stat,value
+pooled,draw1_imp1,7.439861153
+pooled,draw1_imp2,6.29246346
+pooled,draw1_imp3,6.839836275
+pooled,draw1_imp4,7.713985497
+pooled,draw1_imp5,7.199713639
+pre,draw1_imp1,9.925945097
+pre,draw1_imp2,9.619871339
+pre,draw1_imp3,8.830228581
+pre,draw1_imp4,10.84503803
+pre,draw1_imp5,10.06900602
+post,draw1_imp1,6.346216306
+post,draw1_imp2,10.65249927
+post,draw1_imp3,8.091151966
+post,draw1_imp4,9.631936733
+post,draw1_imp5,7.669363979

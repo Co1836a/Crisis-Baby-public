@@ -1,0 +1,497 @@
+-------------------------------------------------------------------------------
+      name:  master
+       log:  C:\Economic Research\On-going\Crisis Baby/output/logs/run_only.log
+  log type:  text
+ opened on:  22 Nov 2026, 20:14:21
+.     display "Started $S_DATE $S_TIME | Stata `c(stata_version)' `c(edition_re
+> al)' | lambda rule: $lambda_rule | scripts: `scripts'"
+Started 22 Nov 2026 20:14:21 | Stata 19.5 SE | lambda rule: sum5 | scripts:  17
+> _replicate_se 18_bootstrap 
+.     display "No rebuild: the data are those of the last run of run_all.do."
+No rebuild: the data are those of the last run of run_all.do.
+.     use_profile main
+Profile main: vintage=extract_2025usd educ=corrected deflation=single risk=corr
+> ected retirement=reteq timing=calendar
+Derived files: C:\Economic Research\On-going\Crisis Baby/data/derived
+.     foreach script of local scripts {
+  2.         display _newline "=== 02_analysis/`script' ==="
+  3.         do "$root/code/02_analysis/`script'.do"
+  4.     }
+
+=== 02_analysis/17_replicate_se ===
+
+. * Step 1.4: standard errors from the Fed's replicate weights, and clustered o
+> nes.
+. * Standard errors of each main coefficient, three ways, always over the five 
+> implicates:
+. *   model      Rubin's rules with the robust (sandwich) variance of each impl
+> icate, as in Steps 1.1 to 1.7
+. *   cluster    the same, clustered by wave x five-year birth cohort (year*100
+> 0 + 5*floor((year - age)/5)), the
+. *              thesis definition (archive: RA8_ClusteredSE.do); probit specs 
+> only
+. *   replicate  the Fed's recipe (code/lib/replicate.py): V_rep, the variance 
+> (divisor R - 1) of the estimates on
+. *              implicate 1 with each of the 999 replicate weights WT1Br x MMr
+> , plus (1 + 1/5) times the variance
+. *              of the five full-sample estimates; Rubin's degrees of freedom 
+> with V_rep as the within part
+. * The 999 replicate fits are the Python loop (17_replicate_se.py replicates -
+> > output/tables/replicate_draws.csv);
+. * this script re-estimates the first rep_check of them for every spec as its 
+> check (columns check_r#).
+. * Specs: participation, taxable and retirement participation in each sample a
+> t the lambda that sample chooses;
+. * participation before and after 2008 at the pooled lambda (common); the risk
+> y share of participants (regress),
+. * of all households (fracreg probit) and risk tolerance (oprobit), pooled.
+. * In:  $derived/scf_analysis.dta; output/tables/lambda_choice.csv, replicate_
+> draws.csv;
+. *      data/raw/scf/replicate_weights/ (pYY_rw1.dta; 2001: scf2001rw1s.dta; n
+> ames in upper case in 1989-2016
+. *      except 2001, and the household is XX1 in 1989)
+. * Out: output/tables/replicate_se.csv   spec, lambda, b, se_model, se_cluster
+> , se_rep, v_rep, between, df_rep,
+. *        lo_rep, hi_rep (95% interval), n_imp1, n_clusters (implicate 1), n_r
+> ep, check_r1 ... (Stata's own
+. *        replicate estimates)
+. * Python twin and check: code/02_analysis/17_replicate_se.py (python, compare
+> , table).
+. set varabbrev off
+
+. 
+. * --- the first rep_check replicate weights, for the check
+. local K = $rep_check
+
+. tempfile rw
+
+. local first = 1
+
+. foreach y of global waves {
+  2.     local yy = substr("`y'", 3, 2)
+  3.     local file "p`yy'_rw1.dta"
+  4.     if `y' == 2001 local file "scf2001rw1s.dta"
+  5.     local wt ""
+  6.     local mm ""
+  7.     forvalues r = 1/`K' {
+  8.         local wt "`wt' wt1b`r'"
+  9.         local mm "`mm' mm`r'"
+ 10.     }
+ 11.     * Names: lower case in 2001 and 2019; upper case with YY1 in 1992-2016
+> ; upper case with XX1 in 1989
+.     capture use yy1 `wt' `mm' using "$root/data/raw/scf/replicate_weights/`fi
+> le'", clear
+ 12.     if _rc {
+ 13.         capture use YY1 `=upper("`wt' `mm'")' using "$root/data/raw/scf/re
+> plicate_weights/`file'", clear
+ 14.         if _rc use XX1 `=upper("`wt' `mm'")' using "$root/data/raw/scf/rep
+> licate_weights/`file'", clear
+ 15.         rename *, lower
+ 16.         capture rename xx1 yy1
+ 17.     }
+ 18.     confirm variable yy1
+ 19.     forvalues r = 1/`K' {
+ 20.         gen double rw`r' = cond(missing(wt1b`r'), 0, wt1b`r'*mm`r')
+ 21.     }
+ 22.     keep yy1 rw*
+ 23.     gen int year = `y'
+ 24.     if `first' == 0 append using `rw'
+ 25.     save `rw', replace
+ 26.     local first = 0
+ 27. }
+(file C:\Users\chb26\AppData\Local\Temp\ST_c6e0_b74h_000001.tmp not found)
+file C:\Users\chb26\AppData\Local\Temp\ST_c6e0_b74h_000001.tmp saved as .dta
+    format
+file C:\Users\chb26\AppData\Local\Temp\ST_c6e0_b74h_000001.tmp saved as .dta
+    format
+file C:\Users\chb26\AppData\Local\Temp\ST_c6e0_b74h_000001.tmp saved as .dta
+    format
+file C:\Users\chb26\AppData\Local\Temp\ST_c6e0_b74h_000001.tmp saved as .dta
+    format
+file C:\Users\chb26\AppData\Local\Temp\ST_c6e0_b74h_000001.tmp saved as .dta
+    format
+file C:\Users\chb26\AppData\Local\Temp\ST_c6e0_b74h_000001.tmp saved as .dta
+    format
+file C:\Users\chb26\AppData\Local\Temp\ST_c6e0_b74h_000001.tmp saved as .dta
+    format
+file C:\Users\chb26\AppData\Local\Temp\ST_c6e0_b74h_000001.tmp saved as .dta
+    format
+file C:\Users\chb26\AppData\Local\Temp\ST_c6e0_b74h_000001.tmp saved as .dta
+    format
+file C:\Users\chb26\AppData\Local\Temp\ST_c6e0_b74h_000001.tmp saved as .dta
+    format
+file C:\Users\chb26\AppData\Local\Temp\ST_c6e0_b74h_000001.tmp saved as .dta
+    format
+
+. 
+. use_analysis
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                           222,368  (_merge==3)
+    -----------------------------------------
+
+. confirm variable wgt_norm risktol
+
+. gen double cluster_id = year*1000 + 5*floor((year - age)/5)
+
+. merge m:1 year yy1 using `rw', keep(master match)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                           222,368  (_merge==3)
+    -----------------------------------------
+
+. assert _merge == 3 if implicate == 1
+
+. drop _merge
+
+. 
+. local specs ""
+
+. foreach o in participation taxable retirement {
+  2.     foreach s in pooled pre post {
+  3.         local specs "`specs' `o'_`s'"
+  4.     }
+  5. }
+
+. local specs "`specs' participation_pre_common participation_post_common risky
+> _share_pooled share_all_pooled risk_tolerance_pooled"
+
+. 
+. local checks ""
+
+. forvalues r = 1/`K' {
+  2.     local checks "`checks' check_r`r'"
+  3. }
+
+. tempname results B V Vr R M b se se_c bt vrep se_r df_r lo_r hi_r
+
+. postfile `results' str32 spec double(lambda b se_model se_cluster se_rep v_re
+> p between df_rep lo_rep hi_rep ///
+>     n_imp1 n_clusters n_rep `checks') using "$derived/replicate_se.dta", repl
+> ace
+
+. 
+. foreach spec of local specs {
+  2.     * outcome, sample and lambda of the spec
+.     local common = strpos("`spec'", "_common") > 0
+  3.     local base : subinstr local spec "_common" ""
+  4.     local s = substr("`base'", strrpos("`base'", "_") + 1, .)
+  5.     local o = substr("`base'", 1, strrpos("`base'", "_") - 1)
+  6.     local cmd "probit"
+  7.     local depvar "`o'_participation"
+  8.     if "`o'" == "participation"  local depvar "stock_participation"
+  9.     if "`o'" == "risky_share"    local cmd "regress"
+ 10.     if "`o'" == "share_all"      local cmd "fracreg probit"
+ 11.     if "`o'" == "risk_tolerance" local cmd "oprobit"
+ 12.     if inlist("`o'", "risky_share", "share_all") local depvar "risky_share
+> "
+ 13.     if "`o'" == "risk_tolerance" local depvar "risktol"
+ 14.     local cond "1"
+ 15.     if "`s'" == "pre"  local cond "year < $post_start"
+ 16.     if "`s'" == "post" local cond "year >= $post_start"
+ 17.     if "`o'" == "risky_share" local cond "`cond' & stock_participation == 
+> 1"
+ 18.     if `common' lambda_choice participation pooled
+ 19.     else        lambda_choice `o' `s'
+ 20.     local lam = r(lambda)
+ 21.     lambda_index `lam'
+ 22.     local A "`r(A)'"
+ 23.     matrix `R' = (1)
+ 24. 
+.     * model and clustered standard errors
+.     fit5 `depvar', regressors(`A') controls($controls_part) cond(`cond') cmd(
+> `cmd') wvar(wgt_norm)
+ 25.     matrix `B' = r(B)
+ 26.     matrix `V' = r(V)
+ 27.     matrix `M' = r(N)
+ 28.     local n1 = `M'[1, 1]
+ 29.     rubin_contrast `B' `V' `R'
+ 30.     scalar `b'  = r(b)
+ 31.     scalar `se' = r(se)
+ 32.     mata: st_numscalar("`bt'", variance(st_matrix("`B'")))
+ 33.     scalar `se_c' = .
+ 34.     local nclu = .
+ 35.     if "`cmd'" == "probit" {
+ 36.         fit5 `depvar', regressors(`A') controls($controls_part) cond(`cond
+> ') cmd(`cmd') wvar(wgt_norm) vce(cluster cluster_id)
+ 37.         matrix `V' = r(V)
+ 38.         rubin_contrast `B' `V' `R'
+ 39.         scalar `se_c' = r(se)
+ 40.         quietly tabulate cluster_id if implicate == 1 & (`cond')
+ 41.         local nclu = r(r)
+ 42.     }
+ 43. 
+.     * replicate standard error, from the Python loop
+.     tempname draws
+ 44.     frame create `draws'
+ 45.     frame `draws' {
+ 46.         quietly import delimited using "$root/output/tables/replicate_draw
+> s.csv", clear varnames(1) asdouble
+ 47.         quietly keep if spec == "`spec'"
+ 48.         quietly count
+ 49.         local nrep = r(N)
+ 50.         quietly summarize estimate
+ 51.         scalar `vrep' = r(Var)
+ 52.     }
+ 53.     frame drop `draws'
+ 54.     if `nrep' < 2 {
+ 55.         display as error "output/tables/replicate_draws.csv has no replica
+> te estimates for `spec': run 17_replicate_se.py replicates"
+ 56.         exit 601
+ 57.     }
+ 58.     matrix `Vr' = J(5, 1, scalar(`vrep'))
+ 59.     rubin_contrast `B' `Vr' `R'
+ 60.     scalar `se_r' = r(se)
+ 61.     scalar `df_r' = r(df)
+ 62.     scalar `lo_r' = r(lo)
+ 63.     scalar `hi_r' = r(hi)
+ 64. 
+.     * the check: the first K replicates, re-estimated here
+.     local cvals ""
+ 65.     forvalues r = 1/`K' {
+ 66.         quietly `cmd' `depvar' `A' $controls_part if implicate == 1 & (`co
+> nd') & rw`r' > 0 [pw=rw`r']
+ 67.         tempname c`r'
+ 68.         scalar `c`r'' = _b[`A']
+ 69.         local cvals "`cvals' (`c`r'')"
+ 70.     }
+ 71.     post `results' ("`spec'") (`lam') (`b') (`se') (`se_c') (`se_r') (`vre
+> p') (`bt') (`df_r') (`lo_r') (`hi_r') ///
+>         (`n1') (`nclu') (`nrep') `cvals'
+ 72.     display as text %-28s "`spec'" " lambda " %5.1f `lam' "  beta " %8.3f 
+> `b' "  s.e. model " %6.3f `se' ///
+>         "  clustered " %6.3f `se_c' "  replicate " %6.3f `se_r'
+ 73. }
+participation_pooled         lambda   1.1  beta    7.735  s.e. model  1.758  cl
+> ustered  1.968  replicate  1.610
+participation_pre            lambda   1.2  beta   10.016  s.e. model  2.593  cl
+> ustered  2.685  replicate  2.256
+participation_post           lambda   2.2  beta    8.610  s.e. model  4.584  cl
+> ustered  4.366  replicate  3.402
+taxable_pooled               lambda   0.6  beta    2.538  s.e. model  1.811  cl
+> ustered  1.951  replicate  1.374
+taxable_pre                  lambda   0.7  beta    5.481  s.e. model  2.338  cl
+> ustered  2.238  replicate  1.808
+taxable_post                 lambda   2.0  beta   10.962  s.e. model  5.914  cl
+> ustered  5.384  replicate  4.087
+retirement_pooled            lambda   1.5  beta    6.165  s.e. model  1.628  cl
+> ustered  1.717  replicate  1.303
+retirement_pre               lambda   1.5  beta    7.298  s.e. model  2.656  cl
+> ustered  2.802  replicate  2.019
+retirement_post              lambda   0.7  beta  -11.455  s.e. model  7.573  cl
+> ustered  7.925  replicate  5.844
+participation_pre_common     lambda   1.1  beta    9.784  s.e. model  2.583  cl
+> ustered  2.594  replicate  2.288
+participation_post_common    lambda   1.1  beta   -1.734  s.e. model 11.076  cl
+> ustered 14.555  replicate  8.089
+risky_share_pooled           lambda  -0.6  beta   -0.216  s.e. model  0.101  cl
+> ustered      .  replicate  0.079
+share_all_pooled             lambda   1.1  beta    3.903  s.e. model  1.227  cl
+> ustered      .  replicate  0.946
+risk_tolerance_pooled        lambda   1.7  beta    2.560  s.e. model  1.132  cl
+> ustered      .  replicate  0.896
+
+. postclose `results'
+
+. 
+. use "$derived/replicate_se.dta", clear
+
+. export delimited using "$root/output/tables/replicate_se.csv", replace
+file C:\Economic Research\On-going\Crisis Baby/output/tables/replicate_se.csv s
+> aved
+
+. display as result "Step 1.4: written to output/tables/replicate_se.csv"
+Step 1.4: written to output/tables/replicate_se.csv
+
+. 
+end of do-file
+
+=== 02_analysis/18_bootstrap ===
+
+. * Step 1.4: the bootstrap that redoes the lambda search in every draw, Stata 
+> part.
+. * The draws are the Python loop (code/02_analysis/18_bootstrap.py, started wi
+> th run_bootstrap.bat). This script
+. *   (1) checks the weighting of a draw: in draw 1, the participation probit a
+> t the lambda the full sample
+. *       chooses, on each implicate of each sample, with weights wgt_norm x th
+> e household's count in the draw
+. *       (households drawn zero times left out), against the same fits in Pyth
+> on (18_bootstrap.py check);
+. *   (2) once the draws of this specification are done (output/tables/bootstra
+> p_draws.csv; its column tag must
+. *       be that of check_counts.csv), summarises them: standard deviations,
+. *       percentiles (the definition of summarize, detail and _pctile), the la
+> mbda chosen, and the difference
+. *       between the periods.
+. * In:  $derived/scf_analysis.dta; data/derived/bootstrap/check_counts.csv; ou
+> tput/tables/lambda_choice.csv,
+. *      bootstrap_draws.csv
+. * Out: output/tables/bootstrap.csv   sample, stat, value
+. * Python twin and check: code/02_analysis/18_bootstrap.py (check, python, com
+> pare, table).
+. set varabbrev off
+
+. 
+. tempfile counts
+
+. import delimited using "$root/data/derived/bootstrap/check_counts.csv", clear
+>  varnames(1)
+(encoding automatically selected: ISO-8859-1)
+(4 vars, 44,486 obs)
+
+. local tag = tag[1]
+
+. keep year yy1 count
+
+. save `counts'
+file C:\Users\chb26\AppData\Local\Temp\ST_c6e0_b74h_000001.tmp saved as .dta
+    format
+
+. 
+. use_analysis
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                           222,368  (_merge==3)
+    -----------------------------------------
+
+. merge m:1 year yy1 using `counts', keep(master match)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                           222,368  (_merge==3)
+    -----------------------------------------
+
+. assert _merge == 3
+
+. drop _merge
+
+. gen double wcount = wgt_norm*count
+
+. 
+. tempname results
+
+. postfile `results' str16 sample str32 stat double value using "$derived/boots
+> trap_summary.dta", replace
+
+. local pooled "1"
+
+. local pre    "year < $post_start"
+
+. local post   "year >= $post_start"
+
+. foreach s in pooled pre post {
+  2.     lambda_choice participation `s'
+  3.     local lam = r(lambda)
+  4.     lambda_index `lam'
+  5.     local A "`r(A)'"
+  6.     forvalues m = 1/5 {
+  7.         quietly probit stock_participation `A' $controls_part if implicate
+>  == `m' & (``s'') & count > 0 [pw=wcount]
+  8.         post `results' ("`s'") ("draw1_imp`m'") (_b[`A'])
+  9.     }
+ 10.     display as text "draw 1, `s': done"
+ 11. }
+draw 1, pooled: done
+draw 1, pre: done
+draw 1, post: done
+
+. 
+. local same = 0
+
+. capture confirm file "$root/output/tables/bootstrap_draws.csv"
+
+. if _rc == 0 {
+.     import delimited using "$root/output/tables/bootstrap_draws.csv", clear v
+> arnames(1) asdouble
+(encoding automatically selected: ISO-8859-1)
+(9 vars, 3,000 obs)
+.     local same = tag[1] == "`tag'"
+.     if !`same' display as text "output/tables/bootstrap_draws.csv is from ano
+> ther specification (`=tag[1]'; now `tag'): not summarised"
+. }
+
+. if `same' {
+.     foreach s in pooled pre post {
+  2.         quietly count if sample == "`s'"
+  3.         post `results' ("`s'") ("draws") (r(N))
+  4.         foreach f in beta_full beta_chosen beta_common {
+  5.             quietly summarize `f' if sample == "`s'"
+  6.             post `results' ("`s'") ("`f'_sd") (r(sd))
+  7.             _pctile `f' if sample == "`s'", p(2.5 97.5)
+  8.             post `results' ("`s'") ("`f'_p2.5") (r(r1))
+  9.             post `results' ("`s'") ("`f'_p97.5") (r(r2))
+ 10.         }
+ 11.         foreach f in lam_sum5 lam_imp1 {
+ 12.             _pctile `f' if sample == "`s'", p(2.5 50 97.5)
+ 13.             post `results' ("`s'") ("`f'_p2.5") (r(r1))
+ 14.             post `results' ("`s'") ("`f'_p50") (r(r2))
+ 15.             post `results' ("`s'") ("`f'_p97.5") (r(r3))
+ 16.         }
+ 17.         quietly count if sample == "`s'"
+ 18.         local n = r(N)
+ 19.         quietly count if sample == "`s'" & lam_sum5 < -1e-9
+ 20.         post `results' ("`s'") ("share_lambda_below_0") (r(N)/`n')
+ 21.         quietly summarize at_edge if sample == "`s'"
+ 22.         post `results' ("`s'") ("share_at_edge") (r(mean))
+ 23.     }
+.     keep if inlist(sample, "pre", "post")
+(1,000 observations deleted)
+.     keep draw sample beta_common beta_chosen
+.     reshape wide beta_common beta_chosen, i(draw) j(sample) string
+(j = post pre)
+
+Data                               Long   ->   Wide
+-----------------------------------------------------------------------------
+Number of observations            2,000   ->   1,000       
+Number of variables                   4   ->   5           
+j variable (2 values)            sample   ->   (dropped)
+xij variables:
+                            beta_common   ->   beta_commonpost beta_commonpre
+                            beta_chosen   ->   beta_chosenpost beta_chosenpre
+-----------------------------------------------------------------------------
+.     foreach f in beta_common beta_chosen {
+  2.         gen double d_`f' = `f'post - `f'pre
+  3.         quietly summarize d_`f'
+  4.         post `results' ("post_minus_pre") ("`f'_sd") (r(sd))
+  5.         local n = r(N)
+  6.         _pctile d_`f', p(2.5 97.5)
+  7.         post `results' ("post_minus_pre") ("`f'_p2.5") (r(r1))
+  8.         post `results' ("post_minus_pre") ("`f'_p97.5") (r(r2))
+  9.         quietly count if d_`f' < 0 & !missing(d_`f')
+ 10.         post `results' ("post_minus_pre") ("`f'_share_below_0") (r(N)/`n')
+ 11.     }
+. }
+
+. else display as text "No bootstrap draws of this specification yet: only the 
+> check of draw 1 is written"
+
+. postclose `results'
+
+. 
+. use "$derived/bootstrap_summary.dta", clear
+
+. export delimited using "$root/output/tables/bootstrap.csv", replace
+file C:\Economic Research\On-going\Crisis Baby/output/tables/bootstrap.csv save
+> d
+
+. display as result "Step 1.4: written to output/tables/bootstrap.csv"
+Step 1.4: written to output/tables/bootstrap.csv
+
+. 
+end of do-file
+.     display "Finished $S_DATE $S_TIME"
+Finished 22 Nov 2026 20:22:26
+.     log close master
+      name:  master
+       log:  C:\Economic Research\On-going\Crisis Baby/output/logs/run_only.log
+  log type:  text
+ closed on:  22 Nov 2026, 20:22:26
+-------------------------------------------------------------------------------

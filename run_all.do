@@ -7,8 +7,11 @@
 *                             bridge_run (config/config.do). Log of that part: output/logs/run_bridge.log
 *     do run_all.do tables    the same, and then the Phase 1 tables (code/02_analysis/1x_*.do).
 *                             Log of that part: output/logs/run_tables.log
+*     do run_all.do only <script> [<script> ...]
+*                             only the named scripts of code/02_analysis (e.g. 17_replicate_se 18_bootstrap), on
+*                             the data of the last build: no rebuild, no tests. Log: output/logs/run_only.log
 * Or double-click run_stata.bat / run_stata_bridge.bat / run_stata_tables.bat.
-args mode
+gettoken mode scripts : 0
 if "`mode'" == "" local mode "main"
 version 19
 clear all
@@ -26,9 +29,29 @@ foreach lib in rubin holdout lambda profiles estimate {
     do "$root/code/lib/`lib'.do"
 }
 
-if !inlist("`mode'", "main", "bridge", "tables") {
-    display as error "run_all.do takes no argument, or the word bridge or tables"
+if !inlist("`mode'", "main", "bridge", "tables", "only") {
+    display as error "run_all.do takes no argument, or the word bridge, tables or only"
     exit 198
+}
+
+* Only some scripts, on the data as last built (no rebuild, no tests)
+if "`mode'" == "only" {
+    if "`scripts'" == "" {
+        display as error "do run_all.do only <script> [<script> ...]: name the scripts of code/02_analysis"
+        exit 198
+    }
+    capture log close _all
+    log using "$root/output/logs/run_only.log", replace text name(master)
+    display "Started $S_DATE $S_TIME | Stata `c(stata_version)' `c(edition_real)' | lambda rule: $lambda_rule | scripts: `scripts'"
+    display "No rebuild: the data are those of the last run of run_all.do."
+    use_profile main
+    foreach script of local scripts {
+        display _newline "=== 02_analysis/`script' ==="
+        do "$root/code/02_analysis/`script'.do"
+    }
+    display "Finished $S_DATE $S_TIME"
+    log close master
+    exit
 }
 
 capture log close _all
@@ -80,7 +103,8 @@ if "`mode'" == "tables" {
     display "Started $S_DATE $S_TIME | Stata `c(stata_version)' `c(edition_real)' | lambda rule: $lambda_rule"
     timer clear
     local step = 0
-    foreach script in 11_tests 12_likelihoods 13_lambda_rule 14_pension_control 15_risky_share 16_probit_scale {
+    foreach script in 11_tests 12_likelihoods 13_lambda_rule 14_pension_control 15_risky_share 16_probit_scale ///
+                      17_replicate_se 18_bootstrap {
         local ++step
         display _newline "=== 02_analysis/`script' ==="
         timer on `step'
