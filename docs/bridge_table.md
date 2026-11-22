@@ -72,3 +72,20 @@ the thesis text describes.
 The sign flips and nothing else changes, which confirms the audit's reading (problem 2): the thesis regression
 ran on the question as asked, where 1 is the most tolerant answer. The coefficient now has the sign Malmendier
 and Nagel report and is not significant. No other regression uses this variable.
+
+## Step 4. Retirement equity from RETEQ
+
+Switch: `retirement_equity = reteq`. Retirement equity is the Fed's RETEQ and taxable equity is STOCKS + STMUTF,
+instead of X3822 from the full file and a residual of total equity.
+
+| | Retirement, pooled | Retirement, pre-2008 | Retirement, post-2008 |
+| --- | --- | --- | --- |
+| Before | 6.738 (1.735) | 7.921 (2.340) | 1.928 (4.610) |
+| After | 6.665 (1.752) | 8.035 (2.397) | -0.178 (4.719) |
+
+The share of households counted as retirement participants falls from 49.9% to 45.7%. Before the fix, 16.9% of
+"retirement participants" in 1989, 7.0% in 2007 and 5.6% in 2019 held no retirement equity by the Fed's
+measure. Total participation and taxable participation are untouched: the same households hold stock funds
+by either measure, so the taxable coefficients do not move at all. Risky share (-0.125 to -0.126) and risk
+tolerance (1.448 to 1.372) move slightly because the share of liquid assets in retirement accounts is a
+control in those two regressions.

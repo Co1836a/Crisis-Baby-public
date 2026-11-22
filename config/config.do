@@ -7,7 +7,7 @@ global extract_vintage  "extract_2022usd"
 global educ_coding      "corrected"
 global deflation        "single"
 global risk_scale       "corrected"
-global retirement_equity "thesis"
+global retirement_equity "reteq"
 global return_timing    "thesis"
 
 global age_min      25
