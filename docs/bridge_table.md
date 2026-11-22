@@ -89,3 +89,42 @@ measure. Total participation and taxable participation are untouched: the same h
 by either measure, so the taxable coefficients do not move at all. Risky share (-0.125 to -0.126) and risk
 tolerance (1.448 to 1.372) move slightly because the share of liquid assets in retirement accounts is a
 control in those two regressions.
+
+## Step 5. Return timing (calendar)
+
+Switch: `return_timing = calendar`. A household surveyed in year t has a history that ends with calendar
+year t-1; in the thesis it ended a year earlier (for the 2010 wave, with 2008 and without the 2009 rebound).
+Decision 36: calendar timing is the main specification, **to be confirmed with the mentor**. The row above
+(step 4) is the same specification under the thesis timing and stays in the table either way.
+
+At the thesis lambdas:
+
+| | Pooled, lambda 1.0 | Pre-2008, lambda 1.2 | Post-2008, lambda 0.0 |
+| --- | --- | --- | --- |
+| Before | 8.373 (1.687) | 9.480 (2.209) | 3.724 (2.548) |
+| After | 7.601 (1.904) | 9.239 (2.688) | 2.140 (2.867) |
+
+At the lambda each sample chooses (five implicates summed):
+
+| | Pooled | Pre-2008 | Post-2008 |
+| --- | --- | --- | --- |
+| Before | 8.209 (1.637) at 1.1 | 9.467 (2.191) at 1.3 | 3.197 (1.821) at 2.6 |
+| After | 7.687 (1.927) at 0.9 | 9.172 (2.671) at 1.1 | 7.866 (4.306) at 2.5 |
+
+This is the fix that matters. Three things change:
+
+1. Standard errors rise in every sample (pre-2008 by about a fifth, pooled by about an eighth). The coefficients
+   before 2008 and pooled fall a little and stay clearly positive.
+2. After 2008 the two rules for lambda now agree on 2.5, and the lambda = 0 peak is 9.7 log points lower on the
+   five-implicate sum (it was 4.2 lower under the thesis timing). At lambda 2.5 the post-2008 coefficient is
+   7.866 with a standard error of 4.306: about the size of the pre-2008 coefficient, and too imprecise to tell
+   from either zero or the pre-2008 value. At lambda 0 it is 2.140 (2.867). So whether the effect
+   "weakened after 2008" now depends on which lambda is used after 2008. That is the question Phase 2 is
+   designed to answer (strength against shape); the bridge does not answer it.
+3. The account split at one common lambda of 1.0 stops being informative after 2008: taxable -3.213 (10.767),
+   retirement -13.633 (12.061), with standard errors more than twice as large as under the thesis timing. Under calendar
+   timing the experienced return at middle values of lambda hardly differs across ages in 2010-2019
+   (`docs/phase0_checks.md`, Step 0.6: a standard deviation of 0.12 points at lambda 1.2, against 0.33 under
+   the thesis timing). Thesis Table 8 cannot be carried over with lambda fixed at 1.0.
+
+Risk tolerance: 1.372 (1.032) to 1.582 (1.192).

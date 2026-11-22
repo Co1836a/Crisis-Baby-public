@@ -8,7 +8,7 @@ global educ_coding      "corrected"
 global deflation        "single"
 global risk_scale       "corrected"
 global retirement_equity "reteq"
-global return_timing    "thesis"
+global return_timing    "calendar"
 
 global age_min      25
 global age_max      75
