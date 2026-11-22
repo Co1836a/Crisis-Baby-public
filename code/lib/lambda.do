@@ -29,7 +29,8 @@ end
 *             thesis rule), from output/tables/lambda_choice.csv.
 *     sum5    the grid point with the highest log-likelihood summed over the five implicates, for this
 *             outcome and sample, from output/tables/lambda_choice.csv (code/02_analysis/10_lambda_search.py).
-*   <outcome> participation, taxable, retirement, risky_share or risk_tolerance; <sample> pooled, pre or post;
+*   <outcome> participation, taxable, retirement, part_<pension control>, risky_share, share_all or
+*   risk_tolerance (the names in output/tables/lambda_choice.csv); <sample> pooled, pre or post;
 *   <form> power (default), exp or hyp. A fourth word, searched, always reads the grid search, also for the
 *   power form under the thesis rule (the lambda that is best on implicate 1 of the data as they are now).
 capture program drop lambda_choice
@@ -43,7 +44,7 @@ program define lambda_choice, rclass
     if "$lambda_rule" == "thesis" & "`form'" == "power" & "`source'" != "searched" {
         local key "`sample'"
         if inlist("`outcome'", "taxable", "retirement") local key "account"
-        if "`outcome'" == "risky_share"    local key "share"
+        if inlist("`outcome'", "risky_share", "share_all") local key "share"
         if "`outcome'" == "risk_tolerance" local key "risk"
         local value "${thesis_lambda_`key'}"
         if "`value'" == "" {

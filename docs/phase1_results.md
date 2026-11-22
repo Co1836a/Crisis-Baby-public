@@ -325,3 +325,67 @@ between rows. "Own lambda": what each specification chooses itself.
 Question B2 (is eligibility the right control?). If the answer is no, `pension_control "thesis"` puts the
 thesis control back; the searches and the Phase 1 scripts are then re-run. The table
 above already shows both.
+
+## Step 1.6. The risky share and risk tolerance (22 Nov 2026)
+
+What changed: nothing in the data. The risky share (equity over financial assets) is observed only for
+participants, so its regression is on a selected sample and no instrument for selection is at hand. It is
+now reported as a description, with its interval, next to a fractional probit on all households (zeros
+included; Papke and Wooldridge 1996), which does not condition on participation but mixes the two margins.
+Both, and the ordered probit for risk tolerance, now have a lambda search of their own (pooled sample, as in
+thesis Table 2). Controls are those of the main specification; the thesis controls (holding of an account
+plan and `pct_liq_in_dc`) are the robustness rows.
+
+- Code: `code/lib/models.py` (least squares, fractional probit, ordered probit, average marginal effects;
+  tests in `tests/test_models.py` against statsmodels); searches `risky_share`, `share_all` and
+  `risk_tolerance` in `10_lambda_search.py` (the ordered probit takes over two minutes: run it alone);
+  `code/02_analysis/15_risky_share.do` and `.py`.
+- Numbers: `output/tables/risky_share.md`, `risky_share.csv` (Stata), `risky_share_python.csv`.
+
+| Outcome | Controls | Lambda | Coefficient | 95% interval |
+| --- | --- | --- | --- | --- |
+| Risky share, participants (least squares) | main | -0.6 (chosen) | -0.216 (0.101) | -0.42 to -0.02 |
+| | main | 0.0 (thesis) | -0.416 (0.254) | -0.92 to 0.08 |
+| | thesis | -0.6 | -0.133 (0.090) | -0.31 to 0.05 |
+| | thesis | 0.0 (thesis) | -0.126 (0.232) | -0.58 to 0.33 |
+| Risky share, all households (fractional probit) | main | 1.1 (chosen) | 3.903 (1.227) | 1.50 to 6.31 |
+| | main | 0.0 (thesis) | -0.738 (0.649) | -2.01 to 0.54 |
+| Risk tolerance (ordered probit) | main | 1.7 (chosen) | 2.560 (1.132) | 0.34 to 4.78 |
+| | main | 1.5 (thesis) | 2.655 (1.192) | 0.32 to 4.99 |
+| | thesis | 1.7 | 1.521 (1.132) | -0.70 to 3.74 |
+| | thesis | 1.5 (thesis) | 1.581 (1.192) | -0.75 to 3.92 |
+
+The two rows "thesis controls, thesis lambda" are the last row of the bridge table, reproduced.
+
+1. **Risky share among participants: no positive effect, and the estimate should not be read as a test.**
+   The search prefers negative lambdas (-1.0 to -0.1 are within 1.92 of the best), where the coefficient is
+   small and negative; at lambdas of 1.0 to 1.5 it is +0.07 to +0.21, at the thesis lambda -0.42 (0.25).
+   Malmendier and Nagel's estimates are 1.12 to 1.44 (standard errors 0.46 to 0.56; their Table VI, working
+   paper version, 1968-2004, share of liquid assets): above the upper end of all four intervals for
+   participants.
+   So the thesis statement that this result does not replicate stands, with two cautions for the text.
+   First, selection pushes this coefficient down (participants with low experienced returns are those with
+   an unusually strong taste for risk), so "no effect on the intensive margin" is not shown either.
+   Second, the interval at the chosen lambda ignores that lambda was searched: the interval -0.42 to -0.02
+   is not evidence of a negative effect.
+2. **All households, zeros included: positive.** The fractional probit chooses lambda 1.1 (the lambda of the
+   participation probit), with coefficient 3.90 (1.23) and an average marginal effect of 1.07 (0.34): one
+   percentage point more experienced return goes with 1.07 points more of financial assets in equity. This
+   mixes participating with how much participants hold, and given point 1 it is the participation margin
+   that carries it. At lambda 0 the coefficient is -0.74 (0.65), 3.3 log points worse.
+3. **Risk tolerance now has the sign, the lambda and roughly the size that Malmendier and Nagel report.**
+   On the corrected scale and with the main controls: 2.56 (1.13) at lambda 1.7, interval 0.34 to 4.78, with
+   lambdas from 1.0 to 3.1 within 1.92 of the best. Their estimates (their Table III, working paper version,
+   on the risk-aversion scale, so with the opposite sign) are 3.4 to 4.7 with lambdas of 1.4 to 1.8. With
+   the thesis controls the coefficient is 1.52 (1.13): the two holding controls take up part of it. The
+   thesis reported -1.33 and "the wrong sign" (audit, problem 2).
+4. The Malmendier and Nagel numbers above were read from NBER working paper 14813 by an automatic reader
+   and are to be checked against the published tables before they are quoted (Step 1.8).
+
+### What depends on the mentor's answers
+
+- **Where risk tolerance goes (question A2).** The plan moves it to an appendix. Point 3 is a reason to ask
+  again: with the scale and the control corrected it is a second outcome that replicates. The table is the
+  same either way; only its place in the paper changes (Step 1.8).
+- **Pension control (B2).** Under the thesis controls risk tolerance is not significant and the risky share
+  is closer to zero; both sets of rows are in the table.

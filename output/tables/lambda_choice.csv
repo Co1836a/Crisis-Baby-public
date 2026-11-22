@@ -47,3 +47,9 @@ power,part_none,pre,imp1,1.3,0,-13484.15545,-67671.82254
 power,part_none,pre,sum5,1.3,0,-13484.15545,-67671.82254
 power,part_none,post,imp1,2,0,-9061.678206,-45273.9535
 power,part_none,post,sum5,2.1,0,-9061.679661,-45273.8628
+power,risky_share,pooled,imp1,-0.6,0,-2800.43328,-13966.09076
+power,risky_share,pooled,sum5,-0.6,0,-2800.43328,-13966.09076
+power,share_all,pooled,imp1,1,0,-21665.00153,-108469.5033
+power,share_all,pooled,sum5,1.1,0,-21665.02226,-108469.4105
+power,risk_tolerance,pooled,imp1,1.7,0,-47100.50247,-235482.6426
+power,risk_tolerance,pooled,sum5,1.7,0,-47100.50247,-235482.6426

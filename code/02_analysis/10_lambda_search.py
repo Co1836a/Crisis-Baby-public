@@ -6,8 +6,12 @@ With no outcome named, every outcome in SEARCHES is searched and the two files a
 outcomes named, only their rows are replaced, so the searches can be run one at a time (each takes one to
 two minutes).
 
-For each outcome and sample the probit is refitted at every grid value of the parameter, on each of the
-five implicates, with everything else re-estimated (warm starts along the grid). Two rules are recorded:
+For each outcome and sample the model is refitted at every grid value of the parameter, on each of the
+five implicates, with everything else re-estimated (warm starts along the grid). The model is the probit for
+the participation outcomes; for Step 1.6, least squares for the risky share of participants (its
+log-likelihood is the normal one, which ranks lambdas as the R-squared does), the fractional probit for the
+risky share of all households, and the ordered probit for risk tolerance, on the pooled sample (thesis
+Table 2 has no split for them). Two rules are recorded:
     imp1   the thesis rule: the grid point with the highest log-likelihood on implicate 1
     sum5   the Step 1.3 rule: the highest log-likelihood summed over the five implicates
 Out: output/tables/lambda_profile.csv   every grid point: log-likelihood by implicate, mean coefficient
@@ -30,7 +34,9 @@ before Stata has rebuilt the data. Run from the project root.
 """
 import sys
 import time
+from functools import partial
 from pathlib import Path
+from typing import NamedTuple, Optional
 
 import numpy as np
 import pandas as pd
@@ -44,14 +50,33 @@ from config import load_profile                                             # no
 from estimate import IMPLICATES, SAMPLES, add_weights, sample_mask          # noqa: E402
 from experience import SHIFT, experience_table, form_grid, forms_table      # noqa: E402
 from lambda_grid import profile_lambda                                      # noqa: E402
+from models import fit_fracprobit, fit_ols, fit_oprobit                     # noqa: E402
+from probit import fit_probit                                               # noqa: E402
 
 TABLES = ROOT / "output" / "tables"
 STUB = {"power": "A", "exp": "exp", "hyp": "hyp"}
-# outcome -> (column, forms searched, pension control; None = the one in force)
-SEARCHES = {"participation": ("stock_participation", ["power", "exp", "hyp"], None),
-            "taxable": ("taxable_participation", ["power"], None),
-            "retirement": ("retirement_participation", ["power"], None),
-            **{f"part_{p}": ("stock_participation", ["power"], p) for p in PENSION_CONTROLS}}
+
+
+class Search(NamedTuple):
+    column: str                      # outcome column
+    forms: tuple = ("power",)        # weighting forms searched
+    pension: Optional[str] = None    # pension control; None = the one in force
+    model: str = "probit"            # probit, ols, fracprobit or oprobit
+    samples: tuple = tuple(SAMPLES)
+    participants: bool = False       # stock-market participants only
+
+
+SEARCHES = {"participation": Search("stock_participation", ("power", "exp", "hyp")),
+            "taxable": Search("taxable_participation"),
+            "retirement": Search("retirement_participation"),
+            **{f"part_{p}": Search("stock_participation", pension=p) for p in PENSION_CONTROLS},
+            "risky_share": Search("risky_share", model="ols", samples=("pooled",), participants=True),
+            "share_all": Search("risky_share", model="fracprobit", samples=("pooled",)),
+            "risk_tolerance": Search("risktol", model="oprobit", samples=("pooled",))}
+# The estimators (no covariance: the search needs the log-likelihood only). The ordered probit has no
+# constant: its cut points take that place.
+FITS = {"probit": fit_probit, "ols": partial(fit_ols, robust=False),
+        "fracprobit": partial(fit_fracprobit, robust=False), "oprobit": partial(fit_oprobit, robust=False)}
 
 
 def searches_for(cfg, names=None):
@@ -67,9 +92,12 @@ def load_with_experience(cfg, python_experience, outcomes):
     """Household rows with every grid column of every form."""
     derived = cfg["derived"]
     educ = [f"educ_{e}_{cfg['educ_coding']}" for e in EDUC]
+    outcomes = ["risk_tolerance" if c == "risktol" else c for c in outcomes]
     extra = [c for c in dict.fromkeys(list(outcomes) + PENSION_COLUMNS) if c not in BASE_COLUMNS]
     df = pd.read_stata(derived / "scf_households.dta", columns=BASE_COLUMNS + educ + extra, convert_categoricals=False)
     df = df.rename(columns={f"educ_{e}_{cfg['educ_coding']}": f"educ_{e}" for e in EDUC})
+    if "risk_tolerance" in df:
+        df["risktol"] = risk_tolerance_scale(df.risk_tolerance, cfg)
     df["implicate"] = (df.y1 % 10).astype(int)
     grids = {form: form_grid(cfg, form) for form in STUB}
     if python_experience:
@@ -90,27 +118,37 @@ def load_with_experience(cfg, python_experience, outcomes):
     return add_weights(df.sort_values(["year", "y1"]).reset_index(drop=True)), grids, cols
 
 
+def risk_tolerance_scale(x3014, cfg):
+    """X3014 runs from 1 (substantial risk) to 4 (no risk). The corrected scale is reversed, so that higher
+    means more tolerant; the thesis regression used the question as asked (audit, problem 2)."""
+    if cfg["risk_scale"] not in ("thesis", "corrected"):
+        raise ValueError("risk_scale must be thesis or corrected")
+    return 5 - x3014 if cfg["risk_scale"] == "corrected" else x3014
+
+
 def search(cfg, python_experience=False, searches=None):
     searches = searches_for(cfg) if searches is None else searches
-    df, grids, cols = load_with_experience(cfg, python_experience, [s[0] for s in searches.values()])
+    df, grids, cols = load_with_experience(cfg, python_experience, [s.column for s in searches.values()])
     profiles, choices = [], []
-    for outcome, (column, forms, pension) in searches.items():
+    for outcome, (column, forms, pension, model, samples, participants) in searches.items():
         pension = cfg["pension_control"] if pension is None else pension
-        for sample in SAMPLES:
+        for sample in samples:
             mask = sample_mask(df, sample, cfg)
+            if participants:
+                mask = mask & (df.stock_participation == 1)
             parts = []
             for m in IMPLICATES:
                 d = df[(df.implicate == m) & mask]
                 Xb, _, rows = thesis_design(d, pension)
                 assert rows.all()
-                parts.append((d, Xb))
+                parts.append((d, Xb[:, :-1] if model == "oprobit" else Xb))
             for form in forms:
                 t0 = time.time()
                 grid = grids[form]
                 ll, beta = np.empty((5, len(grid))), np.empty((5, len(grid)))
                 for i, (d, Xb) in enumerate(parts):
                     prof = profile_lambda(d[column].to_numpy(float), Xb, d[cols[form]].to_numpy(float), d.w.to_numpy(float),
-                                          skip_singular=True)
+                                          skip_singular=True, fit=FITS[model])
                     ll[i], beta[i] = prof.loglik, prof.beta
                 total = ll.sum(axis=0)                      # missing where any implicate is not identified
                 if np.isnan(total).all() or np.isnan(ll[0]).all():

@@ -10,7 +10,8 @@
 *
 * use_analysis
 *   Loads the analysis file of the profile in force with what every script needs: implicate, the education
-*   dummies of the coding in force, squared terms, and the step-function columns of experience_forms.dta.
+*   dummies of the coding in force, squared terms, risk tolerance on the scale in force (risktol), and the
+*   step-function columns of experience_forms.dta.
 *   Sets $controls_part, the controls of the participation probit under the pension_control in force.
 *
 * fit5 depvar, regressors(varlist) [controls() cond() cmd() wvar()]
@@ -56,6 +57,14 @@ program define use_analysis
     }
     gen double log_income_sq = log_income^2
     gen double log_liq_sq    = log_liq^2
+    * Risk tolerance. X3014 as asked runs from 1 (substantial risk) to 4 (no risk); the corrected scale is
+    * reversed, so that higher = more tolerant (audit, problem 2).
+    if      "$risk_scale" == "thesis"    gen byte risktol = risk_tolerance
+    else if "$risk_scale" == "corrected" gen byte risktol = 5 - risk_tolerance
+    else {
+        display as error "risk_scale must be thesis or corrected"
+        exit 198
+    }
     merge m:1 year age using "$derived/experience_forms.dta", keep(master match)
     assert _merge == 3
     drop _merge

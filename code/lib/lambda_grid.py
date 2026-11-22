@@ -26,12 +26,13 @@ class Profile(NamedTuple):
     iterations: np.ndarray  # (L,) Newton steps
 
 
-def profile_lambda(y, X_base, A, w, start=None, warm=True, tol=1e-10, skip_singular=False):
+def profile_lambda(y, X_base, A, w, start=None, warm=True, tol=1e-10, skip_singular=False, fit=fit_probit):
+    """`fit` is the estimator: fit_probit, or one of code/lib/models.py (same call, same result fields)."""
     n, L = A.shape
     X = np.empty((n, X_base.shape[1] + 1))
     X[:, 1:] = X_base
     ll, beta, its = np.empty(L), np.empty(L), np.empty(L, dtype=int)
-    coef = np.empty((L, X.shape[1]))
+    coef = None                                # sized at the first fit: an ordered probit adds cut points
     start = None if start is None else np.asarray(start, dtype=float)
     previous = None
     for j in range(L):
@@ -43,14 +44,18 @@ def profile_lambda(y, X_base, A, w, start=None, warm=True, tol=1e-10, skip_singu
         else:
             b0 = start                         # first point, or every point when warm=False
         try:
-            res = fit_probit(y, X, w, start=b0, tol=tol)
+            res = fit(y, X, w, start=b0, tol=tol)
         except LinAlgError:
             if not skip_singular:
                 raise
-            ll[j], beta[j], its[j], coef[j] = np.nan, np.nan, 0, np.nan
+            ll[j], beta[j], its[j] = np.nan, np.nan, 0
+            if coef is not None:
+                coef[j] = np.nan
             continue
         if not res.converged:
-            raise RuntimeError(f"probit did not converge at grid point {j}")
+            raise RuntimeError(f"the fit did not converge at grid point {j}")
+        if coef is None:
+            coef = np.full((L, len(res.coef)), np.nan)
         ll[j], beta[j], its[j], coef[j] = res.loglik, res.coef[0], res.iterations, res.coef
         previous = res.coef
     return Profile(ll, beta, coef, its)

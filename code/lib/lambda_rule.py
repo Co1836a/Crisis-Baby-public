@@ -14,7 +14,8 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 CHOICE_FILE = ROOT / "output" / "tables" / "lambda_choice.csv"
-THESIS_KEY = {"taxable": "account", "retirement": "account", "risky_share": "share", "risk_tolerance": "risk"}
+THESIS_KEY = {"taxable": "account", "retirement": "account", "risky_share": "share", "share_all": "share",
+              "risk_tolerance": "risk"}
 
 
 def chosen_lambda(cfg, outcome, sample, form="power", searched=False, path=CHOICE_FILE):
