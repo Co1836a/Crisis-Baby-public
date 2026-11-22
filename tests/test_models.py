@@ -106,3 +106,37 @@ def test_average_marginal_effect_against_a_numerical_derivative(data):
         return b[0] * np.average(norm.pdf(X @ b), weights=w)
     jac = np.array([(f(fit.coef + h * e) - f(fit.coef - h * e)) / (2 * h) for e in np.eye(4)])
     assert se == pytest.approx(np.sqrt(jac @ fit.cov @ jac), rel=1e-6)
+
+
+def test_heteroskedastic_probit_recovers_coefficients_and_scale():
+    from models import fit_hetprobit
+    rng = np.random.default_rng(7)
+    Xb = np.column_stack([rng.normal(size=(20000, 3)), np.ones(20000)])
+    group = (np.arange(20000) % 2).astype(float)
+    truth, omega = np.array([0.6, -0.4, 0.2, 0.1]), 0.5
+    y = (Xb @ truth + np.exp(omega * group) * rng.normal(size=20000) > 0).astype(float)
+    res = fit_hetprobit(y, Xb, group, np.ones(20000))
+    assert res.converged
+    assert np.allclose(res.coef[:4], truth, atol=0.06)
+    assert res.coef[4] == pytest.approx(omega, abs=0.1)
+    # An ordinary probit on the noisier group alone gives coefficients shrunk by exp(-omega)
+    noisy = fit_probit(y[group == 1], Xb[group == 1], np.ones(int(group.sum())))
+    assert noisy.coef[0] == pytest.approx(truth[0] * np.exp(-omega), abs=0.05)
+
+
+def test_heteroskedastic_probit_gradient_and_nesting(data):
+    from models import fit_hetprobit
+    from scipy.special import log_ndtr
+    X, w, index, rng = data
+    z = (X[:, 1] > 0).astype(float)
+    y = (index + np.exp(0.3 * z) * rng.normal(size=len(w)) > 0).astype(float)
+    res = fit_hetprobit(y, X, z, w)
+    assert res.converged
+    assert res.loglik >= fit_probit(y, X, w).loglik - 1e-9                # the probit is the model with g = 0
+
+    def loglik(theta):
+        return float(w @ log_ndtr((2 * y - 1) * (X @ theta[:4]) * np.exp(-z * theta[4])))
+    h = 1e-5
+    grad = np.array([(loglik(res.coef + h * e) - loglik(res.coef - h * e)) / (2 * h) for e in np.eye(5)])
+    assert np.allclose(grad, 0, atol=1e-4)                                # a stationary point of the likelihood
+    assert res.loglik == pytest.approx(loglik(res.coef))

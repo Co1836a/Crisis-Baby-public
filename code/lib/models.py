@@ -3,13 +3,15 @@
     fit_ols         regress y x [pw=w], vce(robust)              risky share among participants; LPM
     fit_fracprobit  fracreg probit y x [pw=w], vce(robust)       risky share of all households (y in [0, 1])
     fit_oprobit     oprobit y x [pw=w], vce(robust)              risk tolerance (ordered categories)
+    fit_hetprobit   hetprobit y x [pw=w], het(z) vce(robust)     probit whose error scale differs by group
     average_marginal_effect                                      margins, dydx(x_j) after a probit-type fit
 
 Every function takes y, X, w (and an optional warm start) and returns a ModelResult: coefficients in the
 order of the columns of X (fit_oprobit: then the cut points), the log-likelihood on the caller's weight
 scale, and the robust (sandwich) covariance with Stata's small-sample factor: n/(n-k) for the regression,
 n/(n-1) for the likelihood models. X carries its own constant, except for fit_oprobit, whose constant is the
-cut points. All three objectives are concave, so the start changes the number of steps, never the answer.
+cut points. The first three objectives are concave, so the start changes the number of steps, never the
+answer; the heteroskedastic probit is not, and starts from the probit.
 """
 from typing import NamedTuple, Optional
 
@@ -172,6 +174,70 @@ def fit_oprobit(y, X, w, start=None, tol=1e-10, max_iter=100, robust=True):
         neg_hess = ((G * wi[:, None]).T @ G + (Zu * (wi * u * au)[:, None]).T @ Zu
                     - (Zl * (wi * l * al)[:, None]).T @ Zl)
         cov = _sandwich(neg_hess, G * wi[:, None], n)
+    return ModelResult(theta, value * scale, it, converged, cov)
+
+
+def fit_hetprobit(y, X, Z, w, start=None, tol=1e-10, max_iter=200, robust=True):
+    """Heteroskedastic probit: P(y = 1) = Phi(xb / exp(zg)), the model of Stata's hetprobit (the error
+    standard deviation is exp(zg); Z has no constant). Returns the k coefficients b followed by the q
+    coefficients g. Newton steps with the exact Hessian; where it is not negative definite a ridge is added.
+    Default start: the probit, with g = 0."""
+    y, X, w = (np.asarray(a, dtype=float) for a in (y, X, w))
+    Z = np.asarray(Z, dtype=float).reshape(len(y), -1)
+    n, k = X.shape
+    scale = w.sum() / n
+    wi = w / scale
+    q = 2.0 * y - 1.0
+
+    def pieces(theta):
+        s = np.exp(-(Z @ theta[k:]))
+        t = (X @ theta[:k]) * s
+        lam = q * _mills(q * t)
+        D = np.column_stack([X * s[:, None], -Z * t[:, None]])          # derivative of the index t
+        return float(wi @ log_ndtr(q * t)), lam, t, s, D
+
+    def neg_hessian(lam, t, s, D):
+        c = lam * (lam + t)
+        H = (D * (wi * c)[:, None]).T @ D
+        Xs = X * s[:, None]
+        cross = (Xs * (wi * lam)[:, None]).T @ Z                         # second derivatives of t
+        H[:k, k:] += cross
+        H[k:, :k] += cross.T
+        H[k:, k:] -= (Z * (wi * lam * t)[:, None]).T @ Z
+        return H
+
+    if start is None:
+        from probit import fit_probit
+        theta = np.concatenate([fit_probit(y, X, w).coef, np.zeros(Z.shape[1])])
+    else:
+        theta = np.array(start, dtype=float)
+    value, lam, t, s, D = pieces(theta)
+    converged, it = False, 0
+    for it in range(1, max_iter + 1):
+        grad = D.T @ (wi * lam)
+        H = neg_hessian(lam, t, s, D)
+        ridge = 0.0
+        while True:
+            try:
+                step = cho_solve(cho_factor(H + ridge * np.eye(len(theta)), check_finite=False), grad, check_finite=False)
+                break
+            except np.linalg.LinAlgError:
+                ridge = max(10 * ridge, 1e-6 * np.trace(H) / len(theta))
+        decrement = float(grad @ step)
+        f = 1.0
+        while True:
+            new = pieces(theta + f * step)
+            if (np.isfinite(new[0]) and new[0] >= value - 1e-12 * abs(value)) or f < 1e-8:
+                break
+            f *= 0.5
+        theta = theta + f * step
+        value, lam, t, s, D = new
+        if decrement < tol and f == 1.0 and ridge == 0.0:
+            converged = True
+            break
+    cov = None
+    if robust:
+        cov = _sandwich(neg_hessian(lam, t, s, D), D * (wi * lam)[:, None], n)
     return ModelResult(theta, value * scale, it, converged, cov)
 
 

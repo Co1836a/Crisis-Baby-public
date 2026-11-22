@@ -2,11 +2,11 @@
       name:  master
        log:  C:\Economic Research\On-going\Crisis Baby/output/logs/run_all.log
   log type:  text
- opened on:  22 Nov 2026, 12:38:00
+ opened on:  22 Nov 2026, 15:19:39
 
 . display "Started $S_DATE $S_TIME | Stata `c(stata_version)' `c(edition_real)'
 > "
-Started 22 Nov 2026 12:38:00 | Stata 19.5 SE
+Started 22 Nov 2026 15:19:39 | Stata 19.5 SE
 
 . use_profile main
 Profile main: vintage=extract_2025usd educ=corrected deflation=single risk=corr
@@ -108,7 +108,9 @@ end of do-file
 . * In:  data/raw/scf/<vintage>/rscfpYYYY.dta   summary extract (real dollars o
 > f the vintage)
 . *      data/raw/scf/full/pYYi6.dta            full public file, for X3014 (ri
-> sk) and X3822 (stock funds)
+> sk), X3822 (stock funds) and
+. *                                             X4135-X4138, X4735-X4738 (emplo
+> yer plans, head and spouse)
 . *      data/derived/returns_annual.dta        January CPI, used only by the t
 > hesis deflation
 . * Out: data/derived/scf_households.dta   (wgt_norm: the weight normalised onc
@@ -130,7 +132,7 @@ end of do-file
 . local cpi_base = r(mean)
 
 . save `cpi'
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000002.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000002.tmp saved as .dta
     format
 
 . 
@@ -139,13 +141,15 @@ file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000002.tmp saved as .dta
 . foreach y of global waves {
   2.     local yy = substr("`y'", 3, 2)
   3. 
-.     * --- two variables that the summary extract does not carry
-.     capture use yy1 y1 x3014 x3822 using "$root/data/raw/scf/full/p`yy'i6.dta
-> ", clear
+.     * --- variables that the summary extract does not carry
+.     capture use yy1 y1 x3014 x3822 x4135 x4136 x4137 x4138 x4735 x4736 x4737 
+> x4738 ///
+>         using "$root/data/raw/scf/full/p`yy'i6.dta", clear
   4.     if _rc {
-  5.         use YY1 Y1 X3014 X3822 using "$root/data/raw/scf/full/p`yy'i6.dta"
-> , clear
-  6.         rename (YY1 Y1 X3014 X3822) (yy1 y1 x3014 x3822)
+  5.         use YY1 Y1 X3014 X3822 X4135 X4136 X4137 X4138 X4735 X4736 X4737 X
+> 4738 ///
+>             using "$root/data/raw/scf/full/p`yy'i6.dta", clear
+  6.         rename *, lower
   7.     }
   8.     tempfile full
   9.     save `full'
@@ -212,7 +216,7 @@ file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000002.tmp saved as .dta
  46.     save `pooled', replace
  47.     local first = 0
  48. }
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000003.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000003.tmp saved as .dta
     format
 (15,715 missing values generated)
 
@@ -227,10 +231,10 @@ file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000003.tmp saved as .dta
     Not matched                             0
     Matched                            15,715  
     -----------------------------------------
-(file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000001.tmp not found)
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000001.tmp saved as .dta
+(file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp not found)
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000004.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000004.tmp saved as .dta
     format
 (19,530 missing values generated)
 
@@ -245,9 +249,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000004.tmp saved as .dta
     Not matched                             0
     Matched                            19,530  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000005.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000005.tmp saved as .dta
     format
 (21,495 missing values generated)
 
@@ -262,9 +266,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000005.tmp saved as .dta
     Not matched                             0
     Matched                            21,495  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000006.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000006.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -278,9 +282,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000006.tmp saved as .dta
     Not matched                             0
     Matched                            21,525  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000007.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000007.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -294,9 +298,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000007.tmp saved as .dta
     Not matched                             0
     Matched                            22,210  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000008.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000008.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -310,9 +314,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000008.tmp saved as .dta
     Not matched                             0
     Matched                            22,595  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000009.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000009.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -326,9 +330,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000009.tmp saved as .dta
     Not matched                             0
     Matched                            22,085  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_00000a.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_00000a.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -342,9 +346,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_00000a.tmp saved as .dta
     Not matched                             0
     Matched                            32,410  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_00000b.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_00000b.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -358,9 +362,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_00000b.tmp saved as .dta
     Not matched                             0
     Matched                            30,075  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_00000c.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_00000c.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -374,9 +378,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_00000c.tmp saved as .dta
     Not matched                             0
     Matched                            31,240  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_00000d.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_00000d.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -390,7 +394,7 @@ file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_00000d.tmp saved as .dta
     Not matched                             0
     Matched                            28,885  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
     format
 
 . sort year y1
@@ -426,6 +430,27 @@ file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000001.tmp saved as .dta
 . gen byte has_db_pension = dbplant == 1 if !missing(dbplant)
 
 . gen byte has_dc_pension = thrift > 0   if !missing(thrift)
+
+. 
+. * Employer plans on the current main job (plan Step 1.5; docs/scf_codebook_ch
+> eck.md). Head: X4135 in a plan
+. * (1 yes, 5 no, 0 not working); asked only of those not in a plan: X4136 empl
+> oyer offers a plan, X4137
+. * eligible for it, X4138 will become eligible. Spouse or partner: X4735 to X4
+> 738. Households with no one
+. * at work are 0. X4138 is not used on its own: it is asked only when X4136 = 
+> 1.
+. gen byte plan_eligible = x4135 == 1 | x4137 == 1 | x4735 == 1 | x4737 == 1
+
+. gen byte plan_offered  = x4135 == 1 | x4136 == 1 | x4735 == 1 | x4736 == 1
+
+. label variable plan_eligible "Head or spouse in a plan on the current job, or
+>  eligible for the employer's plan"
+
+. label variable plan_offered  "Head or spouse in a plan on the current job, or
+>  the employer offers one"
+
+. assert plan_offered >= plan_eligible
 
 . gen double pct_liq_in_dc = min(real_retirement_equity/real_liq, 1) if real_li
 > q > 0
@@ -497,7 +522,7 @@ file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000001.tmp saved as .dta
 >  implicate 1"
 
 . 
-. drop x3014 x3822
+. drop x3014 x3822 x4135 x4136 x4137 x4138 x4735 x4736 x4737 x4738
 
 . compress
   variable kids_sq was int now byte
@@ -829,8 +854,10 @@ end of do-file
 . *                                       asset rule needs a sealed variable.
 . *      data/sealed/holdout_sealed.dta   written only when holdout_open = 1: e
 > very other variable the pipeline
-. *                                       uses, X3014 and X3822, and the sample
->  flag. Nothing is displayed.
+. *                                       uses, X3014, X3822, the employer-plan
+>  questions (X4135-X4138,
+. *                                       X4735-X4738) and the sample flag. Not
+> hing is displayed.
 . * The sealed part is a program, holdout_sealed_part, so that tests/stata/test
 > _seal.do can rehearse it on 2019.
 . * Experienced returns for these waves are in data/derived/experience_lookup.d
@@ -847,8 +874,9 @@ end of do-file
   5.     foreach y of local waves {
   6.         local yy = substr("`y'", 3, 2)
   7.         quietly {
-  8.             use yy1 y1 x3014 x3822 using "$root/data/raw/scf/full/p`yy'i6.
-> dta", clear
+  8.             use yy1 y1 x3014 x3822 x4135 x4136 x4137 x4138 x4735 x4736 x47
+> 37 x4738 ///
+>                 using "$root/data/raw/scf/full/p`yy'i6.dta", clear
   9.             save `full', replace
  10.             use yy1 y1 lf occat1 income networth liq fin equity stocks stm
 > utf reteq thrift irakh dbplant ///
@@ -887,11 +915,11 @@ end of do-file
   7.     local first = 0
   8. }
 (2,785 observations deleted)
-(file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000001.tmp not found)
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000001.tmp saved as .dta
+(file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp not found)
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
     format
 (2,670 observations deleted)
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
     format
 
 . gen byte implicate = mod(y1, 10)
@@ -1221,7 +1249,9 @@ end of do-file
 . * In:  data/raw/scf/<vintage>/rscfpYYYY.dta   summary extract (real dollars o
 > f the vintage)
 . *      data/raw/scf/full/pYYi6.dta            full public file, for X3014 (ri
-> sk) and X3822 (stock funds)
+> sk), X3822 (stock funds) and
+. *                                             X4135-X4138, X4735-X4738 (emplo
+> yer plans, head and spouse)
 . *      data/derived/returns_annual.dta        January CPI, used only by the t
 > hesis deflation
 . * Out: data/derived/scf_households.dta   (wgt_norm: the weight normalised onc
@@ -1243,7 +1273,7 @@ end of do-file
 . local cpi_base = r(mean)
 
 . save `cpi'
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000002.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000002.tmp saved as .dta
     format
 
 . 
@@ -1252,13 +1282,15 @@ file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000002.tmp saved as .dta
 . foreach y of global waves {
   2.     local yy = substr("`y'", 3, 2)
   3. 
-.     * --- two variables that the summary extract does not carry
-.     capture use yy1 y1 x3014 x3822 using "$root/data/raw/scf/full/p`yy'i6.dta
-> ", clear
+.     * --- variables that the summary extract does not carry
+.     capture use yy1 y1 x3014 x3822 x4135 x4136 x4137 x4138 x4735 x4736 x4737 
+> x4738 ///
+>         using "$root/data/raw/scf/full/p`yy'i6.dta", clear
   4.     if _rc {
-  5.         use YY1 Y1 X3014 X3822 using "$root/data/raw/scf/full/p`yy'i6.dta"
-> , clear
-  6.         rename (YY1 Y1 X3014 X3822) (yy1 y1 x3014 x3822)
+  5.         use YY1 Y1 X3014 X3822 X4135 X4136 X4137 X4138 X4735 X4736 X4737 X
+> 4738 ///
+>             using "$root/data/raw/scf/full/p`yy'i6.dta", clear
+  6.         rename *, lower
   7.     }
   8.     tempfile full
   9.     save `full'
@@ -1325,7 +1357,7 @@ file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000002.tmp saved as .dta
  46.     save `pooled', replace
  47.     local first = 0
  48. }
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000003.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000003.tmp saved as .dta
     format
 (15,715 missing values generated)
 
@@ -1340,10 +1372,10 @@ file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000003.tmp saved as .dta
     Not matched                             0
     Matched                            15,715  
     -----------------------------------------
-(file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000001.tmp not found)
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000001.tmp saved as .dta
+(file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp not found)
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000004.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000004.tmp saved as .dta
     format
 (19,530 missing values generated)
 
@@ -1358,9 +1390,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000004.tmp saved as .dta
     Not matched                             0
     Matched                            19,530  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000005.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000005.tmp saved as .dta
     format
 (21,495 missing values generated)
 
@@ -1375,9 +1407,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000005.tmp saved as .dta
     Not matched                             0
     Matched                            21,495  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000006.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000006.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -1391,9 +1423,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000006.tmp saved as .dta
     Not matched                             0
     Matched                            21,525  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000007.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000007.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -1407,9 +1439,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000007.tmp saved as .dta
     Not matched                             0
     Matched                            22,210  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000008.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000008.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -1423,9 +1455,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000008.tmp saved as .dta
     Not matched                             0
     Matched                            22,595  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000009.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000009.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -1439,9 +1471,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000009.tmp saved as .dta
     Not matched                             0
     Matched                            22,085  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_00000a.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_00000a.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -1455,9 +1487,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_00000a.tmp saved as .dta
     Not matched                             0
     Matched                            32,410  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_00000b.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_00000b.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -1471,9 +1503,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_00000b.tmp saved as .dta
     Not matched                             0
     Matched                            30,075  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_00000c.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_00000c.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -1487,9 +1519,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_00000c.tmp saved as .dta
     Not matched                             0
     Matched                            31,240  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_00000d.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_00000d.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -1503,7 +1535,7 @@ file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_00000d.tmp saved as .dta
     Not matched                             0
     Matched                            28,885  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
     format
 
 . sort year y1
@@ -1539,6 +1571,27 @@ file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000001.tmp saved as .dta
 . gen byte has_db_pension = dbplant == 1 if !missing(dbplant)
 
 . gen byte has_dc_pension = thrift > 0   if !missing(thrift)
+
+. 
+. * Employer plans on the current main job (plan Step 1.5; docs/scf_codebook_ch
+> eck.md). Head: X4135 in a plan
+. * (1 yes, 5 no, 0 not working); asked only of those not in a plan: X4136 empl
+> oyer offers a plan, X4137
+. * eligible for it, X4138 will become eligible. Spouse or partner: X4735 to X4
+> 738. Households with no one
+. * at work are 0. X4138 is not used on its own: it is asked only when X4136 = 
+> 1.
+. gen byte plan_eligible = x4135 == 1 | x4137 == 1 | x4735 == 1 | x4737 == 1
+
+. gen byte plan_offered  = x4135 == 1 | x4136 == 1 | x4735 == 1 | x4736 == 1
+
+. label variable plan_eligible "Head or spouse in a plan on the current job, or
+>  eligible for the employer's plan"
+
+. label variable plan_offered  "Head or spouse in a plan on the current job, or
+>  the employer offers one"
+
+. assert plan_offered >= plan_eligible
 
 . gen double pct_liq_in_dc = min(real_retirement_equity/real_liq, 1) if real_li
 > q > 0
@@ -1610,7 +1663,7 @@ file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000001.tmp saved as .dta
 >  implicate 1"
 
 . 
-. drop x3014 x3822
+. drop x3014 x3822 x4135 x4136 x4137 x4138 x4735 x4736 x4737 x4738
 
 . compress
   variable kids_sq was int now byte
@@ -2166,13 +2219,13 @@ Sealed: wave 2025 is in the 2022/2025 holdout and holdout_open is off (config/c
 . tempfile rehearsal ages
 
 . holdout_sealed_part "2019" "$holdout_vintage" "`rehearsal'"
-Sealed part written: C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000001.tmp
+Sealed part written: C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp
 
 . use yy1 y1 age using "$root/data/raw/scf/$holdout_vintage/rscfp2019.dta", cle
 > ar
 
 . save `ages'
-file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000002.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000002.tmp saved as .dta
     format
 
 . use "`rehearsal'", clear
@@ -2181,7 +2234,8 @@ file C:\Users\chb26\AppData\Local\Temp\ST_c7f4_xbwd_000002.tmp saved as .dta
 
 . confirm variable lf occat1 income networth liq fin equity stocks stmutf reteq
 >  thrift irakh dbplant ///
->                  internet iinternet x3014 x3822 in_sample year
+>                  internet iinternet x3014 x3822 x4135 x4136 x4137 x4138 x4735
+>  x4736 x4737 x4738 in_sample year
 
 . merge 1:1 yy1 y1 using `ages', assert(match) nogenerate
 
@@ -2211,18 +2265,18 @@ SEAL TEST: PASS
 end of do-file
 
 . timer list
-   1:      0.48 /        1 =       0.4820
-   2:      9.30 /        1 =       9.3000
-   3:      2.00 /        1 =       2.0050
-   4:      0.82 /        1 =       0.8220
-   5:     44.28 /        1 =      44.2790
+   1:      0.92 /        1 =       0.9230
+   2:     10.59 /        1 =      10.5910
+   3:      2.14 /        1 =       2.1360
+   4:      0.30 /        1 =       0.3000
+   5:     47.65 /        1 =      47.6500
 
 . display "Finished $S_DATE $S_TIME"
-Finished 22 Nov 2026 12:38:57
+Finished 22 Nov 2026 15:20:41
 
 . log close master
       name:  master
        log:  C:\Economic Research\On-going\Crisis Baby/output/logs/run_all.log
   log type:  text
- closed on:  22 Nov 2026, 12:38:57
+ closed on:  22 Nov 2026, 15:20:41
 -------------------------------------------------------------------------------

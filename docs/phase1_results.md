@@ -389,3 +389,58 @@ The two rows "thesis controls, thesis lambda" are the last row of the bridge tab
   same either way; only its place in the paper changes (Step 1.8).
 - **Pension control (B2).** Under the thesis controls risk tolerance is not significant and the risky share
   is closer to zero; both sets of rows are in the table.
+
+## Step 1.7. Probit scale (22 Nov 2026)
+
+The question: a probit fixes the error variance at one, so its coefficients are the latent coefficients
+divided by the error standard deviation of the sample. If unobserved differences between households grew
+after 2008, every post-2008 coefficient would shrink with no change in behaviour (Allison 1999; Williams
+2009). Four checks that do not depend on the scale in the same way, on the main specification.
+
+- Code: `code/02_analysis/16_probit_scale.do` and `.py`; `fit_hetprobit` and `average_marginal_effect` in
+  `code/lib/models.py` (tests in `tests/test_models.py`).
+- Numbers: `output/tables/probit_scale.md`, `probit_scale.csv` (Stata), `probit_scale_python.csv`.
+- Coefficients at different lambdas are in different units (decision 70), so the two periods are compared
+  at one common lambda, the pooled choice of 1.1; the comparison at each period's own lambda (1.2 and 2.2)
+  is shown next to it.
+
+| Measure | Lambda | Before 2008 | After 2008 | Difference | t |
+| --- | --- | --- | --- | --- | --- |
+| Probit coefficient | 1.1 in both | 9.784 (2.583) | -1.734 (11.076) | -11.518 (11.452) | -1.01 |
+| Average marginal effect | 1.1 in both | 2.734 (0.720) | -0.432 (2.756) | -3.167 (2.871) | -1.10 |
+| Ratio to the college coefficient | 1.1 in both | 14.610 (4.046) | -2.494 (15.702) | -17.103 (16.265) | -1.05 |
+| Linear probability model | 1.1 in both | 2.641 (0.733) | -0.950 (2.932) | -3.591 (3.039) | -1.18 |
+| Probit coefficient | 1.2 and 2.2 | 10.016 (2.593) | 8.610 (4.584) | -1.406 (5.249) | -0.27 |
+| Average marginal effect | 1.2 and 2.2 | 2.799 (0.723) | 2.141 (1.139) | -0.658 (1.343) | -0.49 |
+| Ratio to the college coefficient | 1.2 and 2.2 | 14.960 (4.070) | 12.184 (6.562) | -2.776 (7.580) | -0.37 |
+| Linear probability model | 1.2 and 2.2 | 2.713 (0.738) | 2.151 (1.246) | -0.563 (1.438) | -0.39 |
+
+Pooled model at lambda 1.1 (experienced return, its interaction with the post-2008 period, and an error
+standard deviation of exp(omega) after 2008):
+
+| Model | Experienced return | x post-2008 | omega | Log-likelihood, mean of five |
+| --- | --- | --- | --- | --- |
+| Probit | 9.356 (2.447) | -8.790 (7.564) | 0 (fixed) | -21,142.54 |
+| Heteroskedastic probit | 8.997 (2.383) | -9.486 (7.093) | -0.142 (0.028) | -21,122.31 |
+
+1. **The scale explanation is ruled out, and it would work the other way.** The estimated omega is -0.142
+   (0.028): the error standard deviation after 2008 is exp(-0.142) = 0.87 of its pre-2008 value. Unobserved
+   differences became smaller, not larger, so a probit would if anything overstate the post-2008
+   coefficient relative to the pre-2008 one. Allowing for it moves the interaction from -8.79 to -9.49.
+2. **The four measures agree.** Whatever the measure, the post-2008 change has a t statistic of -1.0 to
+   -1.2 at the common lambda and -0.3 to -0.5 at each period's own lambda. Marginal effects, ratios and the
+   linear probability model tell the same story as the probit coefficient, so the probit's functional form
+   is not driving anything.
+3. **The controls do not shrink together.** At the common lambda, the coefficient on a college degree is
+   0.671 before 2008 and 0.706 after (ratio 1.05), high school 0.313 and 0.253 (0.81), some college 0.496
+   and 0.417 (0.84), white 0.376 and 0.387 (1.03), eligibility 0.882 and 1.086 (1.23), defined-benefit
+   coverage -0.191 and -0.276 (1.44). A pure change of scale would give one common ratio. This is the
+   plan's remark about the thesis pension coefficient (1.55 to 1.91), on more coefficients.
+4. **What the table also shows: on the corrected data the fall itself is not established.** At one common
+   lambda the post-2008 coefficient is -1.7 with a standard error of 11.1 (at lambdas near 1 the experienced
+   return hardly varies across ages in 2010-2019: Step 0.6, decision 58); at its own lambda it is 8.6 (4.6),
+   close to the pre-2008 value. No version of the difference is near significance. This is decisions 57
+   and 69 again, from another side, and it is Phase 2's question, not a scale problem.
+
+For the text (Step 1.8): one paragraph, and this table in the appendix. The paragraph should say that a
+change of scale cannot account for a weaker post-2008 coefficient, not that a fall has been confirmed.
