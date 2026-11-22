@@ -46,6 +46,31 @@ def load_analysis(a_columns, educ_coding, derived=DERIVED, extra=()):
     return df.sort_values(["year", "y1"]).reset_index(drop=True)
 
 
+def check_lookup(cfg, derived=DERIVED):
+    """Stops if experience_lookup.dta was built on another lambda grid or return timing than config.do now
+    sets (after a change to either, Stata must rebuild the data before Python reads it: decision 60).
+    Compares the first and last grid columns of one cell with the value computed here."""
+    from experience import SHIFT, experience, lambda_grid
+    derived = Path(derived)
+    grid = lambda_grid(cfg)
+    last = f"A_{len(grid) - 1}"
+    with pd.read_stata(derived / "experience_lookup.dta", iterator=True) as reader:
+        names = set(reader.variable_labels())
+    stale = last not in names or f"A_{len(grid)}" in names
+    if not stale:
+        r = pd.read_stata(derived / "returns_annual.dta").dropna(subset=["real_return"])
+        returns = pd.Series(r.real_return.to_numpy(float), index=r.year.astype(int))
+        year, age = cfg["waves"][-1], cfg["age_max"]
+        cell = pd.read_stata(derived / "experience_lookup.dta", columns=["year", "age", "A_0", last])
+        cell = cell[(cell.year == year) & (cell.age == age)].iloc[0]
+        shift = SHIFT[cfg["return_timing"]]
+        stale = (abs(cell["A_0"] - experience(returns, age, year, grid[0], shift)) > 1e-10
+                 or abs(cell[last] - experience(returns, age, year, grid[-1], shift)) > 1e-10)
+    if stale:
+        raise RuntimeError("experience_lookup.dta does not match the lambda grid or the return timing in "
+                           "config/config.do: rebuild the data (run_stata.bat) first")
+
+
 def normalise_weights(w):
     """Weights rescaled to mean one on the rows passed (pass the pooled sample of one implicate)."""
     w = np.asarray(w, dtype=float)

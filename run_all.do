@@ -80,7 +80,7 @@ if "`mode'" == "tables" {
     display "Started $S_DATE $S_TIME | Stata `c(stata_version)' `c(edition_real)' | lambda rule: $lambda_rule"
     timer clear
     local step = 0
-    foreach script in 11_tests 12_likelihoods {
+    foreach script in 11_tests 12_likelihoods 13_lambda_rule {
         local ++step
         display _newline "=== 02_analysis/`script' ==="
         timer on `step'

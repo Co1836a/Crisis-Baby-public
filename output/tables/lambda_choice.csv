@@ -17,3 +17,15 @@ exp,participation,post,imp1,0,1,-6835.907002,-34093.42578
 exp,participation,post,sum5,0,1,-6835.907002,-34093.42578
 hyp,participation,post,imp1,0.3,0,-6835.850905,-34093.4294
 hyp,participation,post,sum5,0,1,-6835.907002,-34093.42578
+power,taxable,pooled,imp1,0.5,0,-19274.4076,-96299.01505
+power,taxable,pooled,sum5,0.5,0,-19274.4076,-96299.01505
+power,taxable,pre,imp1,0.6,0,-12160.29958,-60807.31872
+power,taxable,pre,sum5,0.7,0,-12160.30089,-60807.23866
+power,taxable,post,imp1,2.1,0,-7059.248483,-35208.59376
+power,taxable,post,sum5,2,0,-7059.257275,-35208.59086
+power,retirement,pooled,imp1,1,0,-17184.3793,-85848.93716
+power,retirement,pooled,sum5,1.2,0,-17184.5875,-85847.13446
+power,retirement,pre,imp1,1.1,0,-10253.36486,-51261.55019
+power,retirement,pre,sum5,1.3,0,-10253.49489,-51260.20715
+power,retirement,post,imp1,-0.8,0,-6878.428837,-34296.80139
+power,retirement,post,sum5,-0.9,0,-6878.436229,-34296.74181

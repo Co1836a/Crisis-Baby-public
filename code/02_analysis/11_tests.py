@@ -24,7 +24,7 @@ from scipy.stats import chi2, t as t_dist
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "code" / "lib"))
 
-from analysis_data import load_analysis                                   # noqa: E402
+from analysis_data import check_lookup, load_analysis                     # noqa: E402
 from compare import compare_tables                                        # noqa: E402
 from config import load_profile                                           # noqa: E402
 from estimate import (SAMPLES, add_weights, combine_coefficients, contrast, fit_implicates,   # noqa: E402
@@ -82,6 +82,7 @@ def run_python():
     lams = {s: gains_losses_lambda(cfg, s) for s in SAMPLES}
     need = sorted({lambda_index(l, cfg) for l in lams.values()})
     a_cols = [f"{stub}_{j}" for j in need for stub in ("A", "Apos", "Aneg")]
+    check_lookup(cfg, cfg["derived"])
     df = add_weights(load_analysis(a_cols, cfg["educ_coding"], derived=cfg["derived"]))
 
     # Segment averages, built here from the return series (Stata builds its own: experience_forms.dta)

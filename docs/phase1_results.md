@@ -133,3 +133,93 @@ The split model has 64 more parameters. The statistic stays descriptive: with su
 pseudo-likelihood, and lambda is searched, so no chi-squared distribution applies. That the weighted number
 is close to the thesis number is a coincidence (the thesis one was unweighted). Phase 2 replaces it with a
 test of shape against simulated noise; the text keeps it only as a description (Step 1.8).
+
+## Step 1.3. One rule for lambda, on the grid from -1 to 5 (22 Nov 2026)
+
+What changed: (a) the grid, from 0-5 to -1-5 in steps of 0.1 (`lambda_min`, `lambda_n`); (b) the rule. The
+thesis chose lambda four ways (implicate 1 in the main tables, the summed likelihood in the bootstrap, fixed
+values elsewhere). Now every table uses, for its own outcome and sample, the grid point with the highest
+log-likelihood summed over the five implicates (`lambda_rule = sum5`; `lambda_choice` in Stata,
+`chosen_lambda` in Python, both reading `output/tables/lambda_choice.csv`). The tables of Steps 1.1 and 1.2
+were re-run under the new rule; their files in `output/tables/` are the new versions and the sections above
+describe the versions under the thesis lambdas (commits `0613344` and `472b20e`).
+
+- Code: `code/02_analysis/10_lambda_search.py` (the searches: 61 grid points x 5 implicates x 3 samples for
+  participation, taxable and retirement participation), `13_lambda_rule.do` and `13_lambda_rule.py`.
+- Numbers: `output/tables/lambda_rule.md`, `lambda_rule.csv` (Stata), `lambda_rule_python.csv`,
+  `lambda_profile.csv` (every grid point).
+- Check: 36 rows, largest difference between Stata and Python 5e-06; Stata confirms that each chosen lambda
+  beats both neighbours on the grid; tests of Steps 1.1 and 1.2 re-run, 78 and 10 rows, 2e-06 and 4e-06.
+  Gate 0 still passes: the thesis lambdas are found by value on the wider grid.
+- One deliberate exception: the gains-and-losses table uses the lambda that the participation probit of the
+  same sample chooses (not a search of its own), so that the symmetric model is the nested null.
+  Risky share and risk tolerance are not searched yet (Step 1.6).
+
+### Participation and the account split
+
+Coefficient on the experienced return (standard error). "Within 1.92": grid points whose log-likelihood, as
+the mean over the five implicates, is within 1.92 of the best: a rough 95% set (Step 2.6 does this properly).
+
+| Outcome | Sample | Thesis lambda | Coefficient there | Chosen lambda | Coefficient there | Within 1.92 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Participation | Pooled | 1.0 | 7.601 (1.904) | 0.9 | 7.687 (1.927) | 0.7 to 1.2 |
+| Participation | Before 2008 | 1.2 | 9.239 (2.688) | 1.1 | 9.172 (2.671) | 0.8 to 1.5 |
+| Participation | After 2008 | 0.0 | 2.140 (2.867) | 2.5 | 7.867 (4.305) | -1.0 to -0.1; 0.6 to 0.9; 1.4 to 5.0 |
+| Taxable | Pooled | 1.0 | 2.024 (1.876) | 0.5 | 2.313 (1.718) | -1.0 to 5.0 |
+| Taxable | Before 2008 | 1.0 | 5.307 (2.540) | 0.7 | 5.207 (2.342) | 0.1 to 1.3 |
+| Taxable | After 2008 | 1.0 | -3.210 (10.767) | 2.0 | 10.956 (5.925) | -1.0 to -0.8; 0.2 to 0.8; 1.3 to 4.8 |
+| Retirement | Pooled | 1.0 | 5.445 (2.007) | 1.2 | 5.394 (1.945) | 0.8 to 2.0 |
+| Retirement | Before 2008 | 1.0 | 6.256 (2.875) | 1.3 | 6.875 (2.921) | 0.8 to 1.9 |
+| Retirement | After 2008 | 1.0 | -13.631 (12.061) | -0.9 | 0.782 (0.499) | -1.0 to 5.0 |
+
+The "thesis lambda" column is the last row of the bridge table, reproduced here by the new code.
+
+1. **Pooled and before 2008, the wider grid changes nothing.** Lambda is 0.9 and 1.1, the same as on the 0-5
+   grid, with sets of 0.7-1.2 and 0.8-1.5. Negative lambda is far from the best (10 to 11 log points below on
+   the scale of one dataset). The replication result is stable.
+2. **After 2008 lambda is not pinned down at all.** The participation log-likelihood has three peaks (-0.6,
+   0.8 and 2.5) within 1.8 log points of each other, and the rough 95% set covers most of the grid from -1 to
+   5. Lambda = 0, the thesis value, is 1.95 below the best. The coefficient goes with the lambda: 7.87 (4.31)
+   at 2.5, 2.14 (2.87) at 0. So the data after 2008 neither show that the shape of memory changed nor that it
+   stayed the same, and the size of the post-2008 coefficient cannot be read without fixing lambda. This is
+   decision 57 again, now on the wider grid and on the right scale; Phase 2 (Steps 2.2, 2.3 and 2.6) is the
+   test.
+3. **The wider grid did not find a boundary problem to fix.** The plan widened the grid because a third of
+   the thesis bootstrap draws after 2008 sat at lambda = 0. On the corrected data the post-2008 optimum is
+   interior (2.5) for participation; the lower region is simply as good as the rest. Only retirement
+   participation after 2008 chooses a negative lambda (-0.9, one step from the edge), on a log-likelihood
+   that is flat across the whole grid (every grid point within 1.92).
+4. **Account split (thesis Tables 7 and 8).** Before 2008: taxable 5.21 (2.34) at lambda 0.7, retirement
+   6.88 (2.92) at 1.3; similar sizes, as in the thesis. After 2008 the two outcomes choose very different
+   lambdas (2.0 and -0.9) on flat likelihoods, and their coefficients (10.96 (5.93) and 0.78 (0.50)) are in
+   different units, because the spread of A across households depends on lambda. They must not be compared
+   as they stand. The comparison the plan wants (Step 5.4) needs one lambda for both, or the standardised
+   effect of Step 2.2. Pooled taxable participation does not identify lambda either (whole grid within 1.92).
+
+### Gains and losses at the chosen lambdas (the Step 1.1 table, re-run)
+
+| Sample | Lambda | Gains | Losses | Gains minus losses | 95% interval |
+| --- | --- | --- | --- | --- | --- |
+| Pooled | 0.9 | 7.600 (3.019) | 7.875 (4.659) | -0.275 (6.588) | -13.21 to 12.66 |
+| Before 2008 | 1.1 | 9.215 (3.936) | 9.048 (8.244) | 0.167 (10.693) | -20.80 to 21.13 |
+| After 2008 | 2.5 | 24.058 (18.863) | 5.372 (4.873) | 18.687 (20.694) | -21.92 to 59.29 |
+
+Same reading as in Step 1.1: point estimates almost equal pooled and before 2008, with intervals too wide
+to call the difference a precise zero; nothing can be said after 2008. The step-function table does not
+depend on lambda and is unchanged.
+
+### Weighting forms at the five-implicate optimum (the Step 1.2 table, re-run)
+
+Gaps to the power form, mean of five implicates: exponential -6.48 pooled, -5.94 before 2008; hyperbolic
+-9.28 and -7.91. After 2008 the exponential and the hyperbolic form both choose parameter 0 (equal weights,
+at the edge of their grids) and sit 1.95 below the power form at lambda 2.5. Split statistic: 171.97 (mean of
+five), 163.95 (implicate 1), 64 extra parameters.
+
+### What depends on the mentor's answers
+
+- **Lambda rule (question B12).** Everything above uses the five-implicate rule. If the mentor prefers
+  another rule, `lambda_rule` is one switch and the searches already record the implicate-1 choice.
+- **Negative lambda (B9).** The grid to -1 is in place; it matters only for the post-2008 samples, where it
+  widens the set of lambdas the data cannot reject. Dropping it is `lambda_min 0`, `lambda_n 51`.
+- **Calendar timing (A3).** All of Phase 1 so far is under calendar timing (decision 36). Under the thesis
+  timing the same code runs from `profile_reteq`; nothing has been estimated there beyond the bridge.

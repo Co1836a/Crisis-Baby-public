@@ -14,9 +14,11 @@ global return_timing    "calendar"
 global age_min      25
 global age_max      75
 
-global lambda_min   0
+* Lambda grid: lambda_min + j*lambda_step, j = 0, ..., lambda_n-1. Since Step 1.3 it runs from -1 to 5 (the
+* thesis grid was 0 to 5: lambda_min 0, lambda_n 51). Negative lambda puts more weight on early-life years.
+global lambda_min   -1
 global lambda_step  0.1
-global lambda_n     51
+global lambda_n     61
 
 * First wave of the "post-2008" subsample; earlier waves are "pre-2008".
 global post_start   2010
@@ -34,7 +36,7 @@ global thesis_lambda_account 1.0
 *   thesis  the thesis lambdas above, as in the bridge table
 *   sum5    for each outcome and sample, the grid point with the highest log-likelihood summed over the
 *           five implicates (output/tables/lambda_choice.csv, written by code/02_analysis/10_lambda_search.py)
-global lambda_rule  "thesis"
+global lambda_rule  "sum5"
 
 * Grids for the two alternative weighting forms of thesis Table 10: exponential exp(-rho k) and hyperbolic
 * 1/(1 + h k), k = years before the survey; <form>_min + j*<form>_step, j = 0, ..., <form>_n-1.

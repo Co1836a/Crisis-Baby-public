@@ -1,14 +1,14 @@
 <!-- Written by code/02_analysis/11_tests.py from output/tables/tests_rubin.csv (Stata). Do not edit by hand. -->
 
-Lambda rule: `thesis`. Five implicates, SCF weights, robust standard errors within each implicate, Rubin's rules. Intervals are 95%, from the t distribution with Rubin's degrees of freedom.
+Lambda rule: `sum5`. Five implicates, SCF weights, robust standard errors within each implicate, Rubin's rules. Intervals are 95%, from the t distribution with Rubin's degrees of freedom.
 
 **Gains and losses (thesis Table 6).** Participation probit; the experienced return is split into the part from years with a positive real return and the part from years with a negative one.
 
 | Sample | Lambda | Symmetric | Gains | Losses | Gains minus losses | 95% interval | p (equal) | Joint F, both zero | Thesis method: chi2 on implicate 1 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Pooled | 1.0 | 7.601 (1.904) | 7.735 (3.158) | 7.335 (4.622) | 0.400 (6.753) | -12.86 to 13.66 | 0.953 | 7.95 (p = 0.0004) | 0.001 (p = 0.979) |
-| Before 2008 | 1.0 | 8.947 (2.639) | 9.024 (3.849) | 8.714 (8.424) | 0.310 (10.804) | -20.87 to 21.49 | 0.977 | 5.80 (p = 0.0031) | 0.008 (p = 0.929) |
-| After 2008 | 1.0 | -5.722 (12.146) | -33.674 (17.750) | 8.632 (12.894) | -42.306 (17.578) | -77.10 to -7.51 | 0.018 | 2.94 (p = 0.0591) | 4.139 (p = 0.042) |
+| Pooled | 0.9 | 7.687 (1.927) | 7.600 (3.019) | 7.875 (4.659) | -0.275 (6.588) | -13.21 to 12.66 | 0.967 | 7.93 (p = 0.0004) | 0.023 (p = 0.880) |
+| Before 2008 | 1.1 | 9.172 (2.671) | 9.215 (3.936) | 9.048 (8.244) | 0.167 (10.693) | -20.80 to 21.13 | 0.988 | 5.95 (p = 0.0027) | 0.005 (p = 0.941) |
+| After 2008 | 2.5 | 7.867 (4.305) | 24.058 (18.863) | 5.372 (4.873) | 18.687 (20.694) | -21.92 to 59.29 | 0.367 | 2.01 (p = 0.1363) | 0.604 (p = 0.437) |
 
 **Step function (thesis Table 9).** Coefficients on the plain average return in each of S equal pieces of the household head's history, earliest piece first. "All equal" is the D1 test of Li, Raghunathan and Rubin (1991), compared with an F distribution.
 

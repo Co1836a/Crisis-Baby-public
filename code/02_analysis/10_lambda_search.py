@@ -35,7 +35,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "code" / "lib"))
 
-from analysis_data import BASE_COLUMNS, EDUC, thesis_design                 # noqa: E402
+from analysis_data import BASE_COLUMNS, EDUC, check_lookup, thesis_design   # noqa: E402
 from config import load_profile                                             # noqa: E402
 from estimate import IMPLICATES, SAMPLES, add_weights, sample_mask          # noqa: E402
 from experience import SHIFT, experience_table, form_grid, forms_table      # noqa: E402
@@ -44,7 +44,9 @@ from lambda_grid import profile_lambda                                      # no
 TABLES = ROOT / "output" / "tables"
 STUB = {"power": "A", "exp": "exp", "hyp": "hyp"}
 # outcome -> (column, forms searched)
-SEARCHES = {"participation": ("stock_participation", ["power", "exp", "hyp"])}
+SEARCHES = {"participation": ("stock_participation", ["power", "exp", "hyp"]),
+            "taxable": ("taxable_participation", ["power"]),
+            "retirement": ("retirement_participation", ["power"])}
 
 
 def load_with_experience(cfg, python_experience, outcomes):
@@ -63,11 +65,9 @@ def load_with_experience(cfg, python_experience, outcomes):
         lookup = experience_table(returns, cfg["waves"], ages, grids["power"], shift)
         forms = forms_table(returns, cfg["waves"], ages, [], {f: grids[f] for f in ("exp", "hyp")}, shift)
     else:
+        check_lookup(cfg, derived)                 # stops if Stata has not rebuilt since the grid changed
         lookup = pd.read_stata(derived / "experience_lookup.dta")
         forms = pd.read_stata(derived / "experience_forms.dta")
-        if f"A_{len(grids['power']) - 1}" not in lookup or f"A_{len(grids['power'])}" in lookup:
-            sys.exit("experience_lookup.dta was built on another lambda grid: run run_stata.bat first, "
-                     "or pass --python-experience")
     cols = {form: [f"{STUB[form]}_{j}" for j in range(len(grids[form]))] for form in STUB}
     lookup = lookup[["year", "age"] + cols["power"]].merge(forms[["year", "age"] + cols["exp"] + cols["hyp"]],
                                                            on=["year", "age"], validate="one_to_one")
