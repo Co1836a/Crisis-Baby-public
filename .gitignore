@@ -44,3 +44,8 @@ archive/**/data_shiller_manual/Shiller.xls
 
 # Log that Stata writes next to run_all.do in batch mode (the real log is in output/logs/).
 /run_all.log
+
+# Stata runner (stata_runner.bat): requests and its own log
+/run_request.txt
+/runner.log
+/runner_status.txt
