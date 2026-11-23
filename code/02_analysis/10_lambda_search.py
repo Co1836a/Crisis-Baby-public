@@ -2,9 +2,11 @@
 
     python code/02_analysis/10_lambda_search.py [--python-experience] [outcome ...]
 
-With no outcome named, every outcome in SEARCHES is searched and the two files are written afresh. With
-outcomes named, only their rows are replaced, so the searches can be run one at a time (each takes one to
-two minutes).
+With no outcome named, every outcome in SEARCHES is searched and their rows in the two files are written
+afresh. With outcomes named, only their rows are replaced, so the searches can be run one at a time (each takes
+one to two minutes). Rows of outcomes that are not in SEARCHES are never touched: they belong to another script
+(two_<profile>: the lambda pairs of the two-period model, 19_age_profiles.py search), which must be rerun
+after any change that reruns these searches.
 
 For each outcome and sample the model is refitted at every grid value of the parameter, on each of the
 five implicates, with everything else re-estimated (warm starts along the grid). The model is the probit for
@@ -185,10 +187,10 @@ if __name__ == "__main__":
     cfg = load_profile("main")
     todo = searches_for(cfg, outcomes)
     profiles, choices = search(cfg, python_experience=python_experience, searches=todo)
-    if outcomes:
-        same = [f"part_{cfg['pension_control']}"]
-        profiles = update(TABLES / "lambda_profile.csv", profiles, outcomes, drop=same)
-        choices = update(TABLES / "lambda_choice.csv", choices, outcomes, drop=same)
+    same = [f"part_{cfg['pension_control']}"]
+    replaced = outcomes or list(SEARCHES)
+    profiles = update(TABLES / "lambda_profile.csv", profiles, replaced, drop=same)
+    choices = update(TABLES / "lambda_choice.csv", choices, replaced, drop=same)
     profiles.to_csv(TABLES / "lambda_profile.csv", index=False, float_format="%.10g")
     choices.to_csv(TABLES / "lambda_choice.csv", index=False, float_format="%.10g")
     print(choices.to_string(index=False))

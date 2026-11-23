@@ -53,3 +53,9 @@ power,share_all,pooled,imp1,1,0,-21665.00153,-108469.5033
 power,share_all,pooled,sum5,1.1,0,-21665.02226,-108469.4105
 power,risk_tolerance,pooled,imp1,1.7,0,-47100.50247,-235482.6426
 power,risk_tolerance,pooled,sum5,1.7,0,-47100.50247,-235482.6426
+power,two_common,pre,sum5,1,0,-21101.98984,-105710.8152
+power,two_common,post,sum5,2.5,0,-21101.98984,-105710.8152
+power,two_tilt,pre,sum5,1.2,0,-21098.58045,-105688.3839
+power,two_tilt,post,sum5,2.2,0,-21098.58045,-105688.3839
+power,two_period,pre,sum5,1.2,0,-21072.04207,-105539.4629
+power,two_period,post,sum5,2.2,0,-21072.04207,-105539.4629

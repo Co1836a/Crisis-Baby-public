@@ -93,31 +93,43 @@ def combine(full_estimates, replicate_estimates):
 _DATA = {}
 
 
-def _init(y, X, start, column, fit):
-    _DATA.update(y=y, X=X, start=start, column=column, fit=fit)
+def _init(y, X, start, column, fit, stat):
+    _DATA.update(y=y, X=X, start=start, column=column, fit=fit, stat=stat)
 
 
 def _fit_block(W):
-    y, X, start, column, fit = (_DATA[k] for k in ("y", "X", "start", "column", "fit"))
-    out = np.empty(W.shape[1])
+    y, X, start, column, fit, stat = (_DATA[k] for k in ("y", "X", "start", "column", "fit", "stat"))
+    out = []
     for r in range(W.shape[1]):
         keep = W[:, r] > 0
-        res = fit(y[keep], X[keep], W[keep, r].astype(np.float64), start=start)
+        w = W[keep, r].astype(np.float64)
+        res = fit(y[keep], X[keep], w, start=start)
         if not res.converged:
             raise RuntimeError("a replicate fit did not converge")
-        out[r] = res.coef[column]
-    return out
+        out.append(res.coef[column] if stat is None else stat(res.coef, X[keep], w))
+    return np.array(out, dtype=float)
 
 
-def fit_replicates(y, X, W, start, column=0, fit=fit_probit, jobs=1, block=50):
+def fit_replicates(y, X, W, start, column=0, fit=fit_probit, jobs=1, block=50, stat=None):
     """Coefficient `column` with each replicate weight (the columns of W), households with weight 0 left out
     (they are not in that replicate's sample), each fit started from `start` (the full-sample fit on the same
     rows). `fit` is fit_probit or an estimator of models.py. jobs > 1 runs blocks of replicates in parallel;
-    the result does not depend on jobs or block. Returns (R,)."""
+    the result does not depend on jobs or block. Returns (R,).
+    `column` may be a list of columns: the result is then (R, len(column)). `stat`, if given, replaces the
+    coefficient: a function (coefficients, X, w) of the replicate's fit, its rows and its weights that returns
+    a number or a vector (for example an average marginal effect); it must be defined at the top level of a
+    module, so that worker processes can load it."""
     y, X, W = np.asarray(y, float), np.asarray(X, float), np.asarray(W)
     blocks = [W[:, i:i + block] for i in range(0, W.shape[1], block)]
     if jobs <= 1:
-        _init(y, X, start, column, fit)
+        _init(y, X, start, column, fit, stat)
         return np.concatenate([_fit_block(b) for b in blocks])
-    with worker_pool(jobs, _init, (y, X, start, column, fit)) as pool:
+    with worker_pool(jobs, _init, (y, X, start, column, fit, stat)) as pool:
         return np.concatenate(list(pool.map(_fit_block, blocks)))
+
+
+def coef_and_ame(coef, X, w):
+    """A ready-made `stat` for fit_replicates after a probit: the coefficient of the first regressor and its
+    average marginal effect, coef[0] x the weighted mean of phi(xb) (models.average_marginal_effect)."""
+    xb = X @ coef
+    return np.array([coef[0], coef[0] * float(w @ np.exp(-0.5 * xb * xb)) / np.sqrt(2 * np.pi) / w.sum()])
