@@ -5,14 +5,14 @@ since the 2000s, and why? Survey of Consumer Finances, 1989-2025. The project st
 from an undergraduate thesis (May 2026) that replicated and extended Malmendier and
 Nagel (2011), and rebuilds it into a paper and a replication package.
 
-Status: Phase 1 under way (22 November 2026); Steps 1.1 to 1.7 done (`docs/phase1_results.md`). Phase 0 is closed and Gate 0 is met. The five fixes found in
+Status: Phase 1 under way (23 November 2026); Steps 1.1 to 1.7 done (`docs/phase1_results.md`), and Steps 2.1 and 2.2 of Phase 2 run ahead of Gate 1 for the mentor meeting of 23 November (`docs/phase2_results.md`). Phase 0 is closed and Gate 0 is met. The five fixes found in
 the audit and the switch to the 2025-dollar extracts are in place, one commit each; `docs/bridge_table.md` shows
 what each one does to the thesis numbers. `config/config.do` now holds the corrected settings; the thesis
 settings are `profile_thesis`, rebuilt and checked against thesis Tables 2 and 3 at the end of every run.
 The 2022 and 2025 waves are built from a whitelist only and the rest is sealed until Phase 4.
 The main specification controls for eligibility for an employer plan (`pension_control` in `config/config.do`);
 the thesis control is a robustness row. Main standard errors use the Fed's replicate weights (Step 1.4).
-Next: plan Steps 1.8 and 1.9.
+Next: plan Steps 1.8 and 1.9, then Step 2.3.
 
 ## How to run
 
@@ -40,6 +40,12 @@ lambda search redone in each; about two and a half hours on 12 processes, `boot_
 it can be stopped and started again). Then `run_stata_step14.bat` (`do run_all.do only 17_replicate_se
 18_bootstrap`: the two Step 1.4 tables on the data as built, two minutes) and the Python `python`, `compare`
 and `table` modes.
+Phase 2 (Steps 2.1 and 2.2), after the Phase 1 searches: `python code/02_analysis/19_age_profiles.py search` (the
+lambda pair of each two-period model), `python code/02_analysis/19_age_profiles.py replicates --jobs 2` and
+`python code/02_analysis/20_strength.py replicates --jobs 2` (replicate fits, about 25 minutes on two cores; they
+can be stopped and started again), `python code/02_analysis/20_strength.py grid`, then `run_stata_phase2.bat`
+(`do run_all.do only 19_age_profiles 20_strength`, a few minutes; `run_stata_tables.bat` runs them too) and the
+`python`, `compare` and `table` modes of the two scripts.
 Stata builds the data and the main tables; Python (`code/00_audit`, later `code/02_analysis`) does the
 grid searches, bootstraps and simulations and reads the same `config/config.do`.
 
@@ -50,9 +56,9 @@ grid searches, bootstraps and simulations and reads the same `config/config.do`.
 | `config/` | `config.do`: every parameter (lambda grid, sample years, seeds, draws, switches, profiles, `holdout_open`). `thesis_targets.csv`: the thesis numbers that the first bridge row must match | yes |
 | `code/00_audit/` | Checks on the thesis numbers (Python, no Stata needed) | yes |
 | `code/01_build/` | Clean the SCF, build experienced returns and exposure measures | yes |
-| `code/02_analysis/` | Estimation, tests, bootstrap, simulation. `0x`: Gate 0 and the bridge; `10`: grid searches; `11`-`13`: plan Steps 1.1 to 1.3; `14`: Step 1.5 (pension control); `15`: Step 1.6 (risky share, risk tolerance); `16`: Step 1.7 (probit scale); `17`, `18`: Step 1.4 (replicate-weight standard errors, bootstrap); each as a Stata script and its Python twin | yes |
+| `code/02_analysis/` | Estimation, tests, bootstrap, simulation. `0x`: Gate 0 and the bridge; `10`: grid searches; `11`-`13`: plan Steps 1.1 to 1.3; `14`: Step 1.5 (pension control); `15`: Step 1.6 (risky share, risk tolerance); `16`: Step 1.7 (probit scale); `17`, `18`: Step 1.4 (replicate-weight standard errors, bootstrap); `19`: Step 2.1 (age profiles); `20`: Step 2.2 (strength at a fixed lambda); each as a Stata script and its Python twin | yes |
 | `code/03_output/` | Tables, figures, numbers quoted in the text | yes |
-| `code/lib/` | Reusable functions, Stata (`rubin.do`, `lambda.do`, `profiles.do`, `holdout.do`, `estimate.do`) and Python (probit, other estimators in `models.py`, grid search, bootstrap, Rubin, config, per-implicate fits, Stata-Python comparison) | yes |
+| `code/lib/` | Reusable functions, Stata (`rubin.do`, `lambda.do`, `profiles.do`, `holdout.do`, `estimate.do`) and Python (probit, other estimators in `models.py`, grid search, bootstrap, replicate weights, the two-period model in `twoperiod.py`, Rubin, config, per-implicate fits, Stata-Python comparison) | yes |
 | `tests/` | Known-truth tests: `python -m pytest tests`; the Stata seal test runs inside `run_all.do` | yes |
 | `data/raw/` | Downloads, never edited. See `data/README.md` | no |
 | `data/derived/` | Built by code only. `profiles/<name>/` holds the same build under a named profile (the thesis settings, the bridge steps) | no |
