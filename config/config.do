@@ -52,6 +52,11 @@ global thesis_lambda_account 1.0
 *           five implicates (output/tables/lambda_choice.csv, written by code/02_analysis/10_lambda_search.py)
 global lambda_rule  "sum5"
 
+* Step 2.2: besides the lambda the pooled sample chooses, the test of equal strength before and after 2008 is
+* repeated at these fixed lambdas, the same in both periods (the plan's 0, 1 and 2.5: equal weights, the
+* linear weights of the thesis, and the post-2008 peak of the thesis bootstrap).
+global fixed_lambdas "0 1 2.5"
+
 * Grids for the two alternative weighting forms of thesis Table 10: exponential exp(-rho k) and hyperbolic
 * 1/(1 + h k), k = years before the survey; <form>_min + j*<form>_step, j = 0, ..., <form>_n-1.
 * The thesis searched both on 0 to 2 in steps of 0.05. For the exponential form that grid is almost all

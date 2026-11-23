@@ -2,11 +2,11 @@
       name:  master
        log:  C:\Economic Research\On-going\Crisis Baby/output/logs/run_all.log
   log type:  text
- opened on:  22 Nov 2026, 15:19:39
+ opened on:  23 Nov 2026, 00:10:27
 
 . display "Started $S_DATE $S_TIME | Stata `c(stata_version)' `c(edition_real)'
 > "
-Started 22 Nov 2026 15:19:39 | Stata 19.5 SE
+Started 23 Nov 2026 00:10:27 | Stata 19.5 SE
 
 . use_profile main
 Profile main: vintage=extract_2025usd educ=corrected deflation=single risk=corr
@@ -132,7 +132,7 @@ end of do-file
 . local cpi_base = r(mean)
 
 . save `cpi'
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000002.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000002.tmp saved as .dta
     format
 
 . 
@@ -216,7 +216,7 @@ file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000002.tmp saved as .dta
  46.     save `pooled', replace
  47.     local first = 0
  48. }
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000003.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000003.tmp saved as .dta
     format
 (15,715 missing values generated)
 
@@ -231,10 +231,10 @@ file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000003.tmp saved as .dta
     Not matched                             0
     Matched                            15,715  
     -----------------------------------------
-(file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp not found)
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
+(file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000001.tmp not found)
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000004.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000004.tmp saved as .dta
     format
 (19,530 missing values generated)
 
@@ -249,9 +249,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000004.tmp saved as .dta
     Not matched                             0
     Matched                            19,530  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000005.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000005.tmp saved as .dta
     format
 (21,495 missing values generated)
 
@@ -266,9 +266,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000005.tmp saved as .dta
     Not matched                             0
     Matched                            21,495  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000006.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000006.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -282,9 +282,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000006.tmp saved as .dta
     Not matched                             0
     Matched                            21,525  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000007.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000007.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -298,9 +298,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000007.tmp saved as .dta
     Not matched                             0
     Matched                            22,210  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000008.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000008.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -314,9 +314,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000008.tmp saved as .dta
     Not matched                             0
     Matched                            22,595  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000009.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000009.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -330,9 +330,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000009.tmp saved as .dta
     Not matched                             0
     Matched                            22,085  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_00000a.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_00000a.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -346,9 +346,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_00000a.tmp saved as .dta
     Not matched                             0
     Matched                            32,410  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_00000b.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_00000b.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -362,9 +362,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_00000b.tmp saved as .dta
     Not matched                             0
     Matched                            30,075  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_00000c.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_00000c.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -378,9 +378,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_00000c.tmp saved as .dta
     Not matched                             0
     Matched                            31,240  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_00000d.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_00000d.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -394,7 +394,7 @@ file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_00000d.tmp saved as .dta
     Not matched                             0
     Matched                            28,885  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000001.tmp saved as .dta
     format
 
 . sort year y1
@@ -915,11 +915,11 @@ end of do-file
   7.     local first = 0
   8. }
 (2,785 observations deleted)
-(file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp not found)
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
+(file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000001.tmp not found)
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000001.tmp saved as .dta
     format
 (2,670 observations deleted)
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000001.tmp saved as .dta
     format
 
 . gen byte implicate = mod(y1, 10)
@@ -1273,7 +1273,7 @@ end of do-file
 . local cpi_base = r(mean)
 
 . save `cpi'
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000002.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000002.tmp saved as .dta
     format
 
 . 
@@ -1357,7 +1357,7 @@ file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000002.tmp saved as .dta
  46.     save `pooled', replace
  47.     local first = 0
  48. }
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000003.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000003.tmp saved as .dta
     format
 (15,715 missing values generated)
 
@@ -1372,10 +1372,10 @@ file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000003.tmp saved as .dta
     Not matched                             0
     Matched                            15,715  
     -----------------------------------------
-(file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp not found)
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
+(file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000001.tmp not found)
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000004.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000004.tmp saved as .dta
     format
 (19,530 missing values generated)
 
@@ -1390,9 +1390,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000004.tmp saved as .dta
     Not matched                             0
     Matched                            19,530  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000005.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000005.tmp saved as .dta
     format
 (21,495 missing values generated)
 
@@ -1407,9 +1407,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000005.tmp saved as .dta
     Not matched                             0
     Matched                            21,495  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000006.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000006.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -1423,9 +1423,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000006.tmp saved as .dta
     Not matched                             0
     Matched                            21,525  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000007.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000007.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -1439,9 +1439,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000007.tmp saved as .dta
     Not matched                             0
     Matched                            22,210  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000008.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000008.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -1455,9 +1455,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000008.tmp saved as .dta
     Not matched                             0
     Matched                            22,595  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000009.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000009.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -1471,9 +1471,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000009.tmp saved as .dta
     Not matched                             0
     Matched                            22,085  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_00000a.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_00000a.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -1487,9 +1487,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_00000a.tmp saved as .dta
     Not matched                             0
     Matched                            32,410  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_00000b.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_00000b.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -1503,9 +1503,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_00000b.tmp saved as .dta
     Not matched                             0
     Matched                            30,075  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_00000c.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_00000c.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -1519,9 +1519,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_00000c.tmp saved as .dta
     Not matched                             0
     Matched                            31,240  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_00000d.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_00000d.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -1535,7 +1535,7 @@ file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_00000d.tmp saved as .dta
     Not matched                             0
     Matched                            28,885  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000001.tmp saved as .dta
     format
 
 . sort year y1
@@ -2219,13 +2219,13 @@ Sealed: wave 2025 is in the 2022/2025 holdout and holdout_open is off (config/c
 . tempfile rehearsal ages
 
 . holdout_sealed_part "2019" "$holdout_vintage" "`rehearsal'"
-Sealed part written: C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000001.tmp
+Sealed part written: C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000001.tmp
 
 . use yy1 y1 age using "$root/data/raw/scf/$holdout_vintage/rscfp2019.dta", cle
 > ar
 
 . save `ages'
-file C:\Users\chb26\AppData\Local\Temp\ST_76bc_n390_000002.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_a674_e2re_000002.tmp saved as .dta
     format
 
 . use "`rehearsal'", clear
@@ -2265,18 +2265,18 @@ SEAL TEST: PASS
 end of do-file
 
 . timer list
-   1:      0.92 /        1 =       0.9230
-   2:     10.59 /        1 =      10.5910
-   3:      2.14 /        1 =       2.1360
-   4:      0.30 /        1 =       0.3000
-   5:     47.65 /        1 =      47.6500
+   1:      0.50 /        1 =       0.4990
+   2:     10.81 /        1 =      10.8100
+   3:      1.67 /        1 =       1.6650
+   4:      0.34 /        1 =       0.3370
+   5:     37.89 /        1 =      37.8900
 
 . display "Finished $S_DATE $S_TIME"
-Finished 22 Nov 2026 15:20:41
+Finished 23 Nov 2026 00:11:19
 
 . log close master
       name:  master
        log:  C:\Economic Research\On-going\Crisis Baby/output/logs/run_all.log
   log type:  text
- closed on:  22 Nov 2026, 15:20:41
+ closed on:  23 Nov 2026, 00:11:19
 -------------------------------------------------------------------------------

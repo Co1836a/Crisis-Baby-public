@@ -5,8 +5,8 @@
 *                             Tables 2 and 3) and the holdout seal. Log: output/logs/run_all.log
 *     do run_all.do bridge    the same, and then the bridge table: rebuilds and re-estimates every step in
 *                             bridge_run (config/config.do). Log of that part: output/logs/run_bridge.log
-*     do run_all.do tables    the same, and then the Phase 1 tables (code/02_analysis/1x_*.do).
-*                             Log of that part: output/logs/run_tables.log
+*     do run_all.do tables    the same, and then the tables of Phase 1 (code/02_analysis/11 to 18) and of
+*                             Phase 2 (19 on). Log of that part: output/logs/run_tables.log
 *     do run_all.do only <script> [<script> ...]
 *                             only the named scripts of code/02_analysis (e.g. 17_replicate_se 18_bootstrap), on
 *                             the data of the last build: no rebuild, no tests. Log: output/logs/run_only.log
@@ -97,14 +97,14 @@ if "`mode'" == "bridge" {
     log close master
 }
 
-* Phase 1 tables: only on request, and only after the build and the tests above have passed.
+* Phase 1 and Phase 2 tables: only on request, and only after the build and the tests above have passed.
 if "`mode'" == "tables" {
     log using "$root/output/logs/run_tables.log", replace text name(master)
     display "Started $S_DATE $S_TIME | Stata `c(stata_version)' `c(edition_real)' | lambda rule: $lambda_rule"
     timer clear
     local step = 0
     foreach script in 11_tests 12_likelihoods 13_lambda_rule 14_pension_control 15_risky_share 16_probit_scale ///
-                      17_replicate_se 18_bootstrap {
+                      17_replicate_se 18_bootstrap 19_age_profiles 20_strength {
         local ++step
         display _newline "=== 02_analysis/`script' ==="
         timer on `step'
