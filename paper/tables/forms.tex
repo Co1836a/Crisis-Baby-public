@@ -1,0 +1,32 @@
+% Written by code/03_output/paper_tables.py from output/tables. Do not edit by hand.
+% Needs booktabs, threeparttable and adjustbox (a table wider than the text is scaled down to fit).
+\begin{table}[htbp]
+\centering
+\caption{Three one-parameter forms of the weighting function}\label{tab:forms}
+\begin{adjustbox}{max width=\textwidth}
+\begin{threeparttable}
+\small
+\begin{tabular}{lccc}
+\toprule
+ & Parameter & Log-likelihood & Gap to the power form \\
+\midrule
+\multicolumn{4}{l}{\textit{Pooled}} \\
+\quad Power, $\lambda$ & 1.1 & $-$21{,}143.8 & 0 \\
+\quad Exponential, $\rho$ & 0.145 & $-$21{,}154.9 & $-$11.1 \\
+\quad Hyperbolic, $h$ & 0.200 & $-$21{,}158.3 & $-$14.5 \\
+\multicolumn{4}{l}{\textit{Before 2008}} \\
+\quad Power, $\lambda$ & 1.2 & $-$12{,}807.3 & 0 \\
+\quad Exponential, $\rho$ & 0.110 & $-$12{,}817.7 & $-$10.4 \\
+\quad Hyperbolic, $h$ & 0.200 & $-$12{,}819.2 & $-$11.9 \\
+\multicolumn{4}{l}{\textit{After 2008}} \\
+\quad Power, $\lambda$ & 2.2 & $-$8{,}261.4 & 0 \\
+\quad Exponential, $\rho$ & 0.080 & $-$8{,}262.8 & $-$1.4 \\
+\quad Hyperbolic, $h$ & 2.000$^{\dagger}$ & $-$8{,}263.7 & $-$2.3 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} SCF 1989--2019, household heads aged 25--75 with positive liquid assets; SCF weights. Participation probit with the experienced return built from power weights $(\mathrm{age} - k)^{\lambda}$, exponential weights $e^{-\rho k}$ or hyperbolic weights $(1 + hk)^{-1}$ on the return $k$ years before the survey, each at the parameter with the highest log-likelihood summed over the five implicates (grids: $\rho$ from 0 to 0.2 in steps of 0.005; $h$ from 0 to 2 in steps of 0.05). Log-likelihoods use weights that average one and are the mean over the five implicates, so that a gap is in log points on the scale of one dataset. The three models have the same number of parameters. $^{\dagger}$ At the edge of its grid.
+\end{tablenotes}
+\end{threeparttable}
+\end{adjustbox}
+\end{table}

@@ -1,0 +1,35 @@
+% Written by code/03_output/paper_tables.py from output/tables. Do not edit by hand.
+% Needs booktabs, threeparttable and adjustbox (a table wider than the text is scaled down to fit).
+\begin{table}[htbp]
+\centering
+\caption{The experience effect under each pension control}\label{tab:pension_control}
+\begin{adjustbox}{max width=\textwidth}
+\begin{threeparttable}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llccccc}
+\toprule
+ &  & \multicolumn{2}{c}{At the main $\lambda$} & \multicolumn{2}{c}{At its own $\lambda$} & Coefficient \\
+\cmidrule(lr){3-4} \cmidrule(lr){5-6}
+Pension control & Sample & $\lambda$ & Coefficient & $\lambda$ & Coefficient & on the control \\
+\midrule
+Eligible (main) & Pooled & 1.1 & 7.735 (1.758) & 1.1 & 7.735 (1.758) & 0.964 (0.023) \\
+ & Before 2008 & 1.2 & 10.016 (2.593) & 1.2 & 10.016 (2.593) & 0.882 (0.031) \\
+ & After 2008 & 2.2 & 8.610 (4.584) & 2.2 & 8.610 (4.584) & 1.087 (0.034) \\
+Holds a plan (thesis) & Pooled & 1.1 & 7.353 (1.875) & 0.9 & 7.687 (1.927) & 1.699 (0.030) \\
+ & Before 2008 & 1.2 & 9.239 (2.688) & 1.1 & 9.172 (2.671) & 1.569 (0.036) \\
+ & After 2008 & 2.2 & 9.064 (5.058) & 2.5 & 7.867 (4.305) & 1.919 (0.051) \\
+Employer offers a plan & Pooled & 1.1 & 7.324 (1.746) & 1.1 & 7.324 (1.746) & 0.882 (0.023) \\
+ & Before 2008 & 1.2 & 9.757 (2.584) & 1.3 & 9.840 (2.578) & 0.812 (0.032) \\
+ & After 2008 & 2.2 & 7.811 (4.564) & 2.2 & 7.811 (4.564) & 0.982 (0.032) \\
+None & Pooled & 1.1 & 6.683 (1.704) & 1.2 & 6.607 (1.653) & -- \\
+ & Before 2008 & 1.2 & 10.264 (2.530) & 1.3 & 10.461 (2.522) & -- \\
+ & After 2008 & 2.2 & 7.147 (4.323) & 2.1 & 7.646 (4.617) & -- \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} SCF 1989--2019, household heads aged 25--75 with positive liquid assets; SCF weights. Participation probit, coefficient on the experienced return, under four controls for account-type employer plans: the head or the spouse is in a plan on the current job or eligible for one (the main specification); the household holds such a plan (the thesis control, which is partly the outcome); the employer offers a plan; no such control. Defined-benefit coverage is a control in every row. ``Main $\lambda$'': the $\lambda$ the main specification chooses in that sample, so that only the control differs between rows. ``Own $\lambda$'': the $\lambda$ the row's own specification chooses. Standard errors in parentheses: model (robust) standard errors, combined over the five implicates with Rubin's rules. After 2008 every coefficient is conditional on a $\lambda$ the data do not pin down (Table~\ref{tab:periods}).
+\end{tablenotes}
+\end{threeparttable}
+\end{adjustbox}
+\end{table}

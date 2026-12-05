@@ -1,0 +1,28 @@
+% Written by code/03_output/paper_tables.py from output/tables. Do not edit by hand.
+% Needs booktabs, threeparttable and adjustbox (a table wider than the text is scaled down to fit).
+\begin{table}[htbp]
+\centering
+\caption{The two slopes at one $\lambda$}\label{tab:strength}
+\begin{adjustbox}{max width=\textwidth}
+\begin{threeparttable}
+\footnotesize
+\begin{tabular}{llcccc}
+\toprule
+$\lambda$ (both periods) & Age profile & Before 2008 & After 2008 & After $-$ before & $p$ \\
+\midrule
+1.1 (pooled choice) & Common & 9.356 (2.192) & 0.565 (4.815) & $-$8.790 (6.104) & 0.152 \\
+1.1 (pooled choice) & Period-specific & 9.971 (2.317) & $-$1.516 (7.922) & $-$11.487 (8.442) & 0.176 \\
+0.0 & Common & 1.588 (0.931) & $-$2.970 (1.569) & $-$4.558 (1.701) & 0.008 \\
+0.0 & Period-specific & 1.327 (1.032) & $-$0.245 (1.772) & $-$1.572 (1.841) & 0.394 \\
+1.0 & Common & 9.384 (2.179) & 0.194 (4.868) & $-$9.190 (6.087) & 0.134 \\
+1.0 & Period-specific & 9.573 (2.323) & $-$6.227 (7.986) & $-$15.800 (8.425) & 0.064 \\
+2.5 & Common & 2.648 (1.470) & 3.680 (2.237) & 1.032 (3.036) & 0.734 \\
+2.5 & Period-specific & 4.120 (1.526) & 7.089 (2.802) & 2.970 (3.349) & 0.376 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} SCF 1989--2019, household heads aged 25--75 with positive liquid assets; SCF weights. The two slopes of the two-period probit of Table~\ref{tab:age_profiles} with the same $\lambda$ in both periods. Standard errors in parentheses: the Federal Reserve's 999 replicate weights on the first implicate, plus the imputation variance across the five implicates. $p$: test of equal slopes. Slopes at one $\lambda$ are in the same units; every row is conditional on its $\lambda$, which the post-2008 data do not pin down (Table~\ref{tab:periods}).
+\end{tablenotes}
+\end{threeparttable}
+\end{adjustbox}
+\end{table}

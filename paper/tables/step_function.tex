@@ -1,0 +1,35 @@
+% Written by code/03_output/paper_tables.py from output/tables. Do not edit by hand.
+% Needs booktabs, threeparttable and adjustbox (a table wider than the text is scaled down to fit).
+\begin{table}[htbp]
+\centering
+\caption{A step function in place of the power weights}\label{tab:step_function}
+\begin{adjustbox}{max width=\textwidth}
+\begin{threeparttable}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{Coefficient on the mean return of each piece} &  & \multicolumn{2}{c}{Equal coefficients} \\
+\cmidrule(lr){2-4} \cmidrule(lr){6-7}
+ & Earliest & Middle & Most recent & Recent $-$ earliest & $F$ & $p$ \\
+\midrule
+\multicolumn{7}{l}{\textit{Pooled (1989--2019)}} \\
+\quad Halves & 0.995 (0.592) & -- & 3.050 (1.042) & 2.054 (0.614) & 11.20 & $<$0.001 \\
+\quad Thirds & 0.454 (0.371) & 1.829 (0.623) & 2.600 (0.979) & 2.146 (0.768) & 6.79 & 0.001 \\
+\quad Quarters & 0.417 (0.288) & 1.149 (0.391), 2.213 (0.584) & 2.450 (0.799) & 2.033 (0.680) & 6.49 & $<$0.001 \\
+\multicolumn{7}{l}{\textit{Before 2008 (1989--2007)}} \\
+\quad Halves & 1.717 (0.761) & -- & 5.691 (1.578) & 3.974 (1.093) & 13.21 & $<$0.001 \\
+\quad Thirds & 0.384 (0.476) & 2.026 (0.803) & 2.730 (1.673) & 2.346 (1.459) & 4.90 & 0.008 \\
+\quad Quarters & 0.553 (0.397) & 1.310 (0.489), 3.099 (0.839) & 3.468 (1.223) & 2.915 (1.036) & 5.12 & 0.002 \\
+\multicolumn{7}{l}{\textit{After 2008 (2010--2019)}} \\
+\quad Halves & 0.776 (1.312) & -- & 4.034 (2.104) & 3.258 (1.354) & 5.79 & 0.016 \\
+\quad Thirds & $-$0.267 (0.885) & $-$0.661 (1.630) & 0.162 (2.141) & 0.429 (1.734) & 1.18 & 0.310 \\
+\quad Quarters & 0.148 (0.721) & $-$1.113 (1.169), 0.177 (1.533) & 0.114 (1.686) & $-$0.034 (1.441) & 2.90 & 0.034 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} SCF 1989--2019, household heads aged 25--75 with positive liquid assets; SCF weights. Probit for stock-market participation in which the experienced return is replaced by the simple mean real return within each of two, three or four equal pieces of the household head's life, entered jointly. Standard errors in parentheses: model (robust) standard errors, combined over the five implicates with Rubin's rules. The test of equal coefficients (equal weights on every piece) is the $D_1$ statistic of Li, Raghunathan and Rubin (1991). No $\lambda$ is involved. Controls: age dummies, year effects, log income and its square, log liquid assets and its square interacted with year, education, race, marital status, children, retirement, self-employment, defined-benefit coverage and eligibility for an employer plan.
+\end{tablenotes}
+\end{threeparttable}
+\end{adjustbox}
+\end{table}

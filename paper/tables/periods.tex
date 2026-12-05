@@ -1,0 +1,40 @@
+% Written by code/03_output/paper_tables.py from output/tables. Do not edit by hand.
+% Needs booktabs, threeparttable and adjustbox (a table wider than the text is scaled down to fit).
+\begin{table}[htbp]
+\centering
+\caption{The experience effect before and after 2008 (participation)}\label{tab:periods}
+\begin{adjustbox}{max width=\textwidth}
+\begin{threeparttable}
+\small
+\begin{tabular}{lccc}
+\toprule
+ & (1) & (2) & (3) \\
+ & Pooled & Before 2008 & After 2008 \\
+\midrule
+\multicolumn{4}{l}{\textit{Panel A: Each sample at the $\lambda$ it chooses}} \\
+$\lambda$ & 1.1 & 1.2 & 2.2 \\
+$\lambda$ within 1.92 of the best & 0.9 to 1.4 & 0.9 to 1.5 & $-$1.0 to $-$0.5; 0.4 to 0.9; 1.4 to 4.9 \\
+Experienced return & 7.735 & 10.016 & 8.610 \\
+ & (1.610) & (2.256) & (3.402) \\
+95\% interval, $\lambda$ fixed & [4.57, 10.90] & [5.58, 14.45] & [1.91, 15.31] \\
+95\% interval, $\lambda$ searched & [4.68, 11.42] & [5.52, 14.97] & [$-$24.58, 19.77] \\
+$\lambda$ across bootstrap draws: median & 1.1 & 1.2 & 1.8 \\
+\quad 95\% range & [0.70, 1.50] & [0.70, 1.70] & [$-$1.00, 2.95] \\
+\quad draws with $\lambda < 0$ (\%) & 0.5 & 0.4 & 17.0 \\[6pt]
+\multicolumn{4}{l}{\textit{Panel B: Every sample at the pooled $\lambda$ of 1.1}} \\
+Experienced return & 7.735 & 9.784 & $-$1.734 \\
+ & (1.610) & (2.288) & (8.089) \\
+95\% bootstrap interval & [4.74, 11.07] & [5.14, 14.76] & [$-$20.45, 19.62] \\[6pt]
+Eligible for an employer plan & 0.964 & 0.882 & 1.087 \\
+ & (0.023) & (0.031) & (0.034) \\
+Other controls & Yes & Yes & Yes \\
+\midrule
+Observations & 44{,}473 & 23{,}686 & 20{,}787 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} SCF 1989--2019, household heads aged 25--75 with positive liquid assets; SCF weights. Probit for stock-market participation, estimated separately on the waves before 2008 and on 2010--2019; coefficient on the experienced stock return. Standard errors in parentheses: the Federal Reserve's 999 replicate weights on the first implicate, plus the imputation variance across the five implicates. $\lambda$ is the grid point with the highest log-likelihood summed over the five implicates (grid $-1$ to 5 in steps of 0.1); ``within 1.92'' lists the grid points whose log-likelihood, as the mean over the five implicates, is within 1.92 of the best. ``$\lambda$ searched'': percentile interval over 1{,}000 bootstrap draws (households drawn with replacement within each wave, the five implicates of a household together) with the grid search repeated in every draw. After 2008 the data do not pin $\lambda$ down, so the standard error and the interval at a fixed $\lambda$ understate the uncertainty; the interval with $\lambda$ searched is the one to read. Coefficients at different $\lambda$ are in different units: Panel B compares the periods at one $\lambda$. The eligibility coefficient is from Panel A, with model standard errors. Controls: age dummies, year effects, log income and its square, log liquid assets and its square interacted with year, education, race, marital status, children, retirement, self-employment, defined-benefit coverage and eligibility for an employer plan.
+\end{tablenotes}
+\end{threeparttable}
+\end{adjustbox}
+\end{table}

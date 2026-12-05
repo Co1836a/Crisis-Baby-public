@@ -1,0 +1,31 @@
+% Written by code/03_output/paper_tables.py from output/tables. Do not edit by hand.
+% Needs booktabs, threeparttable and adjustbox (a table wider than the text is scaled down to fit).
+\begin{table}[htbp]
+\centering
+\caption{Bootstrap of the experience coefficient with the search for $\lambda$ repeated in every draw}\label{tab:bootstrap}
+\begin{adjustbox}{max width=\textwidth}
+\begin{threeparttable}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccccc}
+\toprule
+ & Replicate & \multicolumn{2}{c}{$\lambda$ fixed} & $\lambda$ searched & \multicolumn{3}{c}{$\lambda$ chosen in the draw} \\
+\cmidrule(lr){3-4} \cmidrule(lr){5-5} \cmidrule(lr){6-8}
+ & s.e. & s.d. & 95\% interval & 95\% interval & Median & 95\% range & $\lambda < 0$ (\%) \\
+\midrule
+Pooled & 1.610 & 1.608 & [4.74, 11.07] & [4.68, 11.42] & 1.1 & [0.70, 1.50] & 0.5 \\
+Before 2008 & 2.256 & 2.389 & [5.34, 14.91] & [5.52, 14.97] & 1.2 & [0.70, 1.70] & 0.4 \\
+After 2008 & 3.402 & 4.217 & [0.21, 17.10] & [$-$24.58, 19.77] & 1.8 & [$-$1.00, 2.95] & 17.0 \\
+\midrule
+\textit{After minus before 2008} &  & s.d. & 95\% interval &  &  & \multicolumn{2}{c}{Draws below zero (\%)} \\
+\cmidrule(lr){3-4} \cmidrule(lr){7-8}
+Both periods at the pooled $\lambda$ &  & 10.488 & [$-$30.52, 10.62] &  &  & \multicolumn{2}{c}{85.7} \\
+Each period at the $\lambda$ of the draw &  & 13.115 & [$-$35.72, 10.32] &  &  & \multicolumn{2}{c}{67.4} \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} SCF 1989--2019, household heads aged 25--75 with positive liquid assets; SCF weights. 1{,}000 draws; households are drawn with replacement within each wave, the five implicates of a household together, and the same draws are used for the three samples. In every draw and sample the participation probit is estimated at each $\lambda$ of the grid on each implicate and $\lambda$ is chosen by the summed log-likelihood. ``$\lambda$ fixed'': the coefficient of the draw at the $\lambda$ the full sample chooses. ``$\lambda$ searched'': the coefficient at the $\lambda$ the draw chooses. Intervals are percentile intervals. The replicate standard error is that of Table~\ref{tab:periods}.
+\end{tablenotes}
+\end{threeparttable}
+\end{adjustbox}
+\end{table}

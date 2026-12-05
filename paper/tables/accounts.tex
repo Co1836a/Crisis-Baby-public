@@ -1,0 +1,34 @@
+% Written by code/03_output/paper_tables.py from output/tables. Do not edit by hand.
+% Needs booktabs, threeparttable and adjustbox (a table wider than the text is scaled down to fit).
+\begin{table}[htbp]
+\centering
+\caption{The experience effect by type of account}\label{tab:accounts}
+\begin{adjustbox}{max width=\textwidth}
+\begin{threeparttable}
+\small
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{Taxable accounts} & \multicolumn{2}{c}{Retirement accounts} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+ & (1) & (2) & (3) & (4) \\
+ & Pooled & Before 2008 & Pooled & Before 2008 \\
+\midrule
+\multicolumn{5}{l}{\textit{Panel A: Each outcome and sample at the $\lambda$ it chooses}} \\
+Experienced return & 2.538 & 5.481 & 6.165 & 7.298 \\
+ & (1.374) & (1.808) & (1.303) & (2.019) \\
+95\% interval & [$-$0.16, 5.23] & [1.94, 9.02] & [3.57, 8.76] & [3.30, 11.30] \\
+$\lambda$ & 0.6 & 0.7 & 1.5 & 1.5 \\
+$\lambda$ within 1.92 of the best & $-$1.0 to 5.0 & 0.2 to 1.3 & 1.2 to 2.1 & 1.1 to 2.0 \\[6pt]
+\multicolumn{5}{l}{\textit{Panel B: Every column at $\lambda = 1.0$ (model standard errors)}} \\
+Experienced return & 2.320 & 5.709 & 5.840 & 6.061 \\
+ & (1.875) & (2.538) & (1.853) & (2.683) \\
+\midrule
+Observations & 44{,}473 & 23{,}686 & 44{,}473 & 23{,}686 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} SCF 1989--2019, household heads aged 25--75 with positive liquid assets; SCF weights. Probits for holding equity in taxable accounts (directly held stocks and stock mutual funds) and in retirement accounts (the Federal Reserve's measure of equity in retirement accounts); coefficient on the experienced stock return. Standard errors in parentheses: the Federal Reserve's 999 replicate weights on the first implicate, plus the imputation variance across the five implicates. $\lambda$ is the grid point with the highest log-likelihood summed over the five implicates (grid $-1$ to 5 in steps of 0.1); ``within 1.92'' lists the grid points whose log-likelihood, as the mean over the five implicates, is within 1.92 of the best. Coefficients at different $\lambda$ are in different units, so Panel B puts all four columns at $\lambda = 1.0$, the value used in the thesis; Panel B has model (robust) standard errors, combined over the five implicates with Rubin's rules. After 2008 neither outcome identifies $\lambda$ (within 1.92 of the best: $-$1.0 to $-$0.9, 0.2 to 0.8, 1.3 to 4.7 for taxable accounts; $-$1.0 to 5.0 for retirement accounts), and no bootstrap with $\lambda$ searched exists for these outcomes, so no post-2008 coefficient is reported. Controls: age dummies, year effects, log income and its square, log liquid assets and its square interacted with year, education, race, marital status, children, retirement, self-employment, defined-benefit coverage and eligibility for an employer plan.
+\end{tablenotes}
+\end{threeparttable}
+\end{adjustbox}
+\end{table}

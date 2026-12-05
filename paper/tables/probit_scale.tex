@@ -1,0 +1,34 @@
+% Written by code/03_output/paper_tables.py from output/tables. Do not edit by hand.
+% Needs booktabs, threeparttable and adjustbox (a table wider than the text is scaled down to fit).
+\begin{table}[htbp]
+\centering
+\caption{Is the scale of the probit different after 2008?}\label{tab:probit_scale}
+\begin{adjustbox}{max width=\textwidth}
+\begin{threeparttable}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccc}
+\toprule
+Measure & $\lambda$ before, after & Before 2008 & After 2008 & After $-$ before & $t$ \\
+\midrule
+Probit coefficient & 1.1, 1.1 & 9.784 (2.583) & $-$1.734 (11.076) & $-$11.518 (11.452) & $-$1.01 \\
+Average marginal effect & 1.1, 1.1 & 2.734 (0.720) & $-$0.432 (2.756) & $-$3.167 (2.871) & $-$1.10 \\
+Ratio to the college coefficient & 1.1, 1.1 & 14.610 (4.046) & $-$2.494 (15.702) & $-$17.103 (16.265) & $-$1.05 \\
+Linear probability model & 1.1, 1.1 & 2.641 (0.733) & $-$0.950 (2.932) & $-$3.591 (3.039) & $-$1.18 \\
+\addlinespace
+Probit coefficient & 1.2, 2.2 & 10.016 (2.593) & 8.610 (4.584) & $-$1.406 (5.249) & $-$0.27 \\
+Average marginal effect & 1.2, 2.2 & 2.799 (0.723) & 2.141 (1.139) & $-$0.658 (1.343) & $-$0.49 \\
+Ratio to the college coefficient & 1.2, 2.2 & 14.960 (4.070) & 12.184 (6.562) & $-$2.776 (7.580) & $-$0.37 \\
+Linear probability model & 1.2, 2.2 & 2.713 (0.738) & 2.151 (1.246) & $-$0.563 (1.438) & $-$0.39 \\
+\midrule
+\textit{Pooled model, $\lambda = 1.1$} &  & Experienced return & $\times$ after 2008 & $\omega$ & Log-lik. \\
+Probit &  & 9.356 (2.447) & $-$8.790 (7.564) & 0 (fixed) & $-$21{,}142.5 \\
+Heteroskedastic probit &  & 8.997 (2.383) & $-$9.486 (7.093) & $-$0.142 (0.028) & $-$21{,}122.3 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} SCF 1989--2019, household heads aged 25--75 with positive liquid assets; SCF weights. Upper part: four measures of the experience effect that depend on the probit's error variance in different ways, estimated on the two subsamples at one common $\lambda$ and at each period's own. Lower part: one probit on all waves with an interaction of the experienced return with the post-2008 period, and the same with an error standard deviation of $e^{\omega}$ after 2008; log-likelihood as the mean of the five implicates. Standard errors in parentheses: model (robust) standard errors, combined over the five implicates with Rubin's rules; they hold $\lambda$ fixed, which after 2008 understates the uncertainty (Table~\ref{tab:periods}).
+\end{tablenotes}
+\end{threeparttable}
+\end{adjustbox}
+\end{table}

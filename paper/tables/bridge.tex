@@ -1,0 +1,34 @@
+% Written by code/03_output/paper_tables.py from output/tables. Do not edit by hand.
+% Needs booktabs, threeparttable and adjustbox (a table wider than the text is scaled down to fit).
+\begin{table}[htbp]
+\centering
+\caption{From the thesis to the corrected estimates: participation}\label{tab:bridge}
+\begin{adjustbox}{max width=\textwidth}
+\begin{threeparttable}
+\footnotesize
+\begin{tabular}{rlccc}
+\toprule
+ &  & Pooled & Before 2008 & After 2008 \\
+ & Change & $\lambda = 1.0$ & $\lambda = 1.2$ & $\lambda = 0.0$ \\
+\midrule
+ & Thesis as printed & 7.991 (1.689) & 8.985 (2.199) & 3.410 (2.538) \\
+0 & The thesis, rebuilt from raw data & 7.991 (1.689) & 8.985 (2.199) & 3.410 (2.538) \\
+1 & Education from the category variable & 8.534 (1.691) & 9.683 (2.209) & 3.732 (2.549) \\
+2 & Dollars deflated once, not twice & 8.373 (1.687) & 9.480 (2.209) & 3.724 (2.548) \\
+3 & Risk tolerance on the scale described & 8.373 (1.687) & 9.480 (2.209) & 3.724 (2.548) \\
+4 & Retirement equity from the Fed's measure & 8.373 (1.687) & 9.480 (2.209) & 3.724 (2.548) \\
+5 & Return histories end the year before the survey & 7.601 (1.904) & 9.239 (2.688) & 2.140 (2.867) \\
+6 & Extracts in 2025 dollars & 7.601 (1.904) & 9.239 (2.688) & 2.140 (2.867) \\
+\midrule
+\multicolumn{5}{l}{\textit{Changes of method, each sample at the $\lambda$ it chooses [in brackets]}} \\
+7 & $\lambda$ from five implicates, grid from $-1$ & 7.687 (1.927) [0.9] & 9.172 (2.671) [1.1] & 7.867 (4.305) [2.5] \\
+8 & Eligibility replaces plan holding as control & 7.735 (1.758) [1.1] & 10.016 (2.593) [1.2] & 8.610 (4.584) [2.2] \\
+9 & Replicate-weight standard errors & 7.735 (1.610) [1.1] & 10.016 (2.256) [1.2] & 8.610 (3.402) [2.2] \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} SCF 1989--2019, household heads aged 25--75 with positive liquid assets; SCF weights. Coefficient on the experienced return in the participation probit; each row changes one thing in the row above and keeps everything else. Rows 0 to 6 keep the regressions, the $\lambda$ and the inference of the thesis (model (robust) standard errors, combined over the five implicates with Rubin's rules), so that only the listed correction moves a number. Row 0 reproduces the thesis from the raw files. The last three rows change the method. The post-2008 column at a fixed $\lambda$ is shown to trace the thesis number; at any fixed $\lambda$ its uncertainty is understated (Table~\ref{tab:periods}).
+\end{tablenotes}
+\end{threeparttable}
+\end{adjustbox}
+\end{table}

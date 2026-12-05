@@ -1,0 +1,302 @@
+"""Every number the paper quotes in its text, as LaTeX macros: paper/numbers.tex.
+
+    python code/03_output/paper_numbers.py
+
+One \\newcommand per number, each read from output/tables or config/config.do through the look-ups of
+lookup.py (a look-up that does not match exactly one row stops the script). The comment after each macro names
+its source. The paper never types a number of ours: it writes \\betaPooled, not 7.735.
+
+Formats: three decimals for coefficients and standard errors, two for interval ends and t statistics, one for
+lambda. Macros ending in Pct or Pts are multiplied by 100 (per cent, percentage points); the text adds the
+sign or the word. A minus sign is set in math mode, so the macros work in text and in formulas. Standard
+errors are the replicate-weight ones unless the name says Model or Cluster.
+
+The macros from summary.csv (thesis Table 1, the figures' correlations, the 2008 return) are written only
+once Stata has run code/02_analysis/21_summary.do; until then the script says so and leaves them out.
+"""
+import math
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from lookup import (CFG, TABLES, D, L, boot, chosen, draw_groups, form_gaps, implicate_optima,  # noqa: E402
+                    lambda_set, rep, segment_ratios, strength, tests, tstat)
+
+OUT = ROOT / "paper" / "numbers.tex"
+MACROS = []          # (name, text, source)
+
+
+def tex_number(value, fmt):
+    """A number as LaTeX text: thousands separated by {,}, the minus sign in math mode."""
+    if isinstance(value, str):
+        return value.replace("-", "\\ensuremath{-}")
+    text = format(abs(value), fmt)
+    negative = value < 0 and float(text.replace(",", "")) != 0
+    return ("\\ensuremath{-}" if negative else "") + text.replace(",", "{,}")
+
+
+def add(name, fmt, look, index=0):
+    """Macro `name` = value number `index` of a look-up, in format `fmt` ("s" for text)."""
+    if not name.isalpha():
+        raise ValueError(f"{name}: a LaTeX macro name has letters only")
+    if any(name == m[0] for m in MACROS):
+        raise ValueError(f"{name} is defined twice")
+    value = look.values()[index]
+    MACROS.append((name, tex_number(value, fmt), look.source().replace("`", "")))
+
+
+def pair(name, look, fmt=".3f"):
+    """Coefficient and standard error: beta<name> and se<name>."""
+    add("beta" + name, fmt, look, 0)
+    add("se" + name, fmt, look, 1)
+
+
+def est(name, look, fmt=".3f"):
+    """An estimate that is not an experience coefficient, and its standard error: <name> and se<Name>."""
+    add(name, fmt, look, 0)
+    add("se" + name[0].upper() + name[1:], fmt, look, 1)
+
+
+def cfg(name, key, fmt="d"):
+    add(name, fmt, D(f"config/config.do: {key}", lambda: CFG[key]))
+
+
+SAMPLES = (("Pooled", "pooled"), ("Pre", "pre"), ("Post", "post"))
+
+# ---- sample and grid --------------------------------------------------------------------------------------
+add("nWaves", "d", D("config/config.do: waves", lambda: len(CFG["waves"])))
+add("firstWave", "d", D("config/config.do: waves", lambda: CFG["waves"][0]))
+add("lastWave", "d", D("config/config.do: waves", lambda: CFG["waves"][-1]))
+add("lastPreWave", "d", D("config/config.do: waves, post_start",
+                          lambda: max(w for w in CFG["waves"] if w < CFG["post_start"])))
+cfg("postStart", "post_start")
+cfg("ageMin", "age_min")
+cfg("ageMax", "age_max")
+cfg("lamMin", "lambda_min")
+cfg("lamStep", "lambda_step", ".1f")
+cfg("lamPoints", "lambda_n")
+add("lamMax", ".0f", D("config/config.do: lambda_min, lambda_step, lambda_n",
+                       lambda: CFG["lambda_min"] + CFG["lambda_step"] * (CFG["lambda_n"] - 1)))
+for tag, sample in SAMPLES:
+    add("n" + tag, ",.0f", rep(f"participation_{sample}", "n_imp1"))
+add("nParticipants", ",.0f", rep("risky_share_pooled", "n_imp1"))
+add("nParameters", ".0f", L("likelihoods.csv", "k", table="forms", sample="pooled", form="power"))
+
+# ---- participation: coefficient, lambda, intervals --------------------------------------------------------
+for tag, sample in SAMPLES:
+    spec = rep(f"participation_{sample}", ["b", "se_rep", "lo_rep", "hi_rep", "se_model", "se_cluster"])
+    pair(tag, spec)
+    add("t" + tag, ".2f", tstat(spec))
+    add("ciLo" + tag, ".2f", spec, 2)
+    add("ciHi" + tag, ".2f", spec, 3)
+    add("seModel" + tag, ".3f", spec, 4)
+    add("seCluster" + tag, ".3f", spec, 5)
+    add("lam" + tag, ".1f", chosen("participation", sample))
+    add("lamImpOne" + tag, ".1f", chosen("participation", sample, rule="imp1"))
+    add("lamSet" + tag, "s", lambda_set("participation", sample))
+    # bootstrap with the lambda search redone in every draw
+    for name, stat, fmt in (("bootLo", "beta_chosen_p2.5", ".2f"), ("bootHi", "beta_chosen_p97.5", ".2f"),
+                            ("bootSd", "beta_chosen_sd", ".3f"), ("bootFixedLo", "beta_full_p2.5", ".2f"),
+                            ("bootFixedHi", "beta_full_p97.5", ".2f"), ("bootFixedSd", "beta_full_sd", ".3f"),
+                            ("bootLamLo", "lam_sum5_p2.5", ".1f"), ("bootLamMed", "lam_sum5_p50", ".1f"),
+                            ("bootLamHi", "lam_sum5_p97.5", ".2f" if sample == "post" else ".1f")):
+        add(name + tag, fmt, boot(sample, stat)[0])
+    add("bootNegLamPct" + tag, ".1f", boot(sample, "share_lambda_below_0", scale=100)[0])
+    add("bootEdgePct" + tag, ".1f", boot(sample, "share_at_edge", scale=100)[0])
+add("clusterRatio", ".2f", D("replicate_se.csv [participation_pooled]: se_cluster / se_model",
+                             lambda: rep("participation_pooled", "se_cluster").values()[0]
+                             / rep("participation_pooled", "se_model").values()[0]))
+add("bootDraws", ",.0f", boot("pooled", "draws")[0])
+groups = draw_groups()
+for i, name in enumerate(("bootPostDraws", "bootPostBelowZero", "bootPostZeroToOne", "bootPostAboveOne",
+                          "bootPostAtZero")):
+    add(name, ",.0f", groups, i)
+add("bootPostLowerEdgePct", ".1f", D(groups.source(), lambda: 100 * groups.values()[5]))
+add("lamImplicatesLo", ".1f", implicate_optima("participation", "pooled"), 0)
+add("lamImplicatesHi", ".1f", implicate_optima("participation", "pooled"), 1)
+pair("PostAtZero", L("lambda_rule.csv", ["b", "se"], outcome="participation", sample="post", item="thesis"))
+
+# both periods at the pooled lambda, and the change after 2008
+for tag, sample in SAMPLES[1:]:
+    pair(tag + "Common", rep(f"participation_{sample}_common", ["b", "se_rep"]))
+for tag, stem in (("Common", "beta_common"), ("Own", "beta_chosen")):
+    looks = boot("post_minus_pre", f"{stem}_p2.5", f"{stem}_p97.5")
+    add("bootChangeLo" + tag, ".2f", looks[0])
+    add("bootChangeHi" + tag, ".2f", looks[1])
+    add("bootChangeBelowZeroPct" + tag, ".1f", boot("post_minus_pre", f"{stem}_share_below_0", scale=100)[0])
+
+# ---- marginal effects and the standardised effect (Step 2.2) ----------------------------------------------
+for tag, s in SAMPLES[1:]:
+    est("ame" + tag, strength("own", f"ame_{s}", ["est", "se_rep"]))
+    add("spreadPts" + tag, ".1f", strength("own", f"spread_{s}", scale=100))
+    add("spreadWithinPts" + tag, ".1f", strength("own", f"spread_w_{s}", scale=100))
+    est("effectPts" + tag, strength("own", f"delta_{s}", ["est", "se_rep"], scale=100), ".1f")
+    est("effectWithinPts" + tag, strength("own", f"delta_w_{s}", ["est", "se_rep"], scale=100), ".1f")
+    for end, q in (("Lo", "p2.5"), ("Hi", "p97.5")):
+        add(f"bootEffect{end}Pts{tag}", ".1f", strength("search", f"delta_{s}_{q}", scale=100, panel="bootstrap"))
+        add(f"bootEffectWithin{end}Pts{tag}", ".1f",
+            strength("search", f"delta_w_{s}_{q}", scale=100, panel="bootstrap"))
+for tag, stem in (("", "delta"), ("Within", "delta_w")):
+    change = strength("own", f"{stem}_diff", ["est", "se_rep", "p_rep"])
+    est(f"effect{tag}ChangePts", D(change.source(), lambda c=change: [100 * x for x in c.values()[:2]]), ".1f")
+    add(f"pEffect{tag}Change", ".3f", change, 2)
+    add(f"bootEffect{tag}ChangeLoPts", ".1f", strength("search", f"{stem}_diff_p2.5", scale=100, panel="bootstrap"))
+    add(f"bootEffect{tag}ChangeHiPts", ".1f", strength("search", f"{stem}_diff_p97.5", scale=100, panel="bootstrap"))
+    add(f"bootEffect{tag}SmallerPct", ".1f",
+        strength("search", f"{stem}_diff_share_below_0", scale=100, panel="bootstrap"))
+
+# ---- age profiles (Step 2.1): slopes at each period's own lambda ------------------------------------------
+for tag, model in (("CommonProfile", "common"), ("TiltProfile", "tilt"), ("PeriodProfile", "period")):
+    for part, stat in (("Pre", "b_pre"), ("Post", "b_post"), ("Change", "diff")):
+        look = L("age_profiles.csv", ["est", "se_rep", "p_rep"], model=model, lambdas="periods", stat=stat)
+        pair(part + tag, look)
+        if stat == "diff":
+            add("pChange" + tag, ".3f", look, 2)
+est("tilt", L("age_profiles.csv", ["est", "se"], model="tilt", lambdas="periods", stat="tilt"), ".4f")
+slopes = D("age_profiles.csv [stat=b_pre]: smallest and largest pre-2008 slope over all rows",
+           lambda: [f(L("age_profiles.csv", "est", model=m, lambdas=k, stat="b_pre").values()[0]
+                      for m in ("common", "tilt", "period", "split") for k in ("common", "periods", "own"))
+                    for f in (min, max)])
+add("betaPreLowest", ".1f", slopes, 0)
+add("betaPreHighest", ".1f", slopes, 1)
+# equal slopes at fixed lambdas (Step 2.2): the range of p-values with period-specific profiles, and the
+# one rejection (common profile, lambda 0)
+p_values = D("strength.csv [panel=fixed, model=period, stat=diff]: smallest and largest p_rep",
+             lambda: [f(L("strength.csv", "p_rep", panel="fixed", model="period", item=i, stat="diff").values()[0]
+                        for i in ("pooled", "fixed1", "fixed2", "fixed3")) for f in (min, max)])
+add("pEqualSlopesLowest", ".3f", p_values, 0)
+add("pEqualSlopesHighest", ".3f", p_values, 1)
+zero = L("strength.csv", ["est", "se_rep", "p_rep", "lambda"], panel="fixed", model="common", item="fixed1", stat="diff")
+pair("ChangeCommonProfileAtZero", zero)
+add("pChangeCommonProfileAtZero", ".3f", zero, 2)
+
+# ---- the other outcomes -----------------------------------------------------------------------------------
+for tag, spec in (("Share", "risky_share_pooled"), ("ShareAll", "share_all_pooled"), ("Risk", "risk_tolerance_pooled")):
+    look = rep(spec, ["b", "se_rep", "lo_rep", "hi_rep", "lambda"])
+    pair(tag, look)
+    add("ciLo" + tag, ".2f", look, 2)
+    add("ciHi" + tag, ".2f", look, 3)
+    add("lam" + tag, ".1f", look, 4)
+add("lamSetShare", "s", lambda_set("risky_share", "pooled"))
+add("lamSetRisk", "s", lambda_set("risk_tolerance", "pooled"))
+est("ameShareAll", L("risky_share.csv", ["ame", "se_ame"], outcome="share_all", spec="main", item="chosen"), ".2f")
+pair("ShareThesisControls", L("risky_share.csv", ["b", "se"], outcome="risky_share", spec="thesis_controls", item="chosen"))
+pair("RiskThesisControls", L("risky_share.csv", ["b", "se"], outcome="risk_tolerance", spec="thesis_controls", item="chosen"))
+
+# account split: pooled and before 2008 only; after 2008 the lambda sets (decision 113)
+for tag, outcome in (("Taxable", "taxable"), ("Retirement", "retirement")):
+    for stag, sample in SAMPLES[:2]:
+        look = rep(f"{outcome}_{sample}", ["b", "se_rep", "lambda"])
+        pair(tag + stag, look)
+        add("t" + tag + stag, ".2f", tstat(look))
+        add("lam" + tag + stag, ".1f", look, 2)
+    add("lamSet" + tag + "Post", "s", lambda_set(outcome, "post"))
+    pair(tag + "PooledThesisLam", L("lambda_rule.csv", ["b", "se"], outcome=outcome, sample="pooled", item="thesis"))
+for tag, outcome in (("Participation", "stock"), ("Taxable", "taxable"), ("Retirement", "retirement")):
+    add("rate" + tag + "Pct", ".1f", L("bridge_table.csv", "b", scale=100, profile="vintage",
+                                       outcome=f"mean_{outcome}_participation", sample="pooled"))
+
+# ---- gains and losses (model standard errors: decision 91) ------------------------------------------------
+for tag, sample in SAMPLES:
+    pair("Gains" + tag, tests(sample, "asymmetric", "gains", ["b", "se"]))
+    pair("Losses" + tag, tests(sample, "asymmetric", "losses", ["b", "se"]))
+    gap = tests(sample, "asymmetric", "gains_minus_losses", ["b", "se", "lo", "hi", "p"])
+    pair("GainsMinusLosses" + tag, gap)
+    add("ciLoGainsMinusLosses" + tag, ".2f", gap, 2)
+    add("ciHiGainsMinusLosses" + tag, ".2f", gap, 3)
+    add("pGainsMinusLosses" + tag, ".3f", gap, 4)
+joint = tests("pooled", "asymmetric", "joint_zero", ["stat", "df1", "df2", "p"])
+add("fGainsLossesZero", ".2f", joint, 0)
+add("dfGainsLossesZero", ".0f", joint, 2)
+add("pGainsLossesZero", ".4f", joint, 3)
+add("lamGainsLosses", ".1f", tests("pooled", "asymmetric", "gains", "lambda"))
+
+# ---- step function ----------------------------------------------------------------------------------------
+PIECES = (("Halves", "halves", 2), ("Thirds", "thirds", 3), ("Quarters", "quarters", 4))
+ORDINAL = ("One", "Two", "Three", "Four")
+for tag, sample in SAMPLES:
+    for ptag, spec, pieces in PIECES:
+        test = tests(sample, spec, "all_equal", ["stat", "p"], "step_function")
+        add(f"fStep{ptag}{tag}", ".2f", test, 0)
+        add(f"pStep{ptag}{tag}", ".4f", test, 1)
+    for i in range(3):
+        add(f"betaThird{ORDINAL[i]}{tag}", ".3f", tests(sample, "thirds", f"segment{i + 1}", "b", "step_function"))
+    ratios = segment_ratios(sample)
+    if sample != "post":                       # after 2008 the earliest coefficient is near zero: no ratio
+        for i, (ptag, _, _) in enumerate(PIECES):
+            add(f"stepRatio{ptag}{tag}", ".1f", ratios, i)
+
+# ---- weighting forms and the split statistic --------------------------------------------------------------
+gaps = form_gaps()
+for i, (form, (tag, _)) in enumerate((f, s) for f in ("Exp", "Hyp") for s in SAMPLES):
+    add(f"gap{form}{tag}", ".1f", gaps, i)
+split = L("likelihoods.csv", ["ll_mean5", "ll_imp1", "k"], table="split_lr", sample="all", form="power")
+add("splitStat", ".2f", split, 0)
+add("splitStatImpOne", ".2f", split, 1)
+add("splitParameters", ".0f", split, 2)
+
+# ---- pension control (Step 1.5) and probit scale (Step 1.7) -----------------------------------------------
+for tag, sample in SAMPLES:
+    est("eligibility" + tag, L("pension_control.csv", ["b_control", "se_control"], table="coef", spec="eligibility",
+                                sample=sample, item="own_lambda"))
+    for ctag, spec in (("ThesisControl", "thesis"), ("NoPlanControl", "none"), ("OfferControl", "offered")):
+        pair(ctag + tag, L("pension_control.csv", ["b", "se"], table="coef", spec=spec, sample=sample, item="main_lambda"))
+for year in (CFG["waves"][0], max(w for w in CFG["waves"] if w < CFG["post_start"])):
+    when = "First" if year == CFG["waves"][0] else "LastPre"
+    for tag, var in (("holding", "has_dc_pension"), ("eligible", "plan_eligible")):
+        add(f"{tag}{when}WavePct", ".1f", L("pension_control.csv", "b", scale=100, table="share", spec=var,
+                                             sample=str(year), item="mean"))
+omega = L("probit_scale.csv", ["est", "se"], table="hetprobit", sample="pooled", item="common", stat="lnsigma")
+est("omegaScale", omega)
+add("sigmaRatio", ".2f", D(omega.source() + ", exponentiated", lambda: math.exp(omega.values()[0])))
+
+# ---- summary statistics, figures' correlations, the crisis return (Stata: 21_summary.do) ------------------
+if (TABLES / "summary.csv").exists():
+    def summary(table, sample, variable, stat, scale=1):
+        return L("summary.csv", "value", scale=scale, table=table, sample=str(sample), variable=variable, stat=stat)
+
+    add("lamFigures", ".1f", summary("lambda", "pooled", "experience", "lambda"))
+    for tag, variable, fmt in (("Age", "age", ".1f"), ("Liquid", "real_liq", ",.0f"), ("Financial", "real_fin", ",.0f"),
+                               ("Income", "real_income", ",.0f"), ("RiskTolerance", "risktol", ".2f")):
+        add("mean" + tag, fmt, summary("stats", "all", variable, "mean"))
+        if variable.startswith("real"):
+            add("median" + tag, fmt, summary("stats", "all", variable, "p50"))
+    for stat, word in (("mean", "Mean"), ("p10", "PTen"), ("p50", "Median"), ("p90", "PNinety")):
+        add(f"share{word}", ".3f", summary("stats", "participants", "risky_share", stat))
+        add(f"experience{word}Pct", ".1f", summary("stats", "all", "experience", stat, 100))
+    for tag, variable in (("Participation", "stock_participation"), ("Taxable", "taxable_participation"),
+                          ("Retirement", "retirement_participation")):
+        add(f"rate{tag}AllPct", ".1f", summary("stats", "all", variable, "mean", 100))
+        rates = D(f"summary.csv [wave, {variable}, mean]: the wave with the highest rate, the rate there, and the "
+                  "rates of the first and last waves",
+                  lambda v=variable: (lambda r: [max(r, key=r.get), max(r.values()), r[CFG["waves"][0]], r[CFG["waves"][-1]]])(
+                      {w: summary("wave", w, v, "mean", 100).values()[0] for w in CFG["waves"]}))
+        add(f"peakWave{tag}", "d", rates, 0)
+        add(f"ratePeak{tag}Pct", ".1f", rates, 1)
+        add(f"rateFirstWave{tag}Pct", ".1f", rates, 2)
+        add(f"rateLastWave{tag}Pct", ".1f", rates, 3)
+    for tag, sample in SAMPLES:
+        add("corrOldYoung" + tag, ".3f", summary("corr", sample, "old_minus_young", "corr"))
+    cfg("oldAbove", "old_above")
+    cfg("youngUpTo", "young_upto")
+    cfg("crisisYear", "crisis_year")
+    add("crisisReturnPct", ".1f", summary("returns", CFG["crisis_year"], "real_return", "value", 100))
+else:
+    print("output/tables/summary.csv is not there yet (run_stata_summary.bat): its macros are left out")
+
+
+def write():
+    lines = ["% Written by code/03_output/paper_numbers.py from output/tables and config/config.do. Do not edit by hand.",
+             "% Each macro is one number of the text; the comment names its source."]
+    width = max(len(name) + len(text) for name, text, _ in MACROS) + 16
+    for name, text, source in MACROS:
+        lines.append(f"\\newcommand{{\\{name}}}{{{text}}}".ljust(width) + f"% {source}")
+    OUT.parent.mkdir(exist_ok=True)
+    OUT.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    print(f"{OUT.relative_to(ROOT)}: {len(MACROS)} macros")
+
+
+if __name__ == "__main__":
+    write()

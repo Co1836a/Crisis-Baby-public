@@ -1,0 +1,29 @@
+% Written by code/03_output/paper_tables.py from output/tables. Do not edit by hand.
+% Needs booktabs, threeparttable and adjustbox (a table wider than the text is scaled down to fit).
+\begin{table}[htbp]
+\centering
+\caption{Control coefficients before and after 2008}\label{tab:controls}
+\begin{adjustbox}{max width=\textwidth}
+\begin{threeparttable}
+\small
+\begin{tabular}{lccc}
+\toprule
+ & Before 2008 & After 2008 & After / before \\
+\midrule
+High school & 0.313 (0.053) & 0.253 (0.049) & 0.81 \\
+Some college & 0.496 (0.052) & 0.417 (0.049) & 0.84 \\
+College degree & 0.671 (0.055) & 0.706 (0.051) & 1.05 \\
+White non-Hispanic & 0.376 (0.031) & 0.387 (0.028) & 1.03 \\
+Married & 0.000 (0.030) & $-$0.041 (0.030) & -- \\
+Retired & 0.144 (0.045) & 0.057 (0.043) & 0.40 \\
+Self-employed & $-$0.077 (0.040) & $-$0.028 (0.045) & -- \\
+Defined-benefit coverage & $-$0.191 (0.028) & $-$0.276 (0.031) & 1.44 \\
+Eligible for an employer plan & 0.882 (0.031) & 1.086 (0.034) & 1.23 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} SCF 1989--2019, household heads aged 25--75 with positive liquid assets; SCF weights. Coefficients of the participation probits of the two subsamples, both at $\lambda = 1.1$ (the pooled choice). Education is relative to no high-school diploma. Standard errors in parentheses: model (robust) standard errors, combined over the five implicates with Rubin's rules. The last column is shown where the pre-2008 coefficient is at least twice its standard error; a pure change in the scale of the probit would give the same ratio in every row. Not shown: age dummies, year effects, income, liquid assets by year, and children.
+\end{tablenotes}
+\end{threeparttable}
+\end{adjustbox}
+\end{table}

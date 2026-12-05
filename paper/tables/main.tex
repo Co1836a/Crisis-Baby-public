@@ -1,0 +1,37 @@
+% Written by code/03_output/paper_tables.py from output/tables. Do not edit by hand.
+% Needs booktabs, threeparttable and adjustbox (a table wider than the text is scaled down to fit).
+\begin{table}[htbp]
+\centering
+\caption{Experienced returns and financial risk taking}\label{tab:main}
+\begin{adjustbox}{max width=\textwidth}
+\begin{threeparttable}
+\small
+\begin{tabular}{lcccc}
+\toprule
+ & (1) & (2) & (3) & (4) \\
+ & Participation & Risky share, & Risky share, & Risk tolerance \\
+ &  & participants & all households & (1--4) \\
+ & Probit & OLS & Fractional probit & Ordered probit \\
+\midrule
+Experienced return & 7.735 & $-$0.216 & 3.903 & 2.560 \\
+ & (1.610) & (0.079) & (0.946) & (0.896) \\
+95\% interval & [4.57, 10.90] & [$-$0.38, $-$0.05] & [2.05, 5.76] & [0.80, 4.32] \\
+$\lambda$ & 1.1 & $-$0.6 & 1.1 & 1.7 \\
+$\lambda$ within 1.92 of the best & 0.9 to 1.4 & $-$1.0 to $-$0.1 & $-$1.0 to $-$0.3; 0.6 to 1.8 & 1.0 to 3.1 \\[6pt]
+Eligible for an employer plan & 0.964 & Yes & Yes & Yes \\
+ & (0.023) &  &  &  \\
+Other controls & Yes & Yes & Yes & Yes \\
+\midrule
+\multicolumn{5}{l}{\textit{With the thesis controls (model standard errors)}} \\
+Experienced return & 7.353 & $-$0.133 &  & 1.521 \\
+ & (1.875) & (0.090) &  & (1.132) \\
+\midrule
+Observations & 44{,}473 & 28{,}216 & 44{,}473 & 44{,}473 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} SCF 1989--2019, household heads aged 25--75 with positive liquid assets; SCF weights. Coefficient on the experienced stock return; five implicates. Standard errors in parentheses: the Federal Reserve's 999 replicate weights on the first implicate, plus the imputation variance across the five implicates. $\lambda$ is the grid point with the highest log-likelihood summed over the five implicates (grid $-1$ to 5 in steps of 0.1); ``within 1.92'' lists the grid points whose log-likelihood, as the mean over the five implicates, is within 1.92 of the best. Column (2) is estimated on stock-market participants only and is a description, not a test: the sample is selected on the outcome of column (1), and its interval takes $\lambda$ as given. Column (3) includes households with no equity. Controls: age dummies, year effects, log income and its square, log liquid assets and its square interacted with year, education, race, marital status, children, retirement, self-employment, defined-benefit coverage and eligibility for an employer plan. The thesis controls replace eligibility by the holding of an account-type plan and, in columns (2) and (4), add the share of liquid assets held in such plans; those rows are at the $\lambda$ of the rows above, with model (robust) standard errors, combined over the five implicates with Rubin's rules.
+\end{tablenotes}
+\end{threeparttable}
+\end{adjustbox}
+\end{table}

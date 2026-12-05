@@ -1,0 +1,31 @@
+% Written by code/03_output/paper_tables.py from output/tables. Do not edit by hand.
+% Needs booktabs, threeparttable and adjustbox (a table wider than the text is scaled down to fit).
+\begin{table}[htbp]
+\centering
+\caption{Three standard errors for the main coefficients}\label{tab:standard_errors}
+\begin{adjustbox}{max width=\textwidth}
+\begin{threeparttable}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcccccc}
+\toprule
+Outcome & Sample & $\lambda$ & Coefficient & Model & Clustered & Replicate & Replicate / model \\
+\midrule
+Participation & Pooled & 1.1 & 7.735 & 1.758 & 1.968 & 1.610 & 0.92 \\
+ & Before 2008 & 1.2 & 10.016 & 2.593 & 2.685 & 2.256 & 0.87 \\
+ & After 2008 & 2.2 & 8.610 & 4.584 & 4.366 & 3.402 & 0.74 \\
+Taxable accounts & Pooled & 0.6 & 2.538 & 1.811 & 1.951 & 1.374 & 0.76 \\
+ & Before 2008 & 0.7 & 5.481 & 2.338 & 2.238 & 1.808 & 0.77 \\
+Retirement accounts & Pooled & 1.5 & 6.165 & 1.628 & 1.717 & 1.303 & 0.80 \\
+ & Before 2008 & 1.5 & 7.298 & 2.656 & 2.802 & 2.019 & 0.76 \\
+Risky share, participants & Pooled & $-$0.6 & $-$0.216 & 0.101 & -- & 0.079 & 0.79 \\
+Risky share, all households & Pooled & 1.1 & 3.903 & 1.227 & -- & 0.946 & 0.77 \\
+Risk tolerance & Pooled & 1.7 & 2.560 & 1.132 & -- & 0.896 & 0.79 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} SCF 1989--2019, household heads aged 25--75 with positive liquid assets; SCF weights. Coefficient on the experienced return at the $\lambda$ each outcome and sample chooses. Model: heteroskedasticity-robust, combined over the five implicates with Rubin's rules. Clustered: the same with clusters of survey wave by five-year birth cohort (participation outcomes only). Replicate: the Federal Reserve's 999 replicate weights on the first implicate plus the imputation variance; these are the standard errors of the other tables. All three hold $\lambda$ fixed. No post-2008 row is shown for the two account types (Table~\ref{tab:accounts}).
+\end{tablenotes}
+\end{threeparttable}
+\end{adjustbox}
+\end{table}

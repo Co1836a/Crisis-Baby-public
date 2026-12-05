@@ -1,0 +1,321 @@
+% Written by code/03_output/paper_numbers.py from output/tables and config/config.do. Do not edit by hand.
+% Each macro is one number of the text; the comment names its source.
+\newcommand{\nWaves}{11}                                                                       % config/config.do: waves
+\newcommand{\firstWave}{1989}                                                                  % config/config.do: waves
+\newcommand{\lastWave}{2019}                                                                   % config/config.do: waves
+\newcommand{\lastPreWave}{2007}                                                                % config/config.do: waves, post_start
+\newcommand{\postStart}{2010}                                                                  % config/config.do: post_start
+\newcommand{\ageMin}{25}                                                                       % config/config.do: age_min
+\newcommand{\ageMax}{75}                                                                       % config/config.do: age_max
+\newcommand{\lamMin}{\ensuremath{-}1}                                                          % config/config.do: lambda_min
+\newcommand{\lamStep}{0.1}                                                                     % config/config.do: lambda_step
+\newcommand{\lamPoints}{61}                                                                    % config/config.do: lambda_n
+\newcommand{\lamMax}{5}                                                                        % config/config.do: lambda_min, lambda_step, lambda_n
+\newcommand{\nPooled}{44{,}473}                                                                % replicate_se.csv [spec=participation_pooled]: n_imp1
+\newcommand{\nPre}{23{,}686}                                                                   % replicate_se.csv [spec=participation_pre]: n_imp1
+\newcommand{\nPost}{20{,}787}                                                                  % replicate_se.csv [spec=participation_post]: n_imp1
+\newcommand{\nParticipants}{28{,}216}                                                          % replicate_se.csv [spec=risky_share_pooled]: n_imp1
+\newcommand{\nParameters}{97}                                                                  % likelihoods.csv [table=forms, sample=pooled, form=power]: k
+\newcommand{\betaPooled}{7.735}                                                                % replicate_se.csv [spec=participation_pooled]: b, se_rep, lo_rep, hi_rep, se_model, se_cluster
+\newcommand{\sePooled}{1.610}                                                                  % replicate_se.csv [spec=participation_pooled]: b, se_rep, lo_rep, hi_rep, se_model, se_cluster
+\newcommand{\tPooled}{4.80}                                                                    % t = coefficient / standard error
+\newcommand{\ciLoPooled}{4.57}                                                                 % replicate_se.csv [spec=participation_pooled]: b, se_rep, lo_rep, hi_rep, se_model, se_cluster
+\newcommand{\ciHiPooled}{10.90}                                                                % replicate_se.csv [spec=participation_pooled]: b, se_rep, lo_rep, hi_rep, se_model, se_cluster
+\newcommand{\seModelPooled}{1.758}                                                             % replicate_se.csv [spec=participation_pooled]: b, se_rep, lo_rep, hi_rep, se_model, se_cluster
+\newcommand{\seClusterPooled}{1.968}                                                           % replicate_se.csv [spec=participation_pooled]: b, se_rep, lo_rep, hi_rep, se_model, se_cluster
+\newcommand{\lamPooled}{1.1}                                                                   % lambda_choice.csv [form=power, outcome=participation, sample=pooled, rule=sum5]: param
+\newcommand{\lamImpOnePooled}{1.0}                                                             % lambda_choice.csv [form=power, outcome=participation, sample=pooled, rule=imp1]: param
+\newcommand{\lamSetPooled}{0.9 to 1.4}                                                         % lambda_profile.csv [power, participation, pooled]: grid points within 1.92 of the best (mean of five implicates)
+\newcommand{\bootLoPooled}{4.68}                                                               % bootstrap.csv [sample=pooled, stat=beta_chosen_p2.5]: value
+\newcommand{\bootHiPooled}{11.42}                                                              % bootstrap.csv [sample=pooled, stat=beta_chosen_p97.5]: value
+\newcommand{\bootSdPooled}{1.762}                                                              % bootstrap.csv [sample=pooled, stat=beta_chosen_sd]: value
+\newcommand{\bootFixedLoPooled}{4.74}                                                          % bootstrap.csv [sample=pooled, stat=beta_full_p2.5]: value
+\newcommand{\bootFixedHiPooled}{11.07}                                                         % bootstrap.csv [sample=pooled, stat=beta_full_p97.5]: value
+\newcommand{\bootFixedSdPooled}{1.608}                                                         % bootstrap.csv [sample=pooled, stat=beta_full_sd]: value
+\newcommand{\bootLamLoPooled}{0.7}                                                             % bootstrap.csv [sample=pooled, stat=lam_sum5_p2.5]: value
+\newcommand{\bootLamMedPooled}{1.1}                                                            % bootstrap.csv [sample=pooled, stat=lam_sum5_p50]: value
+\newcommand{\bootLamHiPooled}{1.5}                                                             % bootstrap.csv [sample=pooled, stat=lam_sum5_p97.5]: value
+\newcommand{\bootNegLamPctPooled}{0.5}                                                         % bootstrap.csv [sample=pooled, stat=share_lambda_below_0]: value
+\newcommand{\bootEdgePctPooled}{0.6}                                                           % bootstrap.csv [sample=pooled, stat=share_at_edge]: value
+\newcommand{\betaPre}{10.016}                                                                  % replicate_se.csv [spec=participation_pre]: b, se_rep, lo_rep, hi_rep, se_model, se_cluster
+\newcommand{\sePre}{2.256}                                                                     % replicate_se.csv [spec=participation_pre]: b, se_rep, lo_rep, hi_rep, se_model, se_cluster
+\newcommand{\tPre}{4.44}                                                                       % t = coefficient / standard error
+\newcommand{\ciLoPre}{5.58}                                                                    % replicate_se.csv [spec=participation_pre]: b, se_rep, lo_rep, hi_rep, se_model, se_cluster
+\newcommand{\ciHiPre}{14.45}                                                                   % replicate_se.csv [spec=participation_pre]: b, se_rep, lo_rep, hi_rep, se_model, se_cluster
+\newcommand{\seModelPre}{2.593}                                                                % replicate_se.csv [spec=participation_pre]: b, se_rep, lo_rep, hi_rep, se_model, se_cluster
+\newcommand{\seClusterPre}{2.685}                                                              % replicate_se.csv [spec=participation_pre]: b, se_rep, lo_rep, hi_rep, se_model, se_cluster
+\newcommand{\lamPre}{1.2}                                                                      % lambda_choice.csv [form=power, outcome=participation, sample=pre, rule=sum5]: param
+\newcommand{\lamImpOnePre}{1.1}                                                                % lambda_choice.csv [form=power, outcome=participation, sample=pre, rule=imp1]: param
+\newcommand{\lamSetPre}{0.9 to 1.5}                                                            % lambda_profile.csv [power, participation, pre]: grid points within 1.92 of the best (mean of five implicates)
+\newcommand{\bootLoPre}{5.52}                                                                  % bootstrap.csv [sample=pre, stat=beta_chosen_p2.5]: value
+\newcommand{\bootHiPre}{14.97}                                                                 % bootstrap.csv [sample=pre, stat=beta_chosen_p97.5]: value
+\newcommand{\bootSdPre}{2.445}                                                                 % bootstrap.csv [sample=pre, stat=beta_chosen_sd]: value
+\newcommand{\bootFixedLoPre}{5.34}                                                             % bootstrap.csv [sample=pre, stat=beta_full_p2.5]: value
+\newcommand{\bootFixedHiPre}{14.91}                                                            % bootstrap.csv [sample=pre, stat=beta_full_p97.5]: value
+\newcommand{\bootFixedSdPre}{2.389}                                                            % bootstrap.csv [sample=pre, stat=beta_full_sd]: value
+\newcommand{\bootLamLoPre}{0.7}                                                                % bootstrap.csv [sample=pre, stat=lam_sum5_p2.5]: value
+\newcommand{\bootLamMedPre}{1.2}                                                               % bootstrap.csv [sample=pre, stat=lam_sum5_p50]: value
+\newcommand{\bootLamHiPre}{1.7}                                                                % bootstrap.csv [sample=pre, stat=lam_sum5_p97.5]: value
+\newcommand{\bootNegLamPctPre}{0.4}                                                            % bootstrap.csv [sample=pre, stat=share_lambda_below_0]: value
+\newcommand{\bootEdgePctPre}{0.4}                                                              % bootstrap.csv [sample=pre, stat=share_at_edge]: value
+\newcommand{\betaPost}{8.610}                                                                  % replicate_se.csv [spec=participation_post]: b, se_rep, lo_rep, hi_rep, se_model, se_cluster
+\newcommand{\sePost}{3.402}                                                                    % replicate_se.csv [spec=participation_post]: b, se_rep, lo_rep, hi_rep, se_model, se_cluster
+\newcommand{\tPost}{2.53}                                                                      % t = coefficient / standard error
+\newcommand{\ciLoPost}{1.91}                                                                   % replicate_se.csv [spec=participation_post]: b, se_rep, lo_rep, hi_rep, se_model, se_cluster
+\newcommand{\ciHiPost}{15.31}                                                                  % replicate_se.csv [spec=participation_post]: b, se_rep, lo_rep, hi_rep, se_model, se_cluster
+\newcommand{\seModelPost}{4.584}                                                               % replicate_se.csv [spec=participation_post]: b, se_rep, lo_rep, hi_rep, se_model, se_cluster
+\newcommand{\seClusterPost}{4.366}                                                             % replicate_se.csv [spec=participation_post]: b, se_rep, lo_rep, hi_rep, se_model, se_cluster
+\newcommand{\lamPost}{2.2}                                                                     % lambda_choice.csv [form=power, outcome=participation, sample=post, rule=sum5]: param
+\newcommand{\lamImpOnePost}{2.2}                                                               % lambda_choice.csv [form=power, outcome=participation, sample=post, rule=imp1]: param
+\newcommand{\lamSetPost}{\ensuremath{-}1.0 to \ensuremath{-}0.5; 0.4 to 0.9; 1.4 to 4.9}       % lambda_profile.csv [power, participation, post]: grid points within 1.92 of the best (mean of five implicates)
+\newcommand{\bootLoPost}{\ensuremath{-}24.58}                                                  % bootstrap.csv [sample=post, stat=beta_chosen_p2.5]: value
+\newcommand{\bootHiPost}{19.77}                                                                % bootstrap.csv [sample=post, stat=beta_chosen_p97.5]: value
+\newcommand{\bootSdPost}{12.893}                                                               % bootstrap.csv [sample=post, stat=beta_chosen_sd]: value
+\newcommand{\bootFixedLoPost}{0.21}                                                            % bootstrap.csv [sample=post, stat=beta_full_p2.5]: value
+\newcommand{\bootFixedHiPost}{17.10}                                                           % bootstrap.csv [sample=post, stat=beta_full_p97.5]: value
+\newcommand{\bootFixedSdPost}{4.217}                                                           % bootstrap.csv [sample=post, stat=beta_full_sd]: value
+\newcommand{\bootLamLoPost}{\ensuremath{-}1.0}                                                 % bootstrap.csv [sample=post, stat=lam_sum5_p2.5]: value
+\newcommand{\bootLamMedPost}{1.8}                                                              % bootstrap.csv [sample=post, stat=lam_sum5_p50]: value
+\newcommand{\bootLamHiPost}{2.95}                                                              % bootstrap.csv [sample=post, stat=lam_sum5_p97.5]: value
+\newcommand{\bootNegLamPctPost}{17.0}                                                          % bootstrap.csv [sample=post, stat=share_lambda_below_0]: value
+\newcommand{\bootEdgePctPost}{9.1}                                                             % bootstrap.csv [sample=post, stat=share_at_edge]: value
+\newcommand{\clusterRatio}{1.12}                                                               % replicate_se.csv [participation_pooled]: se_cluster / se_model
+\newcommand{\bootDraws}{1{,}000}                                                               % bootstrap.csv [sample=pooled, stat=draws]: value
+\newcommand{\bootPostDraws}{1{,}000}                                                           % bootstrap_draws.csv [post]: lam_sum5, counted
+\newcommand{\bootPostBelowZero}{170}                                                           % bootstrap_draws.csv [post]: lam_sum5, counted
+\newcommand{\bootPostZeroToOne}{261}                                                           % bootstrap_draws.csv [post]: lam_sum5, counted
+\newcommand{\bootPostAboveOne}{569}                                                            % bootstrap_draws.csv [post]: lam_sum5, counted
+\newcommand{\bootPostAtZero}{0}                                                                % bootstrap_draws.csv [post]: lam_sum5, counted
+\newcommand{\bootPostLowerEdgePct}{8.0}                                                        % bootstrap_draws.csv [post]: lam_sum5, counted
+\newcommand{\lamImplicatesLo}{1.0}                                                             % lambda_profile.csv [power, participation, pooled]: best grid point of each implicate
+\newcommand{\lamImplicatesHi}{1.1}                                                             % lambda_profile.csv [power, participation, pooled]: best grid point of each implicate
+\newcommand{\betaPostAtZero}{\ensuremath{-}0.131}                                              % lambda_rule.csv [outcome=participation, sample=post, item=thesis]: b, se
+\newcommand{\sePostAtZero}{2.595}                                                              % lambda_rule.csv [outcome=participation, sample=post, item=thesis]: b, se
+\newcommand{\betaPreCommon}{9.784}                                                             % replicate_se.csv [spec=participation_pre_common]: b, se_rep
+\newcommand{\sePreCommon}{2.288}                                                               % replicate_se.csv [spec=participation_pre_common]: b, se_rep
+\newcommand{\betaPostCommon}{\ensuremath{-}1.734}                                              % replicate_se.csv [spec=participation_post_common]: b, se_rep
+\newcommand{\sePostCommon}{8.089}                                                              % replicate_se.csv [spec=participation_post_common]: b, se_rep
+\newcommand{\bootChangeLoCommon}{\ensuremath{-}30.52}                                          % bootstrap.csv [sample=post_minus_pre, stat=beta_common_p2.5]: value
+\newcommand{\bootChangeHiCommon}{10.62}                                                        % bootstrap.csv [sample=post_minus_pre, stat=beta_common_p97.5]: value
+\newcommand{\bootChangeBelowZeroPctCommon}{85.7}                                               % bootstrap.csv [sample=post_minus_pre, stat=beta_common_share_below_0]: value
+\newcommand{\bootChangeLoOwn}{\ensuremath{-}35.72}                                             % bootstrap.csv [sample=post_minus_pre, stat=beta_chosen_p2.5]: value
+\newcommand{\bootChangeHiOwn}{10.32}                                                           % bootstrap.csv [sample=post_minus_pre, stat=beta_chosen_p97.5]: value
+\newcommand{\bootChangeBelowZeroPctOwn}{67.4}                                                  % bootstrap.csv [sample=post_minus_pre, stat=beta_chosen_share_below_0]: value
+\newcommand{\amePre}{2.799}                                                                    % strength.csv [panel=standardised, model=split, item=own, stat=ame_pre]: est, se_rep
+\newcommand{\seAmePre}{0.622}                                                                  % strength.csv [panel=standardised, model=split, item=own, stat=ame_pre]: est, se_rep
+\newcommand{\spreadPtsPre}{3.3}                                                                % strength.csv [panel=standardised, model=split, item=own, stat=spread_pre]: est
+\newcommand{\spreadWithinPtsPre}{1.5}                                                          % strength.csv [panel=standardised, model=split, item=own, stat=spread_w_pre]: est
+\newcommand{\effectPtsPre}{9.3}                                                                % strength.csv [panel=standardised, model=split, item=own, stat=delta_pre]: est, se_rep
+\newcommand{\seEffectPtsPre}{2.1}                                                              % strength.csv [panel=standardised, model=split, item=own, stat=delta_pre]: est, se_rep
+\newcommand{\effectWithinPtsPre}{4.1}                                                          % strength.csv [panel=standardised, model=split, item=own, stat=delta_w_pre]: est, se_rep
+\newcommand{\seEffectWithinPtsPre}{0.9}                                                        % strength.csv [panel=standardised, model=split, item=own, stat=delta_w_pre]: est, se_rep
+\newcommand{\bootEffectLoPtsPre}{5.0}                                                          % strength.csv [panel=bootstrap, model=split, item=search, stat=delta_pre_p2.5]: est
+\newcommand{\bootEffectWithinLoPtsPre}{2.3}                                                    % strength.csv [panel=bootstrap, model=split, item=search, stat=delta_w_pre_p2.5]: est
+\newcommand{\bootEffectHiPtsPre}{14.5}                                                         % strength.csv [panel=bootstrap, model=split, item=search, stat=delta_pre_p97.5]: est
+\newcommand{\bootEffectWithinHiPtsPre}{6.2}                                                    % strength.csv [panel=bootstrap, model=split, item=search, stat=delta_w_pre_p97.5]: est
+\newcommand{\amePost}{2.141}                                                                   % strength.csv [panel=standardised, model=split, item=own, stat=ame_post]: est, se_rep
+\newcommand{\seAmePost}{0.843}                                                                 % strength.csv [panel=standardised, model=split, item=own, stat=ame_post]: est, se_rep
+\newcommand{\spreadPtsPost}{2.1}                                                               % strength.csv [panel=standardised, model=split, item=own, stat=spread_post]: est
+\newcommand{\spreadWithinPtsPost}{1.0}                                                         % strength.csv [panel=standardised, model=split, item=own, stat=spread_w_post]: est
+\newcommand{\effectPtsPost}{4.5}                                                               % strength.csv [panel=standardised, model=split, item=own, stat=delta_post]: est, se_rep
+\newcommand{\seEffectPtsPost}{1.8}                                                             % strength.csv [panel=standardised, model=split, item=own, stat=delta_post]: est, se_rep
+\newcommand{\effectWithinPtsPost}{2.2}                                                         % strength.csv [panel=standardised, model=split, item=own, stat=delta_w_post]: est, se_rep
+\newcommand{\seEffectWithinPtsPost}{0.9}                                                       % strength.csv [panel=standardised, model=split, item=own, stat=delta_w_post]: est, se_rep
+\newcommand{\bootEffectLoPtsPost}{\ensuremath{-}7.4}                                           % strength.csv [panel=bootstrap, model=split, item=search, stat=delta_post_p2.5]: est
+\newcommand{\bootEffectWithinLoPtsPost}{\ensuremath{-}4.8}                                     % strength.csv [panel=bootstrap, model=split, item=search, stat=delta_w_post_p2.5]: est
+\newcommand{\bootEffectHiPtsPost}{9.3}                                                         % strength.csv [panel=bootstrap, model=split, item=search, stat=delta_post_p97.5]: est
+\newcommand{\bootEffectWithinHiPtsPost}{4.6}                                                   % strength.csv [panel=bootstrap, model=split, item=search, stat=delta_w_post_p97.5]: est
+\newcommand{\effectChangePts}{\ensuremath{-}4.8}                                               % strength.csv [panel=standardised, model=split, item=own, stat=delta_diff]: est, se_rep, p_rep
+\newcommand{\seEffectChangePts}{2.8}                                                           % strength.csv [panel=standardised, model=split, item=own, stat=delta_diff]: est, se_rep, p_rep
+\newcommand{\pEffectChange}{0.090}                                                             % strength.csv [panel=standardised, model=split, item=own, stat=delta_diff]: est, se_rep, p_rep
+\newcommand{\bootEffectChangeLoPts}{\ensuremath{-}19.0}                                        % strength.csv [panel=bootstrap, model=split, item=search, stat=delta_diff_p2.5]: est
+\newcommand{\bootEffectChangeHiPts}{1.8}                                                       % strength.csv [panel=bootstrap, model=split, item=search, stat=delta_diff_p97.5]: est
+\newcommand{\bootEffectSmallerPct}{94.3}                                                       % strength.csv [panel=bootstrap, model=split, item=search, stat=delta_diff_share_below_0]: est
+\newcommand{\effectWithinChangePts}{\ensuremath{-}1.9}                                         % strength.csv [panel=standardised, model=split, item=own, stat=delta_w_diff]: est, se_rep, p_rep
+\newcommand{\seEffectWithinChangePts}{1.3}                                                     % strength.csv [panel=standardised, model=split, item=own, stat=delta_w_diff]: est, se_rep, p_rep
+\newcommand{\pEffectWithinChange}{0.136}                                                       % strength.csv [panel=standardised, model=split, item=own, stat=delta_w_diff]: est, se_rep, p_rep
+\newcommand{\bootEffectWithinChangeLoPts}{\ensuremath{-}9.6}                                   % strength.csv [panel=bootstrap, model=split, item=search, stat=delta_w_diff_p2.5]: est
+\newcommand{\bootEffectWithinChangeHiPts}{1.0}                                                 % strength.csv [panel=bootstrap, model=split, item=search, stat=delta_w_diff_p97.5]: est
+\newcommand{\bootEffectWithinSmallerPct}{90.5}                                                 % strength.csv [panel=bootstrap, model=split, item=search, stat=delta_w_diff_share_below_0]: est
+\newcommand{\betaPreCommonProfile}{9.011}                                                      % age_profiles.csv [model=common, lambdas=periods, stat=b_pre]: est, se_rep, p_rep
+\newcommand{\sePreCommonProfile}{2.087}                                                        % age_profiles.csv [model=common, lambdas=periods, stat=b_pre]: est, se_rep, p_rep
+\newcommand{\betaPostCommonProfile}{1.340}                                                     % age_profiles.csv [model=common, lambdas=periods, stat=b_post]: est, se_rep, p_rep
+\newcommand{\sePostCommonProfile}{2.565}                                                       % age_profiles.csv [model=common, lambdas=periods, stat=b_post]: est, se_rep, p_rep
+\newcommand{\betaChangeCommonProfile}{\ensuremath{-}7.671}                                     % age_profiles.csv [model=common, lambdas=periods, stat=diff]: est, se_rep, p_rep
+\newcommand{\seChangeCommonProfile}{3.838}                                                     % age_profiles.csv [model=common, lambdas=periods, stat=diff]: est, se_rep, p_rep
+\newcommand{\pChangeCommonProfile}{0.047}                                                      % age_profiles.csv [model=common, lambdas=periods, stat=diff]: est, se_rep, p_rep
+\newcommand{\betaPreTiltProfile}{10.074}                                                       % age_profiles.csv [model=tilt, lambdas=periods, stat=b_pre]: est, se_rep, p_rep
+\newcommand{\sePreTiltProfile}{2.114}                                                          % age_profiles.csv [model=tilt, lambdas=periods, stat=b_pre]: est, se_rep, p_rep
+\newcommand{\betaPostTiltProfile}{7.848}                                                       % age_profiles.csv [model=tilt, lambdas=periods, stat=b_post]: est, se_rep, p_rep
+\newcommand{\sePostTiltProfile}{3.049}                                                         % age_profiles.csv [model=tilt, lambdas=periods, stat=b_post]: est, se_rep, p_rep
+\newcommand{\betaChangeTiltProfile}{\ensuremath{-}2.226}                                       % age_profiles.csv [model=tilt, lambdas=periods, stat=diff]: est, se_rep, p_rep
+\newcommand{\seChangeTiltProfile}{4.057}                                                       % age_profiles.csv [model=tilt, lambdas=periods, stat=diff]: est, se_rep, p_rep
+\newcommand{\pChangeTiltProfile}{0.583}                                                        % age_profiles.csv [model=tilt, lambdas=periods, stat=diff]: est, se_rep, p_rep
+\newcommand{\betaPrePeriodProfile}{10.194}                                                     % age_profiles.csv [model=period, lambdas=periods, stat=b_pre]: est, se_rep, p_rep
+\newcommand{\sePrePeriodProfile}{2.286}                                                        % age_profiles.csv [model=period, lambdas=periods, stat=b_pre]: est, se_rep, p_rep
+\newcommand{\betaPostPeriodProfile}{8.459}                                                     % age_profiles.csv [model=period, lambdas=periods, stat=b_post]: est, se_rep, p_rep
+\newcommand{\sePostPeriodProfile}{3.293}                                                       % age_profiles.csv [model=period, lambdas=periods, stat=b_post]: est, se_rep, p_rep
+\newcommand{\betaChangePeriodProfile}{\ensuremath{-}1.735}                                     % age_profiles.csv [model=period, lambdas=periods, stat=diff]: est, se_rep, p_rep
+\newcommand{\seChangePeriodProfile}{4.103}                                                     % age_profiles.csv [model=period, lambdas=periods, stat=diff]: est, se_rep, p_rep
+\newcommand{\pChangePeriodProfile}{0.673}                                                      % age_profiles.csv [model=period, lambdas=periods, stat=diff]: est, se_rep, p_rep
+\newcommand{\tilt}{\ensuremath{-}0.0445}                                                       % age_profiles.csv [model=tilt, lambdas=periods, stat=tilt]: est, se
+\newcommand{\seTilt}{0.0176}                                                                   % age_profiles.csv [model=tilt, lambdas=periods, stat=tilt]: est, se
+\newcommand{\betaPreLowest}{9.0}                                                               % age_profiles.csv [stat=b_pre]: smallest and largest pre-2008 slope over all rows
+\newcommand{\betaPreHighest}{10.2}                                                             % age_profiles.csv [stat=b_pre]: smallest and largest pre-2008 slope over all rows
+\newcommand{\pEqualSlopesLowest}{0.064}                                                        % strength.csv [panel=fixed, model=period, stat=diff]: smallest and largest p_rep
+\newcommand{\pEqualSlopesHighest}{0.394}                                                       % strength.csv [panel=fixed, model=period, stat=diff]: smallest and largest p_rep
+\newcommand{\betaChangeCommonProfileAtZero}{\ensuremath{-}4.558}                               % strength.csv [panel=fixed, model=common, item=fixed1, stat=diff]: est, se_rep, p_rep, lambda
+\newcommand{\seChangeCommonProfileAtZero}{1.701}                                               % strength.csv [panel=fixed, model=common, item=fixed1, stat=diff]: est, se_rep, p_rep, lambda
+\newcommand{\pChangeCommonProfileAtZero}{0.008}                                                % strength.csv [panel=fixed, model=common, item=fixed1, stat=diff]: est, se_rep, p_rep, lambda
+\newcommand{\betaShare}{\ensuremath{-}0.216}                                                   % replicate_se.csv [spec=risky_share_pooled]: b, se_rep, lo_rep, hi_rep, lambda
+\newcommand{\seShare}{0.079}                                                                   % replicate_se.csv [spec=risky_share_pooled]: b, se_rep, lo_rep, hi_rep, lambda
+\newcommand{\ciLoShare}{\ensuremath{-}0.38}                                                    % replicate_se.csv [spec=risky_share_pooled]: b, se_rep, lo_rep, hi_rep, lambda
+\newcommand{\ciHiShare}{\ensuremath{-}0.05}                                                    % replicate_se.csv [spec=risky_share_pooled]: b, se_rep, lo_rep, hi_rep, lambda
+\newcommand{\lamShare}{\ensuremath{-}0.6}                                                      % replicate_se.csv [spec=risky_share_pooled]: b, se_rep, lo_rep, hi_rep, lambda
+\newcommand{\betaShareAll}{3.903}                                                              % replicate_se.csv [spec=share_all_pooled]: b, se_rep, lo_rep, hi_rep, lambda
+\newcommand{\seShareAll}{0.946}                                                                % replicate_se.csv [spec=share_all_pooled]: b, se_rep, lo_rep, hi_rep, lambda
+\newcommand{\ciLoShareAll}{2.05}                                                               % replicate_se.csv [spec=share_all_pooled]: b, se_rep, lo_rep, hi_rep, lambda
+\newcommand{\ciHiShareAll}{5.76}                                                               % replicate_se.csv [spec=share_all_pooled]: b, se_rep, lo_rep, hi_rep, lambda
+\newcommand{\lamShareAll}{1.1}                                                                 % replicate_se.csv [spec=share_all_pooled]: b, se_rep, lo_rep, hi_rep, lambda
+\newcommand{\betaRisk}{2.560}                                                                  % replicate_se.csv [spec=risk_tolerance_pooled]: b, se_rep, lo_rep, hi_rep, lambda
+\newcommand{\seRisk}{0.896}                                                                    % replicate_se.csv [spec=risk_tolerance_pooled]: b, se_rep, lo_rep, hi_rep, lambda
+\newcommand{\ciLoRisk}{0.80}                                                                   % replicate_se.csv [spec=risk_tolerance_pooled]: b, se_rep, lo_rep, hi_rep, lambda
+\newcommand{\ciHiRisk}{4.32}                                                                   % replicate_se.csv [spec=risk_tolerance_pooled]: b, se_rep, lo_rep, hi_rep, lambda
+\newcommand{\lamRisk}{1.7}                                                                     % replicate_se.csv [spec=risk_tolerance_pooled]: b, se_rep, lo_rep, hi_rep, lambda
+\newcommand{\lamSetShare}{\ensuremath{-}1.0 to \ensuremath{-}0.1}                              % lambda_profile.csv [power, risky_share, pooled]: grid points within 1.92 of the best (mean of five implicates)
+\newcommand{\lamSetRisk}{1.0 to 3.1}                                                           % lambda_profile.csv [power, risk_tolerance, pooled]: grid points within 1.92 of the best (mean of five implicates)
+\newcommand{\ameShareAll}{1.07}                                                                % risky_share.csv [outcome=share_all, spec=main, item=chosen]: ame, se_ame
+\newcommand{\seAmeShareAll}{0.34}                                                              % risky_share.csv [outcome=share_all, spec=main, item=chosen]: ame, se_ame
+\newcommand{\betaShareThesisControls}{\ensuremath{-}0.133}                                     % risky_share.csv [outcome=risky_share, spec=thesis_controls, item=chosen]: b, se
+\newcommand{\seShareThesisControls}{0.090}                                                     % risky_share.csv [outcome=risky_share, spec=thesis_controls, item=chosen]: b, se
+\newcommand{\betaRiskThesisControls}{1.521}                                                    % risky_share.csv [outcome=risk_tolerance, spec=thesis_controls, item=chosen]: b, se
+\newcommand{\seRiskThesisControls}{1.132}                                                      % risky_share.csv [outcome=risk_tolerance, spec=thesis_controls, item=chosen]: b, se
+\newcommand{\betaTaxablePooled}{2.538}                                                         % replicate_se.csv [spec=taxable_pooled]: b, se_rep, lambda
+\newcommand{\seTaxablePooled}{1.374}                                                           % replicate_se.csv [spec=taxable_pooled]: b, se_rep, lambda
+\newcommand{\tTaxablePooled}{1.85}                                                             % t = coefficient / standard error
+\newcommand{\lamTaxablePooled}{0.6}                                                            % replicate_se.csv [spec=taxable_pooled]: b, se_rep, lambda
+\newcommand{\betaTaxablePre}{5.481}                                                            % replicate_se.csv [spec=taxable_pre]: b, se_rep, lambda
+\newcommand{\seTaxablePre}{1.808}                                                              % replicate_se.csv [spec=taxable_pre]: b, se_rep, lambda
+\newcommand{\tTaxablePre}{3.03}                                                                % t = coefficient / standard error
+\newcommand{\lamTaxablePre}{0.7}                                                               % replicate_se.csv [spec=taxable_pre]: b, se_rep, lambda
+\newcommand{\lamSetTaxablePost}{\ensuremath{-}1.0 to \ensuremath{-}0.9; 0.2 to 0.8; 1.3 to 4.7}% lambda_profile.csv [power, taxable, post]: grid points within 1.92 of the best (mean of five implicates)
+\newcommand{\betaTaxablePooledThesisLam}{2.320}                                                % lambda_rule.csv [outcome=taxable, sample=pooled, item=thesis]: b, se
+\newcommand{\seTaxablePooledThesisLam}{1.875}                                                  % lambda_rule.csv [outcome=taxable, sample=pooled, item=thesis]: b, se
+\newcommand{\betaRetirementPooled}{6.165}                                                      % replicate_se.csv [spec=retirement_pooled]: b, se_rep, lambda
+\newcommand{\seRetirementPooled}{1.303}                                                        % replicate_se.csv [spec=retirement_pooled]: b, se_rep, lambda
+\newcommand{\tRetirementPooled}{4.73}                                                          % t = coefficient / standard error
+\newcommand{\lamRetirementPooled}{1.5}                                                         % replicate_se.csv [spec=retirement_pooled]: b, se_rep, lambda
+\newcommand{\betaRetirementPre}{7.298}                                                         % replicate_se.csv [spec=retirement_pre]: b, se_rep, lambda
+\newcommand{\seRetirementPre}{2.019}                                                           % replicate_se.csv [spec=retirement_pre]: b, se_rep, lambda
+\newcommand{\tRetirementPre}{3.61}                                                             % t = coefficient / standard error
+\newcommand{\lamRetirementPre}{1.5}                                                            % replicate_se.csv [spec=retirement_pre]: b, se_rep, lambda
+\newcommand{\lamSetRetirementPost}{\ensuremath{-}1.0 to 5.0}                                   % lambda_profile.csv [power, retirement, post]: grid points within 1.92 of the best (mean of five implicates)
+\newcommand{\betaRetirementPooledThesisLam}{5.840}                                             % lambda_rule.csv [outcome=retirement, sample=pooled, item=thesis]: b, se
+\newcommand{\seRetirementPooledThesisLam}{1.853}                                               % lambda_rule.csv [outcome=retirement, sample=pooled, item=thesis]: b, se
+\newcommand{\rateParticipationPct}{54.1}                                                       % bridge_table.csv [profile=vintage, outcome=mean_stock_participation, sample=pooled]: b
+\newcommand{\rateTaxablePct}{24.5}                                                             % bridge_table.csv [profile=vintage, outcome=mean_taxable_participation, sample=pooled]: b
+\newcommand{\rateRetirementPct}{45.7}                                                          % bridge_table.csv [profile=vintage, outcome=mean_retirement_participation, sample=pooled]: b
+\newcommand{\betaGainsPooled}{9.826}                                                           % tests_rubin.csv [table=gains_losses, sample=pooled, spec=asymmetric, item=gains]: b, se
+\newcommand{\seGainsPooled}{3.123}                                                             % tests_rubin.csv [table=gains_losses, sample=pooled, spec=asymmetric, item=gains]: b, se
+\newcommand{\betaLossesPooled}{3.980}                                                          % tests_rubin.csv [table=gains_losses, sample=pooled, spec=asymmetric, item=losses]: b, se
+\newcommand{\seLossesPooled}{4.410}                                                            % tests_rubin.csv [table=gains_losses, sample=pooled, spec=asymmetric, item=losses]: b, se
+\newcommand{\betaGainsMinusLossesPooled}{5.845}                                                % tests_rubin.csv [table=gains_losses, sample=pooled, spec=asymmetric, item=gains_minus_losses]: b, se, lo, hi, p
+\newcommand{\seGainsMinusLossesPooled}{6.642}                                                  % tests_rubin.csv [table=gains_losses, sample=pooled, spec=asymmetric, item=gains_minus_losses]: b, se, lo, hi, p
+\newcommand{\ciLoGainsMinusLossesPooled}{\ensuremath{-}7.20}                                   % tests_rubin.csv [table=gains_losses, sample=pooled, spec=asymmetric, item=gains_minus_losses]: b, se, lo, hi, p
+\newcommand{\ciHiGainsMinusLossesPooled}{18.89}                                                % tests_rubin.csv [table=gains_losses, sample=pooled, spec=asymmetric, item=gains_minus_losses]: b, se, lo, hi, p
+\newcommand{\pGainsMinusLossesPooled}{0.379}                                                   % tests_rubin.csv [table=gains_losses, sample=pooled, spec=asymmetric, item=gains_minus_losses]: b, se, lo, hi, p
+\newcommand{\betaGainsPre}{10.396}                                                             % tests_rubin.csv [table=gains_losses, sample=pre, spec=asymmetric, item=gains]: b, se
+\newcommand{\seGainsPre}{3.868}                                                                % tests_rubin.csv [table=gains_losses, sample=pre, spec=asymmetric, item=gains]: b, se
+\newcommand{\betaLossesPre}{9.011}                                                             % tests_rubin.csv [table=gains_losses, sample=pre, spec=asymmetric, item=losses]: b, se
+\newcommand{\seLossesPre}{7.596}                                                               % tests_rubin.csv [table=gains_losses, sample=pre, spec=asymmetric, item=losses]: b, se
+\newcommand{\betaGainsMinusLossesPre}{1.384}                                                   % tests_rubin.csv [table=gains_losses, sample=pre, spec=asymmetric, item=gains_minus_losses]: b, se, lo, hi, p
+\newcommand{\seGainsMinusLossesPre}{10.014}                                                    % tests_rubin.csv [table=gains_losses, sample=pre, spec=asymmetric, item=gains_minus_losses]: b, se, lo, hi, p
+\newcommand{\ciLoGainsMinusLossesPre}{\ensuremath{-}18.25}                                     % tests_rubin.csv [table=gains_losses, sample=pre, spec=asymmetric, item=gains_minus_losses]: b, se, lo, hi, p
+\newcommand{\ciHiGainsMinusLossesPre}{21.02}                                                   % tests_rubin.csv [table=gains_losses, sample=pre, spec=asymmetric, item=gains_minus_losses]: b, se, lo, hi, p
+\newcommand{\pGainsMinusLossesPre}{0.890}                                                      % tests_rubin.csv [table=gains_losses, sample=pre, spec=asymmetric, item=gains_minus_losses]: b, se, lo, hi, p
+\newcommand{\betaGainsPost}{34.484}                                                            % tests_rubin.csv [table=gains_losses, sample=post, spec=asymmetric, item=gains]: b, se
+\newcommand{\seGainsPost}{17.865}                                                              % tests_rubin.csv [table=gains_losses, sample=post, spec=asymmetric, item=gains]: b, se
+\newcommand{\betaLossesPost}{5.583}                                                            % tests_rubin.csv [table=gains_losses, sample=post, spec=asymmetric, item=losses]: b, se
+\newcommand{\seLossesPost}{4.870}                                                              % tests_rubin.csv [table=gains_losses, sample=post, spec=asymmetric, item=losses]: b, se
+\newcommand{\betaGainsMinusLossesPost}{28.901}                                                 % tests_rubin.csv [table=gains_losses, sample=post, spec=asymmetric, item=gains_minus_losses]: b, se, lo, hi, p
+\newcommand{\seGainsMinusLossesPost}{18.937}                                                   % tests_rubin.csv [table=gains_losses, sample=post, spec=asymmetric, item=gains_minus_losses]: b, se, lo, hi, p
+\newcommand{\ciLoGainsMinusLossesPost}{\ensuremath{-}8.23}                                     % tests_rubin.csv [table=gains_losses, sample=post, spec=asymmetric, item=gains_minus_losses]: b, se, lo, hi, p
+\newcommand{\ciHiGainsMinusLossesPost}{66.03}                                                  % tests_rubin.csv [table=gains_losses, sample=post, spec=asymmetric, item=gains_minus_losses]: b, se, lo, hi, p
+\newcommand{\pGainsMinusLossesPost}{0.127}                                                     % tests_rubin.csv [table=gains_losses, sample=post, spec=asymmetric, item=gains_minus_losses]: b, se, lo, hi, p
+\newcommand{\fGainsLossesZero}{9.72}                                                           % tests_rubin.csv [table=gains_losses, sample=pooled, spec=asymmetric, item=joint_zero]: stat, df1, df2, p
+\newcommand{\dfGainsLossesZero}{421}                                                           % tests_rubin.csv [table=gains_losses, sample=pooled, spec=asymmetric, item=joint_zero]: stat, df1, df2, p
+\newcommand{\pGainsLossesZero}{0.0001}                                                         % tests_rubin.csv [table=gains_losses, sample=pooled, spec=asymmetric, item=joint_zero]: stat, df1, df2, p
+\newcommand{\lamGainsLosses}{1.1}                                                              % tests_rubin.csv [table=gains_losses, sample=pooled, spec=asymmetric, item=gains]: lambda
+\newcommand{\fStepHalvesPooled}{11.20}                                                         % tests_rubin.csv [table=step_function, sample=pooled, spec=halves, item=all_equal]: stat, p
+\newcommand{\pStepHalvesPooled}{0.0008}                                                        % tests_rubin.csv [table=step_function, sample=pooled, spec=halves, item=all_equal]: stat, p
+\newcommand{\fStepThirdsPooled}{6.79}                                                          % tests_rubin.csv [table=step_function, sample=pooled, spec=thirds, item=all_equal]: stat, p
+\newcommand{\pStepThirdsPooled}{0.0012}                                                        % tests_rubin.csv [table=step_function, sample=pooled, spec=thirds, item=all_equal]: stat, p
+\newcommand{\fStepQuartersPooled}{6.49}                                                        % tests_rubin.csv [table=step_function, sample=pooled, spec=quarters, item=all_equal]: stat, p
+\newcommand{\pStepQuartersPooled}{0.0002}                                                      % tests_rubin.csv [table=step_function, sample=pooled, spec=quarters, item=all_equal]: stat, p
+\newcommand{\betaThirdOnePooled}{0.454}                                                        % tests_rubin.csv [table=step_function, sample=pooled, spec=thirds, item=segment1]: b
+\newcommand{\betaThirdTwoPooled}{1.829}                                                        % tests_rubin.csv [table=step_function, sample=pooled, spec=thirds, item=segment2]: b
+\newcommand{\betaThirdThreePooled}{2.600}                                                      % tests_rubin.csv [table=step_function, sample=pooled, spec=thirds, item=segment3]: b
+\newcommand{\stepRatioHalvesPooled}{3.1}                                                       % tests_rubin.csv [step_function]: most recent segment / earliest segment
+\newcommand{\stepRatioThirdsPooled}{5.7}                                                       % tests_rubin.csv [step_function]: most recent segment / earliest segment
+\newcommand{\stepRatioQuartersPooled}{5.9}                                                     % tests_rubin.csv [step_function]: most recent segment / earliest segment
+\newcommand{\fStepHalvesPre}{13.21}                                                            % tests_rubin.csv [table=step_function, sample=pre, spec=halves, item=all_equal]: stat, p
+\newcommand{\pStepHalvesPre}{0.0003}                                                           % tests_rubin.csv [table=step_function, sample=pre, spec=halves, item=all_equal]: stat, p
+\newcommand{\fStepThirdsPre}{4.90}                                                             % tests_rubin.csv [table=step_function, sample=pre, spec=thirds, item=all_equal]: stat, p
+\newcommand{\pStepThirdsPre}{0.0080}                                                           % tests_rubin.csv [table=step_function, sample=pre, spec=thirds, item=all_equal]: stat, p
+\newcommand{\fStepQuartersPre}{5.12}                                                           % tests_rubin.csv [table=step_function, sample=pre, spec=quarters, item=all_equal]: stat, p
+\newcommand{\pStepQuartersPre}{0.0016}                                                         % tests_rubin.csv [table=step_function, sample=pre, spec=quarters, item=all_equal]: stat, p
+\newcommand{\betaThirdOnePre}{0.384}                                                           % tests_rubin.csv [table=step_function, sample=pre, spec=thirds, item=segment1]: b
+\newcommand{\betaThirdTwoPre}{2.026}                                                           % tests_rubin.csv [table=step_function, sample=pre, spec=thirds, item=segment2]: b
+\newcommand{\betaThirdThreePre}{2.730}                                                         % tests_rubin.csv [table=step_function, sample=pre, spec=thirds, item=segment3]: b
+\newcommand{\stepRatioHalvesPre}{3.3}                                                          % tests_rubin.csv [step_function]: most recent segment / earliest segment
+\newcommand{\stepRatioThirdsPre}{7.1}                                                          % tests_rubin.csv [step_function]: most recent segment / earliest segment
+\newcommand{\stepRatioQuartersPre}{6.3}                                                        % tests_rubin.csv [step_function]: most recent segment / earliest segment
+\newcommand{\fStepHalvesPost}{5.79}                                                            % tests_rubin.csv [table=step_function, sample=post, spec=halves, item=all_equal]: stat, p
+\newcommand{\pStepHalvesPost}{0.0163}                                                          % tests_rubin.csv [table=step_function, sample=post, spec=halves, item=all_equal]: stat, p
+\newcommand{\fStepThirdsPost}{1.18}                                                            % tests_rubin.csv [table=step_function, sample=post, spec=thirds, item=all_equal]: stat, p
+\newcommand{\pStepThirdsPost}{0.3097}                                                          % tests_rubin.csv [table=step_function, sample=post, spec=thirds, item=all_equal]: stat, p
+\newcommand{\fStepQuartersPost}{2.90}                                                          % tests_rubin.csv [table=step_function, sample=post, spec=quarters, item=all_equal]: stat, p
+\newcommand{\pStepQuartersPost}{0.0341}                                                        % tests_rubin.csv [table=step_function, sample=post, spec=quarters, item=all_equal]: stat, p
+\newcommand{\betaThirdOnePost}{\ensuremath{-}0.267}                                            % tests_rubin.csv [table=step_function, sample=post, spec=thirds, item=segment1]: b
+\newcommand{\betaThirdTwoPost}{\ensuremath{-}0.661}                                            % tests_rubin.csv [table=step_function, sample=post, spec=thirds, item=segment2]: b
+\newcommand{\betaThirdThreePost}{0.162}                                                        % tests_rubin.csv [table=step_function, sample=post, spec=thirds, item=segment3]: b
+\newcommand{\gapExpPooled}{\ensuremath{-}11.1}                                                 % likelihoods.csv [forms]: ll_mean5 minus that of the power form
+\newcommand{\gapExpPre}{\ensuremath{-}10.4}                                                    % likelihoods.csv [forms]: ll_mean5 minus that of the power form
+\newcommand{\gapExpPost}{\ensuremath{-}1.4}                                                    % likelihoods.csv [forms]: ll_mean5 minus that of the power form
+\newcommand{\gapHypPooled}{\ensuremath{-}14.5}                                                 % likelihoods.csv [forms]: ll_mean5 minus that of the power form
+\newcommand{\gapHypPre}{\ensuremath{-}11.9}                                                    % likelihoods.csv [forms]: ll_mean5 minus that of the power form
+\newcommand{\gapHypPost}{\ensuremath{-}2.3}                                                    % likelihoods.csv [forms]: ll_mean5 minus that of the power form
+\newcommand{\splitStat}{150.11}                                                                % likelihoods.csv [table=split_lr, sample=all, form=power]: ll_mean5, ll_imp1, k
+\newcommand{\splitStatImpOne}{142.08}                                                          % likelihoods.csv [table=split_lr, sample=all, form=power]: ll_mean5, ll_imp1, k
+\newcommand{\splitParameters}{64}                                                              % likelihoods.csv [table=split_lr, sample=all, form=power]: ll_mean5, ll_imp1, k
+\newcommand{\eligibilityPooled}{0.964}                                                         % pension_control.csv [table=coef, spec=eligibility, sample=pooled, item=own_lambda]: b_control, se_control
+\newcommand{\seEligibilityPooled}{0.023}                                                       % pension_control.csv [table=coef, spec=eligibility, sample=pooled, item=own_lambda]: b_control, se_control
+\newcommand{\betaThesisControlPooled}{7.353}                                                   % pension_control.csv [table=coef, spec=thesis, sample=pooled, item=main_lambda]: b, se
+\newcommand{\seThesisControlPooled}{1.875}                                                     % pension_control.csv [table=coef, spec=thesis, sample=pooled, item=main_lambda]: b, se
+\newcommand{\betaNoPlanControlPooled}{6.683}                                                   % pension_control.csv [table=coef, spec=none, sample=pooled, item=main_lambda]: b, se
+\newcommand{\seNoPlanControlPooled}{1.704}                                                     % pension_control.csv [table=coef, spec=none, sample=pooled, item=main_lambda]: b, se
+\newcommand{\betaOfferControlPooled}{7.324}                                                    % pension_control.csv [table=coef, spec=offered, sample=pooled, item=main_lambda]: b, se
+\newcommand{\seOfferControlPooled}{1.746}                                                      % pension_control.csv [table=coef, spec=offered, sample=pooled, item=main_lambda]: b, se
+\newcommand{\eligibilityPre}{0.882}                                                            % pension_control.csv [table=coef, spec=eligibility, sample=pre, item=own_lambda]: b_control, se_control
+\newcommand{\seEligibilityPre}{0.031}                                                          % pension_control.csv [table=coef, spec=eligibility, sample=pre, item=own_lambda]: b_control, se_control
+\newcommand{\betaThesisControlPre}{9.239}                                                      % pension_control.csv [table=coef, spec=thesis, sample=pre, item=main_lambda]: b, se
+\newcommand{\seThesisControlPre}{2.688}                                                        % pension_control.csv [table=coef, spec=thesis, sample=pre, item=main_lambda]: b, se
+\newcommand{\betaNoPlanControlPre}{10.264}                                                     % pension_control.csv [table=coef, spec=none, sample=pre, item=main_lambda]: b, se
+\newcommand{\seNoPlanControlPre}{2.530}                                                        % pension_control.csv [table=coef, spec=none, sample=pre, item=main_lambda]: b, se
+\newcommand{\betaOfferControlPre}{9.757}                                                       % pension_control.csv [table=coef, spec=offered, sample=pre, item=main_lambda]: b, se
+\newcommand{\seOfferControlPre}{2.584}                                                         % pension_control.csv [table=coef, spec=offered, sample=pre, item=main_lambda]: b, se
+\newcommand{\eligibilityPost}{1.087}                                                           % pension_control.csv [table=coef, spec=eligibility, sample=post, item=own_lambda]: b_control, se_control
+\newcommand{\seEligibilityPost}{0.034}                                                         % pension_control.csv [table=coef, spec=eligibility, sample=post, item=own_lambda]: b_control, se_control
+\newcommand{\betaThesisControlPost}{9.064}                                                     % pension_control.csv [table=coef, spec=thesis, sample=post, item=main_lambda]: b, se
+\newcommand{\seThesisControlPost}{5.058}                                                       % pension_control.csv [table=coef, spec=thesis, sample=post, item=main_lambda]: b, se
+\newcommand{\betaNoPlanControlPost}{7.147}                                                     % pension_control.csv [table=coef, spec=none, sample=post, item=main_lambda]: b, se
+\newcommand{\seNoPlanControlPost}{4.323}                                                       % pension_control.csv [table=coef, spec=none, sample=post, item=main_lambda]: b, se
+\newcommand{\betaOfferControlPost}{7.811}                                                      % pension_control.csv [table=coef, spec=offered, sample=post, item=main_lambda]: b, se
+\newcommand{\seOfferControlPost}{4.564}                                                        % pension_control.csv [table=coef, spec=offered, sample=post, item=main_lambda]: b, se
+\newcommand{\holdingFirstWavePct}{24.7}                                                        % pension_control.csv [table=share, spec=has_dc_pension, sample=1989, item=mean]: b
+\newcommand{\eligibleFirstWavePct}{52.3}                                                       % pension_control.csv [table=share, spec=plan_eligible, sample=1989, item=mean]: b
+\newcommand{\holdingLastPreWavePct}{40.6}                                                      % pension_control.csv [table=share, spec=has_dc_pension, sample=2007, item=mean]: b
+\newcommand{\eligibleLastPreWavePct}{56.0}                                                     % pension_control.csv [table=share, spec=plan_eligible, sample=2007, item=mean]: b
+\newcommand{\omegaScale}{\ensuremath{-}0.142}                                                  % probit_scale.csv [table=hetprobit, sample=pooled, item=common, stat=lnsigma]: est, se
+\newcommand{\seOmegaScale}{0.028}                                                              % probit_scale.csv [table=hetprobit, sample=pooled, item=common, stat=lnsigma]: est, se
+\newcommand{\sigmaRatio}{0.87}                                                                 % probit_scale.csv [table=hetprobit, sample=pooled, item=common, stat=lnsigma]: est, se, exponentiated
