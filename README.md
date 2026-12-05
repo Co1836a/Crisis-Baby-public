@@ -5,7 +5,7 @@ since the 2000s, and why? Survey of Consumer Finances, 1989-2025. The project st
 from an undergraduate thesis (May 2026) that replicated and extended Malmendier and
 Nagel (2011), and rebuilds it into a paper and a replication package.
 
-Status (5 December 2026): writing-sample version 1 under way (decision 112 in `docs/decision_log.md`): the map from the thesis to its replacement is done (`docs/exhibit_map.md`), and `code/03_output` writes the paper's numbers, tables and figures into `paper/`; the summary statistics (`21_summary`) still wait for their Stata run. Steps 1.1 to 1.7 of Phase 1 are done (`docs/phase1_results.md`), and Steps 2.1 and 2.2 of Phase 2 were run ahead of Gate 1 (`docs/phase2_results.md`). Phase 0 is closed and Gate 0 is met. The five fixes found in
+Status (6 December 2026): writing-sample version 1 is drafted (decisions 112 and 116 in `docs/decision_log.md`): `paper/main.tex` with its sections in `paper/sections/`, every number a macro written by `code/03_output`; still to do are the read-through and the tag `ws-v1` (step A4). The map from the thesis to its replacement is `docs/exhibit_map.md`. Steps 1.1 to 1.7 of Phase 1 are done (`docs/phase1_results.md`), and Steps 2.1 and 2.2 of Phase 2 were run ahead of Gate 1 (`docs/phase2_results.md`). Phase 0 is closed and Gate 0 is met. The five fixes found in
 the audit and the switch to the 2025-dollar extracts are in place, one commit each; `docs/bridge_table.md` shows
 what each one does to the thesis numbers. `config/config.do` now holds the corrected settings; the thesis
 settings are `profile_thesis`, rebuilt and checked against thesis Tables 2 and 3 at the end of every run.
@@ -71,7 +71,7 @@ grid searches, bootstraps and simulations and reads the same `config/config.do`.
 | `data/derived/` | Built by code only. `profiles/<name>/` holds the same build under a named profile (the thesis settings, the bridge steps) | no |
 | `data/sealed/` | 2022 and 2025 outcome and asset variables. Empty until Phase 4: built only when `holdout_open` is 1 | no |
 | `output/` | `tables/`, `figures/`, `numbers/`, `logs/`, all written by code | yes |
-| `paper/` | Paper source. `numbers.tex`, `tables/` and `figures/` are written by `code/03_output` and never edited by hand; `Initial Latex/` is the thesis source as submitted | yes |
+| `paper/` | Paper source: `main.tex` and `sections/` (version 1; compile with `pdflatex main` twice, from `paper/`). `numbers.tex`, `numbers_literature.tex`, `tables/` and `figures/` are written by `code/03_output` and never edited by hand; `Initial Latex/` is the thesis source as submitted | yes |
 | `docs/` | Plan, thesis, audit, decision log, holdout disclosure log | yes |
 | `archive/thesis_2026-05/` | The thesis code, logs and data exactly as they were. Read-only | code and logs only |
 

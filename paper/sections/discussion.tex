@@ -1,0 +1,132 @@
+\section{Discussion}\label{sec:discussion}
+
+\subsection{What Replicates}
+
+The central result of \citet{MalmendierNagel2011} holds in a sample that shares only \nPreWavesWord{} waves
+with theirs. Before \crisisYear{} the coefficient on the experienced return in the participation probit is
+\betaPre{} (\sePre) at $\lambda = \lamPre$; theirs is \mnBetaParticipation{} (\mnSeBetaParticipation) at
+$\lambda = \mnLamParticipation$. The set of $\lambda$ my data allow, \lamSetPre, contains their estimate
+and excludes both equal weights ($\lambda = 0$) and weights that favour early life. On all
+\nWavesWord{} waves the coefficient is \betaPooled{} (\sePooled) at $\lambda = \lamPooled$. For these two
+samples it makes no difference whether $\lambda$ is treated as known or as estimated.
+
+Three further results support the same reading. Self-reported risk tolerance rises with experienced
+returns (\betaRisk, standard error \seRisk). The step function, which imposes no shape on the weights,
+gives larger coefficients to recent returns than to early ones. And the power weights fit the pooled and
+pre-2008 data better than exponential or hyperbolic weights, whose log-likelihoods are lower (gaps of
+\gapExpPre{} to \gapHypPooled{} log points).
+
+One result of \citet{MalmendierNagel2011} does not replicate: among participants, the share of financial
+assets held in equity does not rise with experienced returns. For the reasons given in
+Section~\ref{sec:pooled} I treat the estimate among participants as a description. It should not be read
+as evidence against their finding either.
+
+\subsection{What the Post-2008 Data Can and Cannot Say}
+
+It is tempting to read the post-2008 point estimates as a change in memory, or as its absence. The
+estimates support neither reading. It helps to take the two possible
+changes one at a time.
+
+\emph{The shape of memory.} The post-2008 likelihood allows three separate ranges of $\lambda$
+(\lamSetPost). In the bootstrap the chosen $\lambda$ is below zero in \bootPostBelowZero, between zero and
+one in \bootPostZeroToOne{} and above one in \bootPostAboveOne{} of the \bootPostDraws{} draws. The
+pre-2008 values of $\lambda$ lie inside what the post-2008 data allow, and so do very different values.
+Nothing can be said about whether households weight their past differently after \crisisYear.
+
+\emph{The response to experience.} With age profiles that may differ between the periods, the hypothesis
+that the coefficient is the same before and after \crisisYear{} is not rejected at any fixed $\lambda$
+($p$ from \pEqualSlopesLowest{} to \pEqualSlopesHighest), and the sign of the estimated change depends on
+$\lambda$. The one significant fall, \betaChangeCommonProfile{} (\seChangeCommonProfile), comes from
+imposing a single age profile on both periods. The interval for the change with $\lambda$ searched, taken
+from the separately estimated coefficients, is \bootChangeLoOwn{} to \bootChangeHiOwn. A difference in the
+scale of the probit does not explain a fall either: the estimated error standard deviation after
+\crisisYear{} is \sigmaRatio{} of its earlier value, which works in the opposite direction.
+
+\emph{The standardised effect.} The difference in participation between households with high and low
+experienced returns is \effectPtsPre{} points before \crisisYear{} and \effectPtsPost{} after. With
+$\lambda$ searched, the interval for the change is \bootEffectChangeLoPts{} to \bootEffectChangeHiPts{}
+points and the effect is smaller in \bootEffectSmallerPct{} per cent of draws. This is suggestive and not
+conclusive: at the conventional 95 per cent level, no change cannot be excluded.
+
+\subsection{Why the Post-2008 Waves Say So Little}
+
+There are \nPostWavesWord{} waves after \crisisYear{} and \nPreWavesWord{} before, but the number of waves
+is only part of the reason. The experience effect is identified from differences in experienced returns
+between households of different ages in the same wave. Those differences are small after \crisisYear. The
+gap between the 90th and 10th percentiles of the experienced return is \spreadPtsPre{} percentage points
+before \crisisYear{} and \spreadPtsPost{} after, each at its period's own $\lambda$. Since the gap depends
+on $\lambda$, the comparison should also be made at one $\lambda$: at the pooled $\lambda$ of \lamPooled{}
+the gap is \spreadCommonPtsPre{} points before and \spreadCommonPtsPost{} after. Measured within waves, it
+is \spreadWithinPtsPre{} and \spreadWithinPtsPost{} points.
+
+Figure~\ref{fig:old_young_periods} shows the same thing in the raw data: after \crisisYear{} the old and
+the young have nearly the same experienced returns in every wave. A likely reason is mechanical. In these
+waves the crash of \crisisYear{} and the recovery that followed are recent for everyone, and under weights
+that favour recent years they carry much of the experienced return of every age group. When experienced
+returns hardly differ across ages, there is little in the data to distinguish one value of $\lambda$ from
+another, and coefficients of very different sizes fit about equally well. If that is the reason, the weak
+identification after \crisisYear{} is partly a consequence of the event itself, and further waves from the
+same period need not have resolved it.
+
+\subsection{Gains and Losses}
+
+The data give no evidence of asymmetry between experienced gains and experienced losses, but moderate
+asymmetry cannot be ruled out. The difference between the two coefficients is
+\betaGainsMinusLossesPooled{} with a standard error of \seGainsMinusLossesPooled, and its 95 per cent
+interval runs from \ciLoGainsMinusLossesPooled{} to \ciHiGainsMinusLossesPooled. This is a statement about
+what the SCF can show and not about how households form beliefs. A design with more independent variation
+in gains and losses, for instance experienced returns that differ across countries or across assets, would
+be needed to settle it.
+
+\subsection{Account Types}
+
+Before \crisisYear{} experienced returns predict stock ownership in taxable accounts (\betaTaxablePre,
+standard error \seTaxablePre) and in retirement accounts (\betaRetirementPre, standard error
+\seRetirementPre). The two are estimated at different values of $\lambda$ and I do not rank them. After
+\crisisYear{} the split cannot be read: the values of $\lambda$ within \lamCutoff{} of the best are
+\lamSetTaxablePost{} for taxable accounts and \lamSetRetirementPost{} for retirement accounts.
+
+\subsection{What This Paper Does Not Claim}
+
+I make no claim about why the experience effect might have changed after \crisisYear, or about when. No
+break date other than \crisisYear{} is examined in this version; whether the pattern is specific to
+\crisisYear{} is left for later work. Nor do
+I attribute anything to particular mechanisms such as the spread of defined-contribution plans, automatic
+enrolment or easier access to financial information. Each of these changed over the sample period, each
+affects all households in a wave or a whole age group at once, and none can be separated from the year and
+age effects with the variation available here. The results are also associations: households with
+different return histories were born at different times, and the controls may not capture every other way
+in which they differ.
+
+\subsection{Limitations}\label{sec:limits}
+
+First, the SCF is a repeated cross-section. I cannot follow a household over time, and all comparisons are
+between different households of different ages.
+
+Second, the experienced return is built from the return on the aggregate market, not from the returns a
+household earned or saw around it. It measures experience with error.
+
+Third, the sample starts in \firstWave. The earlier waves used by \citet{MalmendierNagel2011}, which
+contain cohorts with very different return histories, are not in it. Experienced returns differ less across
+households in my sample than in theirs, which makes every estimate less precise.
+
+Fourth, $\lambda$ is chosen on a grid, and the sets of $\lambda$ that I report are rough guides in the
+presence of survey weights and imputed data. The bootstrap intervals do not depend on that approximation.
+
+Fifth, the joint tests for gains and losses and for the step function use robust variances combined across
+implicates, not the replicate weights; and no bootstrap with $\lambda$ searched has been run for the
+two-period models of Section~\ref{sec:age} or for the two account types.
+
+Sixth, there are \nPostWavesWord{} post-2008 waves. The waves of 2022 and 2025 exist and are not used: they
+are reserved for testing, out of sample, the specification that this paper arrives at.
+
+Seventh, the timing of returns. I end each return history at the close of the calendar year before the
+survey, which is how \citet{MalmendierNagel2011} describe their measure, but I cannot verify their exact
+implementation. The choice matters for what identifies $\lambda$. Appendix~\ref{app:changes} shows the
+estimates under an alternative convention in which the history ends about a year earlier (the rows before and
+after the change of timing in Table~\ref{tab:bridge}). With that convention and the controls of the earlier specification,
+the pre-2008 coefficient is \betaPreThesisTiming{} (\sePreThesisTiming) at $\lambda = \lamPreThesisTiming$,
+against \betaPreCalendarTiming{} (\sePreCalendarTiming) at $\lambda = \lamPreCalendarTiming$ under the
+timing used in this paper: the pre-2008 result does not depend on it. After \crisisYear{} the best-fitting
+$\lambda$ is \lamPostThesisTiming{} under the alternative and \lamPostCalendarTiming{} under mine, and in
+neither case is it well determined.

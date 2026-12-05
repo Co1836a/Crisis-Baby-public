@@ -1,0 +1,324 @@
+\section{Results}\label{sec:results}
+
+\subsection{The Pooled Sample}\label{sec:pooled}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.72\textwidth]{loglik_pooled.pdf}
+    \caption{Participation, all waves: log-likelihood by $\lambda$}
+    \label{fig:loglik_pooled}
+    \figurenote{Participation probit on the waves \firstWave--\lastWave. Log-likelihood at each $\lambda$
+    of the grid, as the mean over the five implicates, measured from its highest value. The horizontal line
+    is \lamCutoff{} log points below the best.}
+\end{figure}
+
+Figure~\ref{fig:loglik_pooled} shows the log-likelihood of the participation probit on all
+\nWavesWord{} waves as a function of $\lambda$. It has a single peak at $\lambda = \lamPooled$, and the
+values within \lamCutoff{} log points of the peak run from \lamSetPooled. The five implicates, taken one
+at a time, choose values between \lamImplicatesLo{} and \lamImplicatesHi. The estimate of
+\citet{MalmendierNagel2011} for participation, \mnLamParticipation, lies inside the set.
+
+\input{tables/main}
+
+Table~\ref{tab:main} reports the coefficient on the experienced return for the four outcomes, each at the
+$\lambda$ it chooses.
+
+\emph{Participation.} The coefficient in column~(1) is \betaPooled{} with a standard error of \sePooled{}
+($t = \tPooled$); the 95 per cent interval is \ciLoPooled{} to \ciHiPooled. Households that have lived
+through higher stock returns are more likely to hold stocks, after controlling for age, year, income, liquid
+assets and the other characteristics of Section~\ref{sec:strategy}. Because $\lambda$ is well determined
+here, treating it as known costs little: the bootstrap interval with the search for $\lambda$ repeated in
+every draw is \bootLoPooled{} to \bootHiPooled, and with $\lambda$ held at \lamPooled{} it is
+\bootFixedLoPooled{} to \bootFixedHiPooled.
+
+\emph{Risk tolerance.} The coefficient in column~(4) is \betaRisk{} (\seRisk) at $\lambda = \lamRisk$, with a
+95 per cent interval of \ciLoRisk{} to \ciHiRisk; the values of $\lambda$ within \lamCutoff{} of the best
+run from \lamSetRisk. Households with higher experienced returns say that they are willing to take more
+financial risk. \citet{MalmendierNagel2011} report \mnBetaRiskTolerance{} (\mnSeBetaRiskTolerance) at
+$\lambda = \mnLamRiskTolerance$ on the waves of their sample that ask the question. My estimate has the same sign and a
+similar $\lambda$, and is smaller.
+
+\emph{Risky share.} Among stock-market participants, column~(2), the coefficient is \betaShare{}
+(\seShare) and the chosen $\lambda$ is \lamShare: negative, and with a negative $\lambda$.
+\citet{MalmendierNagel2011} find a positive coefficient, \mnBetaShare{} (\mnSeBetaShare), for the share of
+liquid assets held in stocks. I do not replicate that result, and I do not read column~(2) as a test of it.
+The sample of column~(2) is selected on the outcome of column~(1): if good experiences draw into the market
+households that then hold little, the share among participants falls as experience improves. The interval
+in the table also takes $\lambda$ as given, although the values of $\lambda$ within
+\lamCutoff{} of the best run from \lamSetShare, up to the edge of the grid
+(Figure~\ref{fig:loglik_risky_share} in the appendix). Column~(3) avoids the selection by including households without
+equity, with a share of zero: there the coefficient is \betaShareAll{} (\seShareAll) at
+$\lambda = \lamShareAll$. It is positive, but it mixes the decision to participate with the decision how
+much to hold.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{beta_outcomes.pdf}
+    \caption{The coefficient on the experienced return by $\lambda$, three outcomes}
+    \label{fig:beta_outcomes}
+    \figurenote{Coefficient on the experienced return at each $\lambda$ of the grid, mean of the five
+    implicates, waves \firstWave--\lastWave. The marker is the $\lambda$ each outcome chooses.}
+\end{figure}
+
+Figure~\ref{fig:beta_outcomes} shows how the coefficient of each outcome changes with $\lambda$. The
+dependence is strong, which is why coefficients at different $\lambda$ cannot be compared directly.
+
+\subsection{Before and After 2008}\label{sec:periods}
+
+\input{tables/periods}
+
+Table~\ref{tab:periods} splits the sample at \crisisYear. Panel~A estimates each period at its own $\lambda$.
+
+\emph{Before \crisisYear.} On the waves from \firstWave{} to \lastPreWave{} the chosen $\lambda$ is \lamPre,
+the set within \lamCutoff{} of the best is \lamSetPre, and the coefficient is \betaPre{} (\sePre), with a 95
+per cent interval of \ciLoPre{} to \ciHiPre. Both $\lambda$ and the coefficient are close to the
+\mnLamParticipation{} and \mnBetaParticipation{} (\mnSeBetaParticipation) of \citet{MalmendierNagel2011},
+whose sample ends in the same year but starts in \mnFirstYear. The bootstrap interval with $\lambda$
+searched, \bootLoPre{} to \bootHiPre, is almost the same as the one with $\lambda$ fixed, \bootFixedLoPre{}
+to \bootFixedHiPre.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.72\textwidth]{loglik_periods.pdf}
+    \caption{Participation before and after 2008: log-likelihood by $\lambda$}
+    \label{fig:loglik_periods}
+    \figurenote{Participation probits on the waves \firstWave--\lastPreWave{} and \postStart--\lastWave.
+    Log-likelihood at each $\lambda$, as the mean over the five implicates, measured from the highest value
+    of each period. The horizontal line is \lamCutoff{} log points below the best.}
+\end{figure}
+
+\emph{After \crisisYear.} On the waves from \postStart{} to \lastWave{} the picture is different.
+Figure~\ref{fig:loglik_periods} shows that the post-2008 log-likelihood has no single peak. The best grid
+point is $\lambda = \lamPost$, but the set within \lamCutoff{} of the best has three separate pieces:
+\lamSetPost. Memory that favours early life, memory that weights all years about equally and memory that
+favours recent years all fit the post-2008 data about equally well.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.72\textwidth]{beta_periods.pdf}
+    \caption{Participation before and after 2008: the coefficient by $\lambda$}
+    \label{fig:beta_periods}
+    \figurenote{Coefficient on the experienced return at each $\lambda$ of the grid, mean of the five
+    implicates, for the two periods of Figure~\ref{fig:loglik_periods}.}
+\end{figure}
+
+This matters for the coefficient because the coefficient moves with $\lambda$
+(Figure~\ref{fig:beta_periods}). At $\lambda = \lamPost$ the post-2008 coefficient is \betaPost, and its
+standard error with $\lambda$ held there is \sePost; at $\lambda = 0$, which lies between two
+pieces of that set, the coefficient is \betaPostAtZero. The bootstrap makes the consequence concrete. Across the
+\bootPostDraws{} draws the chosen $\lambda$ has a median of \bootLamMedPost{} and a 95 per cent range of
+\bootLamLoPost{} to \bootLamHiPost; it is negative in \bootNegLamPctPost{} per cent of draws. The 95 per
+cent interval of the coefficient with $\lambda$ searched is \bootLoPost{} to \bootHiPost, against
+\bootFixedLoPost{} to \bootFixedHiPost{} with $\lambda$ held at \lamPost. The standard deviation of the
+coefficient across draws is \bootSdPost, several times the conventional standard error. Before
+\crisisYear{} the corresponding numbers are \bootSdPre{} and \sePre.
+
+\input{tables/bootstrap}
+
+Table~\ref{tab:bootstrap} collects the bootstrap results. The post-2008 coefficient at its best-fitting
+$\lambda$ looks like a replication of the pre-2008 one. It is not evidence of one, and it is not evidence
+of a change either: the interval with $\lambda$ searched contains zero, the pre-2008 estimate and values
+well above it.
+
+\emph{The two periods at one $\lambda$.} Panel~B of Table~\ref{tab:periods} puts both periods at the
+pooled $\lambda$ of \lamPooled, where their coefficients are in the same units. The pre-2008 coefficient is
+\betaPreCommon{} (\sePreCommon) and the post-2008 coefficient is \betaPostCommon. The bootstrap interval for
+the difference, after minus before, is \bootChangeLoCommon{} to \bootChangeHiCommon{} at the pooled
+$\lambda$, and \bootChangeLoOwn{} to \bootChangeHiOwn{} when each period is taken at the $\lambda$ of the
+draw. The difference is negative in \bootChangeBelowZeroPctCommon{} and \bootChangeBelowZeroPctOwn{} per
+cent of draws. Both intervals include zero by a wide margin.
+
+Two separate probits fit better than one pooled probit: twice the gap in log-likelihood, each sample at its best $\lambda$
+and averaged over the five implicates, is \splitStat{} for \splitParameters{} additional parameters. With survey weights and
+imputed data this statistic has no standard reference distribution, and it says only that some coefficient
+differs between the periods, for instance the year-specific coefficients on liquid assets. It does not say
+that the experience coefficient or $\lambda$ differs.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{old_young_periods.pdf}
+    \caption{Old and young households before and after 2008}
+    \label{fig:old_young_periods}
+    \figurenote{As Figure~\ref{fig:old_young}, with the waves before and after \crisisYear{} in separate
+    panels and the same $\lambda = \lamFigures$ in both. The correlations are \corrOldYoungPre{} over the
+    \corrOldYoungWavesPre{} waves before \crisisYear{} and \corrOldYoungPost{} over the
+    \corrOldYoungWavesPost{} waves after.}
+\end{figure}
+
+Figure~\ref{fig:old_young_periods} repeats the raw comparison of old and young households by period. With
+\corrOldYoungWavesPre{} and \corrOldYoungWavesPost{} points the two correlations cannot be told apart, and
+the horizontal spread of the post-2008 points is visibly smaller.
+
+\subsection{The Age Profile}\label{sec:age}
+
+Separate probits for the two periods let every coefficient change, including the dummies for
+every year of age. That is flexible, but it leaves open which change in the data a change in the experience
+coefficient would be distinguished from. Table~\ref{tab:age_profiles} estimates one probit on all waves,
+with one coefficient on the experienced return before \crisisYear{} and one after, under three assumptions
+about the age profile of participation.
+
+\input{tables/age_profiles}
+
+If the two periods share one set of age dummies, the coefficient, at $\lambda$ of \lamPre{} before
+\crisisYear{} and \lamPost{} after, is \betaPreCommonProfile{} (\sePreCommonProfile) before and
+\betaPostCommonProfile{} after; the difference is
+\betaChangeCommonProfile{} (\seChangeCommonProfile), with a $p$-value of \pChangeCommonProfile{} for equal
+coefficients. The fall is also significant at the pair of $\lambda$ that this model itself chooses
+(Table~\ref{tab:age_profiles}). A common age profile is the only assumption in the paper under which the
+post-2008 coefficient is significantly smaller. These standard errors hold $\lambda$ fixed. No bootstrap with the search repeated has
+been run for this model; the nearest available interval is the one for the difference between the two
+separately estimated coefficients with $\lambda$ searched in every draw, \bootChangeLoOwn{} to
+\bootChangeHiOwn{} (Table~\ref{tab:bootstrap}), which includes zero.
+
+The result also does not survive a more flexible age profile. If the common age dummies are supplemented
+by a linear tilt in age after \crisisYear, the difference is \betaChangeTiltProfile{}
+(\seChangeTiltProfile), with $p = \pChangeTiltProfile$; if each period has its own age dummies, it is
+\betaChangePeriodProfile{} (\seChangePeriodProfile), with $p = \pChangePeriodProfile$. These standard errors hold $\lambda$ fixed as well, and the
+same interval is the one to set against them. The estimated tilt is \tilt{} (\seTilt) per ten years of age: after \crisisYear{} participation is lower at older ages, relative
+to younger ones, than the pre-2008 age profile implies. The pre-2008 coefficient hardly moves across the
+three profiles (\betaPreLowest{} to \betaPreHighest).
+
+The reason is in the construction of the experienced return. Within a wave it is a function of age alone.
+A coefficient on it that changes after \crisisYear{} and an age profile that changes after \crisisYear{}
+both alter how participation varies with age in the post-2008 waves, and they can be separated only through
+the way the return histories of the different ages change from one wave to the next. With
+\nPostWavesWord{} waves that variation is small. The significant fall under a common age profile is
+therefore as consistent with a change in who holds stocks at which age, for whatever reason, as with a
+weaker response to experience.
+
+\subsection{How Strong Is the Effect?}\label{sec:strength}
+
+\input{tables/strength}
+
+Table~\ref{tab:strength} compares the two coefficients at several fixed values of $\lambda$, the same in
+both periods, so that they are in the same units. With period-specific age profiles, equal coefficients are
+not rejected at any of these values: the $p$-values run from \pEqualSlopesLowest{} to
+\pEqualSlopesHighest, and the sign of the difference depends on $\lambda$. The one rejection is the common
+age profile at $\lambda = 0$, where the difference is \betaChangeCommonProfileAtZero{}
+(\seChangeCommonProfileAtZero), $p = \pChangeCommonProfileAtZero$. Each row is conditional on its
+$\lambda$, which the post-2008 data do not determine; the interval with $\lambda$ searched is the one of
+Section~\ref{sec:age}, and the caution there about the common age profile applies.
+
+\input{tables/standardised_effect}
+
+Table~\ref{tab:standardised_effect} reports the standardised effect of Section~\ref{sec:strategy}, which can
+be compared across values of $\lambda$. Before \crisisYear, a household at the 90th percentile of
+experienced returns is \effectPtsPre{} percentage points (\seEffectPtsPre) more likely to hold stocks than
+one at the 10th; the bootstrap interval with $\lambda$ searched is \bootEffectLoPtsPre{} to
+\bootEffectHiPtsPre{} points. After \crisisYear{} the estimate is \effectPtsPost{} points, with a
+conventional standard error of \seEffectPtsPost{} and a bootstrap interval with $\lambda$ searched of
+\bootEffectLoPtsPost{} to \bootEffectHiPtsPost. The change is \effectChangePts{} points
+(\seEffectChangePts; $p = \pEffectChange$ with $\lambda$ fixed). With $\lambda$ searched its 95 per cent
+interval is \bootEffectChangeLoPts{} to \bootEffectChangeHiPts{} points, and the effect is smaller after
+\crisisYear{} in \bootEffectSmallerPct{} per cent of draws. Measured within waves, the effect is
+\effectWithinPtsPre{} points before and \effectWithinPtsPost{} after; the interval for the change is
+\bootEffectWithinChangeLoPts{} to \bootEffectWithinChangeHiPts, and the effect is smaller in
+\bootEffectWithinSmallerPct{} per cent of draws.
+
+This is the nearest the paper comes to a finding about the period after \crisisYear: experienced returns
+probably account for less of the differences in stockholding between households than they did before.
+The intervals include no change, so it is a statement about where most of the evidence lies and not a
+rejection.
+
+The standardised effect is the product of two things, and they contribute unequally. The average marginal
+effect of the experienced return is \amePre{} (\seAmePre) before \crisisYear{} and \amePost{} after, at
+each period's own $\lambda$; the difference is small relative to its uncertainty. The gap between the
+90th and 10th percentiles of the experienced return falls from \spreadPtsPre{} to \spreadPtsPost{}
+percentage points. The gap depends on $\lambda$, so I also take it at one $\lambda$ for both periods: at
+the pooled $\lambda$ of \lamPooled{} it falls from \spreadCommonPtsPre{} to \spreadCommonPtsPost{} points.
+Within waves it falls from \spreadWithinPtsPre{} to \spreadWithinPtsPost{} points at each period's own
+$\lambda$. Whichever way it is measured, households differ less in what they have lived through after
+\crisisYear{} than before, so that a given response to experience produces smaller differences in
+participation.
+
+\subsection{Gains and Losses}\label{sec:gains}
+
+\input{tables/gains_losses}
+
+Table~\ref{tab:gains_losses} splits the experienced return into experienced gains and experienced losses.
+On all waves the coefficient on gains is \betaGainsPooled{} (\seGainsPooled) and the coefficient on losses
+\betaLossesPooled{} (\seLossesPooled). Their difference, gains minus losses, is
+\betaGainsMinusLossesPooled{} with a standard error of \seGainsMinusLossesPooled; its 95 per cent interval
+is \ciLoGainsMinusLossesPooled{} to \ciHiGainsMinusLossesPooled, and the $p$-value for equal coefficients
+is \pGainsMinusLossesPooled. Before \crisisYear{} the difference is \betaGainsMinusLossesPre{}
+(\seGainsMinusLossesPre), with an interval of \ciLoGainsMinusLossesPre{} to \ciHiGainsMinusLossesPre. The
+two coefficients are jointly different from zero ($F = \fGainsLossesZero$, $p = \pGainsLossesZero$).
+
+There is no evidence that losses and gains carry different coefficients. But the interval for the
+difference is wide relative to the coefficients themselves. The symmetric model is not rejected, and a
+moderate asymmetry in either direction is not ruled out. Experienced gains and losses are built from the
+same years with the same weights, which limits how well the data can separate them. After \crisisYear{} the two components are not separately informative
+at all, and I do not report them.
+
+\subsection{Account Types}\label{sec:accounts}
+
+\input{tables/accounts}
+
+Table~\ref{tab:accounts} reports the participation probit separately for taxable and retirement accounts.
+On all waves the coefficient is \betaTaxablePooled{} (\seTaxablePooled) for taxable accounts at
+$\lambda = \lamTaxablePooled$, and \betaRetirementPooled{} (\seRetirementPooled) for retirement accounts at
+$\lambda = \lamRetirementPooled$. Before \crisisYear{} the coefficients are \betaTaxablePre{}
+(\seTaxablePre) at $\lambda = \lamTaxablePre$ and \betaRetirementPre{} (\seRetirementPre) at
+$\lambda = \lamRetirementPre$. Experienced returns predict both kinds of stock ownership before
+\crisisYear. The two outcomes choose different values of $\lambda$, so their coefficients are in different
+units; Panel~B of the table puts them at one $\lambda$, where on all waves they are
+\betaTaxablePooledThesisLam{} (\seTaxablePooledThesisLam) and \betaRetirementPooledThesisLam{}
+(\seRetirementPooledThesisLam). I draw no conclusion about which account type responds more.
+
+After \crisisYear{} neither outcome identifies $\lambda$: the values within \lamCutoff{} of the best are
+\lamSetTaxablePost{} for taxable accounts and \lamSetRetirementPost, the whole grid, for retirement
+accounts. No bootstrap with $\lambda$ searched exists for these outcomes, so I report no post-2008
+coefficient for either.
+
+\subsection{The Shape of the Weights}\label{sec:shape}
+
+\input{tables/step_function}
+
+Table~\ref{tab:step_function} replaces the experienced return by the mean return in each half, third or
+quarter of the household head's life. On all waves equal coefficients are rejected for halves
+($F = \fStepHalvesPooled$, $p = \pStepHalvesPooled$), thirds ($F = \fStepThirdsPooled$,
+$p = \pStepThirdsPooled$) and quarters ($F = \fStepQuartersPooled$, $p = \pStepQuartersPooled$), and the
+coefficients rise from the earliest piece of life to the most recent: for thirds they are
+\betaThirdOnePooled, \betaThirdTwoPooled{} and \betaThirdThreePooled. The pattern before \crisisYear{} is
+the same (thirds: \betaThirdOnePre, \betaThirdTwoPre, \betaThirdThreePre; $p = \pStepThirdsPre$). Recent
+returns count for more than early ones, as a positive $\lambda$ implies, and no functional form is needed
+to see it. After \crisisYear{} the pattern is not there: the thirds are \betaThirdOnePost,
+\betaThirdTwoPost{} and \betaThirdThreePost, and equal coefficients are not rejected for them
+($p = \pStepThirdsPost$), though they are for halves ($p = \pStepHalvesPost$) and quarters
+($p = \pStepQuartersPost$).
+
+\input{tables/forms}
+
+Table~\ref{tab:forms} compares the power weights with exponential and hyperbolic weights, each at its
+best-fitting parameter. The three models have the same number of parameters, so their log-likelihoods can
+be compared directly. On all waves the exponential form is \gapExpPooled{} and the hyperbolic form
+\gapHypPooled{} log points away from the power form (negative: worse); before \crisisYear{} the gaps are
+\gapExpPre{} and \gapHypPre. After \crisisYear{} they are \gapExpPost{} and \gapHypPost: the post-2008
+waves do not distinguish between the forms.
+
+\subsection{Robustness}\label{sec:robust}
+
+\emph{The pension control.} Table~\ref{tab:pension_control} in the appendix re-estimates the participation
+probit under four treatments of account-type employer plans. The share of households holding such a plan
+rose from \holdingFirstWavePct{} per cent in \firstWave{} to \holdingLastPreWavePct{} per cent in
+\lastPreWave, while the share eligible for one rose from \eligibleFirstWavePct{} to
+\eligibleLastPreWavePct{} per cent. On all waves the coefficient on the experienced return is \betaPooled{}
+with the eligibility control, \betaThesisControlPooled{} when holding a plan is controlled for instead,
+\betaOfferControlPooled{} with a control for the employer offering a plan and \betaNoPlanControlPooled{}
+with none. Before \crisisYear{} the four are \betaPre, \betaThesisControlPre, \betaOfferControlPre{} and
+\betaNoPlanControlPre. The conclusion for the pooled and pre-2008 samples does not depend on the choice.
+
+\emph{Standard errors.} Table~\ref{tab:standard_errors} compares three standard errors. For the pooled
+participation coefficient the replicate-weight standard error is \sePooled, the robust one \seModelPooled{}
+and the one clustered by wave and birth cohort \seClusterPooled. None of the conclusions for the pooled
+and pre-2008 samples depends on which is used. For the post-2008 sample all three are beside the point,
+since each holds $\lambda$ fixed.
+
+\emph{The scale of the probit.} A probit coefficient is identified only relative to the standard deviation
+of the latent error, so a coefficient can differ between periods because the error variance differs.
+Table~\ref{tab:probit_scale} addresses this with measures that depend on the scale in different ways and
+with a probit whose error standard deviation may change after \crisisYear. At the pooled $\lambda$ of \lamPooled, the
+estimated log ratio of the standard deviations is \omegaScale{} (\seOmegaScale), a ratio of \sigmaRatio. A smaller error variance
+after \crisisYear{} would make post-2008 probit coefficients larger, not smaller, so a difference in scale
+cannot be what produces a smaller post-2008 coefficient in the specifications where one appears.
+Table~\ref{tab:controls} shows the coefficients on the controls in the two periods.

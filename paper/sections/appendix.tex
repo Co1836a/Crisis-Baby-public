@@ -1,0 +1,114 @@
+\renewcommand{\thetable}{A\arabic{table}}
+\renewcommand{\thefigure}{A\arabic{figure}}
+\setcounter{table}{0}
+\setcounter{figure}{0}
+\titleformat{\section}{\large\bfseries\centering}{Appendix \Alph{section}.}{0.5em}{}
+
+\section{What Changed from the Thesis}\label{app:changes}
+
+This paper started as a thesis. Rebuilding its analysis from the raw data showed errors in the construction
+of some variables and weaknesses in the way the weighting parameter and the standard errors were obtained.
+This appendix lists every change and shows, one change at a time, what it did to the estimates. The thesis
+tables can be reproduced exactly from the raw data with the original settings; that reproduction is row~0
+of Table~\ref{tab:bridge} and is kept as a standing test of the code.
+
+\subsection*{Changes to the data}
+
+\begin{enumerate}[label=\arabic*.]
+    \item \emph{Education.} The education dummies are built from the survey's education category variable,
+    which corrects their coding.
+    \item \emph{Deflation.} The Federal Reserve's extract already expresses dollar amounts in constant
+    dollars. The thesis deflated them a second time; this version does not. Mean income is \$\meanIncome{}
+    where the thesis reported \$\thesisMeanIncome.
+    \item \emph{Risk tolerance.} The regression now uses risk tolerance on the scale the text describes, from
+    1 (no financial risk) to 4 (substantial risk). The variable used in the thesis regression was not on
+    that scale.
+    \item \emph{Equity in retirement accounts.} Retirement equity is the Federal Reserve's measure. With it,
+    \rateRetirementPct{} per cent of households hold equity in retirement accounts; the thesis reported
+    \thesisRateRetirementPct{} per cent.
+    \item \emph{Timing of returns.} A household's return history ends at the close of the calendar year
+    before the survey. In the thesis it ended about a year earlier.
+    \item \emph{Vintage.} The extracts are the current ones, in 2025 dollars.
+\end{enumerate}
+
+\subsection*{Changes to the method}
+
+\begin{enumerate}[label=\arabic*.,resume]
+    \item \emph{The search for $\lambda$.} $\lambda$ is chosen by the log-likelihood summed over the five
+    implicates, on a grid from \lamMin{} to \lamMax. The thesis used the first implicate and a grid that
+    started at zero, where its post-2008 optimum lay.
+    \item \emph{The pension control.} Eligibility for an employer plan replaces the holding of one, which
+    is partly the outcome.
+    \item \emph{Standard errors.} The standard errors use the survey's replicate weights, and the
+    post-2008 participation coefficients are accompanied by intervals from a bootstrap that repeats the
+    search for $\lambda$.
+    \item \emph{Weights and implicates.} The survey weights are scaled once, on the pooled sample, and
+    every estimate, test and descriptive statistic is combined over the five implicates.
+\end{enumerate}
+
+\input{tables/bridge}
+
+Table~\ref{tab:bridge} follows the participation coefficient through these changes. Of the changes to the
+data, education, deflation and the timing of returns move the estimates; the scale of risk tolerance, the
+measure of retirement equity and the vintage of the extracts leave the participation probit unchanged. The changes to the method matter most for the period after
+\crisisYear. The thesis reported a post-2008 coefficient of \thesisBetaPost{} (\thesisSePost) at
+$\lambda = \thesisLamPost$ and concluded that the weighting of past returns had shifted after
+\crisisYear. In this version the best-fitting post-2008 $\lambda$ is \lamPost{} and the
+coefficient there is \betaPost, but neither is determined by the data: the interval with $\lambda$ searched
+is \bootLoPost{} to \bootHiPost{} (Section~\ref{sec:periods}). The pooled and pre-2008 coefficients were
+\thesisBetaPooled{} (\thesisSePooled) and \thesisBetaPre{} (\thesisSePre) in the thesis and are \betaPooled{}
+(\sePooled) and \betaPre{} (\sePre) here.
+
+\input{tables/bridge_other}
+
+Table~\ref{tab:bridge_other} does the same for the other regressions. The largest change is for risk
+tolerance: the thesis reported a coefficient of \thesisBetaRisk, and concluded that risk tolerance does not
+respond to experienced returns; with the scale and the controls corrected it is \betaRisk{} (\seRisk).
+
+\input{tables/bridge_descriptive}
+
+Table~\ref{tab:bridge_descriptive} compares descriptive numbers. The correlation of
+Figure~\ref{fig:old_young} was \thesisCorrOldYoungPooled{} in the thesis, at
+$\lambda = \thesisLamFigures$ and on the first implicate; it is \corrOldYoungPooled{} here. By period the
+thesis reported \thesisCorrOldYoungPre{} and \thesisCorrOldYoungPost; the corrected values are
+\corrOldYoungPre{} and \corrOldYoungPost{} (Figure~\ref{fig:old_young_periods}).
+
+\subsection*{What was dropped}
+
+Several parts of the thesis are not in this version. The tests at placebo break dates and the comparison of
+$\lambda$ across subsamples rested on point estimates of $\lambda$ in short runs of waves, which this
+version shows to be unreliable; they will be replaced by an analysis of how many waves are needed to
+determine $\lambda$. The interaction with internet access and the passages on why the effect changed are
+dropped because this version does not claim that it changed. The pooled marginal effect is replaced by the
+pre-2008 marginal effect and the standardised effect. The reported correlation between experienced gains
+and losses, and their variance inflation factors, are dropped.
+
+\section{Additional Tables and Figures}\label{app:tables}
+
+\input{tables/pension_control}
+
+\input{tables/standard_errors}
+
+\input{tables/probit_scale}
+
+\input{tables/controls}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.72\textwidth]{loglik_risky_share.pdf}
+    \caption{Risky share of participants: fit by $\lambda$}
+    \label{fig:loglik_risky_share}
+    \figurenote{Least-squares regression of the risky share on stock-market participants,
+    \firstWave--\lastWave. Log-likelihood at each $\lambda$, as the mean over the five implicates,
+    measured from its highest value. The horizontal line is \lamCutoff{} log points below the best.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.72\textwidth]{loglik_risk_tolerance.pdf}
+    \caption{Risk tolerance: log-likelihood by $\lambda$}
+    \label{fig:loglik_risk_tolerance}
+    \figurenote{Ordered probit for risk tolerance, \firstWave--\lastWave. Log-likelihood at each $\lambda$,
+    as the mean over the five implicates, measured from its highest value. The horizontal line is
+    \lamCutoff{} log points below the best.}
+\end{figure}

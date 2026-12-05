@@ -1,0 +1,117 @@
+\section{Data}\label{sec:data}
+
+I use two sources: the household microdata of the Survey of Consumer Finances and the long-run return series
+of Robert Shiller.
+
+\subsection{The Survey of Consumer Finances}
+
+The SCF is a cross-sectional survey of household balance sheets, income and demographics that the Federal
+Reserve has run every three years in its present form since \firstWave. I use the \nWavesWord{} waves from
+\firstWave{} to \lastWave: \nPreWavesWord{} before the crisis of \crisisYear{} (\firstWave--\lastPreWave)
+and \nPostWavesWord{} after it (\postStart--\lastWave). No wave was collected in \crisisYear{} or the year
+after, so the split leaves no wave on both sides. \citet{MalmendierNagel2011} use the waves from
+\mnFirstYear{} to \mnLastYear, including the precursor surveys before 1983; I start in \firstWave{} because
+multiple imputation and consistent variable definitions begin with that wave. The waves of 2022 and 2025
+are not used anywhere in this paper. They are held back for an out-of-sample test of the specification
+chosen here, and I have not looked at their stock-ownership variables.
+
+The survey combines an area-probability sample with a list sample that oversamples wealthy households, so
+every estimate uses the survey weights. I scale the weights once, on the pooled sample, to average one, and
+use the same weights in every subsample. The Federal Reserve imputes missing answers five times, which gives
+five complete datasets (``implicates''). Every estimate in this paper is computed on each implicate and
+combined with the rules of \citet{Rubin1987}; nothing rests on the first implicate alone.
+
+Following \citet{MalmendierNagel2011}, the sample is households whose head is between \ageMin{} and
+\ageMax{} years old and whose liquid assets are positive. That leaves \nPooled{} households, \nPre{} before
+\crisisYear{} and \nPost{} after.
+
+\emph{Stock market participation} equals one if the household holds any equity: directly held stocks, stock
+mutual funds, or equity inside retirement accounts. For retirement accounts I use the Federal Reserve's own
+measure of the equity held in them. I also split participation into \emph{taxable} participation (directly
+held stocks and stock mutual funds) and \emph{retirement} participation (equity inside retirement
+accounts). The \emph{risky share} is equity divided by financial assets. \emph{Risk tolerance} is the
+answer to the SCF question on the financial risk the household is willing to take, coded from 1 (no
+financial risk) to 4 (substantial risk).
+
+Dollar amounts are taken from the Federal Reserve's summary extract, which expresses every wave in the same
+constant dollars, and are not deflated again. Income and liquid assets are winsorised at the 1st and 99th
+weighted percentiles within each wave before logs are taken. Education is measured by the survey's category
+variable (no high-school diploma, high-school diploma, some college, college degree).
+
+\subsection{Returns}
+
+Annual real returns on the S\&P~500, dividends included, come from Shiller's dataset, which starts in 1871.
+The return history of a household head runs from the year of birth to the end of the calendar year before
+the survey. This follows the description in \citet{MalmendierNagel2011}, who use returns up to the end of
+the year preceding the survey year. I cannot check the convention against their code; Section~\ref{sec:limits}
+and Appendix~\ref{app:changes} report what happens under a different one.
+
+\subsection{Summary Statistics}
+
+\input{tables/summary}
+
+Table~\ref{tab:summary} describes the sample. Each statistic is computed on each implicate and averaged
+over the five. The average household head is \meanAge{} years old. Mean liquid assets are \$\meanLiquid{}
+and the median is \$\medianLiquid; mean income is \$\meanIncome{} and the median \$\medianIncome.
+
+On average \rateParticipationPct{} per cent of households hold stocks, against \mnParticipationPct{} per
+cent in the \mnFirstYear--\mnLastYear{} sample of \citet{MalmendierNagel2011}. Participation rose from
+\rateFirstWaveParticipationPct{} per cent in \firstWave{} to a peak of \ratePeakParticipationPct{} per cent
+in \peakWaveParticipation, and was \rateFirstPostWaveParticipationPct{} per cent in \postStart{} and
+\rateLastWaveParticipationPct{} per cent in \lastWave. The two account types moved differently. Taxable
+participation peaked at \ratePeakTaxablePct{} per cent in \peakWaveTaxable{} and was
+\rateLastWaveTaxablePct{} per cent in \lastWave, below its level of \rateFirstWaveTaxablePct{} per cent in
+\firstWave. Retirement participation doubled, from \rateFirstWaveRetirementPct{} per cent in \firstWave{} to
+\ratePeakRetirementPct{} per cent in \peakWaveRetirement, and was \rateLastWaveRetirementPct{} per cent in
+\lastWave.
+
+Among participants the mean risky share is \shareMean, with 10th and 90th percentiles of \sharePTen{} and
+\sharePNinety. \citet{MalmendierNagel2011} report \mnSharePTen{} and \mnSharePNinety{} for the share of
+liquid assets held in stocks, a narrower denominator than mine. Mean risk tolerance is \meanRiskTolerance,
+against \mnMeanRiskTolerance{} in their sample.
+
+The experienced return at $\lambda = \lamFigures$, the value the pooled sample chooses in
+Section~\ref{sec:results}, has a mean of \experienceMeanPct{} per cent and 10th and 90th percentiles of
+\experiencePTenPct{} and \experiencePNinetyPct{} per cent. In \citet{MalmendierNagel2011} the same
+percentiles, at $\lambda = \mnLamSummary$, are \mnExperiencePTenPct{} and \mnExperiencePNinetyPct{} per
+cent. Experienced returns differ less between households in my sample than in theirs. This matters for
+everything that follows: the experience effect is identified from differences in experienced returns
+between households of different ages in the same wave, and Section~\ref{sec:strength} shows that these
+differences shrink further after \crisisYear.
+
+\subsection{A First Look}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.72\textwidth]{old_young.pdf}
+    \caption{Old and young households: experienced returns and participation}
+    \label{fig:old_young}
+    \figurenote{One point per SCF wave, \firstWave--\lastWave. Horizontal axis: mean experienced return
+    ($\lambda = \lamFigures$) of households whose head is older than \oldAbove{} minus that of households
+    whose head is \youngUpTo{} or younger. Vertical axis: the same difference in stock-market participation
+    rates. SCF weights; mean of the five implicates. The correlation over the \corrOldYoungWavesPooled{}
+    waves is \corrOldYoungPooled.}
+\end{figure}
+
+Figure~\ref{fig:old_young} is in the spirit of Figure~I of \citet{MalmendierNagel2011}, who plot the
+difference in log participation rates between old and young households against the difference between the
+average stock return of the previous fifty and of the previous twenty years. I plot, for each wave, the
+difference in participation rates between households with a head older than \oldAbove{} and households with
+a head of \youngUpTo{} or younger against the difference in their mean experienced returns. In waves in
+which the old have lived through better returns than the young, the old are also more likely, relative to
+the young, to hold stocks. The correlation is \corrOldYoungPooled. It rests on
+\corrOldYoungWavesPooled{} points and has no controls, so it is an illustration and not evidence: the
+estimates of Section~\ref{sec:results} are what the argument rests on.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.72\textwidth]{experience_by_wave.pdf}
+    \caption{Mean experienced return by wave}
+    \label{fig:experience_by_wave}
+    \figurenote{Mean experienced real stock return ($\lambda = \lamFigures$) of the households in each SCF
+    wave. SCF weights; mean of the five implicates.}
+\end{figure}
+
+Figure~\ref{fig:experience_by_wave} shows the mean experienced return in each wave. It moves with the
+market: it is highest in the waves around the turn of the century, after the long rise of the 1990s, and
+drops between \lastPreWave{} and \postStart.

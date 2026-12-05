@@ -1,0 +1,132 @@
+\section{Empirical Strategy}\label{sec:strategy}
+
+\subsection{The Experienced Return}
+
+Following \citet{MalmendierNagel2011}, the experienced return of household~$i$ surveyed in year~$t$ is a
+weighted average of the real stock returns since the birth of the household head:
+\begin{equation}\label{eq:experience}
+    A_{it}(\lambda) = \sum_{k=1}^{\text{age}_{it}-1} w_{it}(k, \lambda)\, R_{t-k},
+    \qquad
+    w_{it}(k, \lambda) = \frac{(\text{age}_{it} - k)^{\lambda}}{\sum_{j=1}^{\text{age}_{it}-1} (\text{age}_{it} - j)^{\lambda}},
+\end{equation}
+where $R_{t-k}$ is the real return $k$ years before the survey. The parameter~$\lambda$ sets the shape of
+the weights. With $\lambda = 0$ every year of life counts equally; with $\lambda > 0$ recent years count for
+more; with $\lambda < 0$ early years count for more. With $\lambda = 1$ the weights fall linearly from the
+most recent year to zero at birth. \citet{MalmendierNagel2011} estimate $\lambda$ between \mnLamLowest{}
+and \mnLamHighest{} across their outcomes and specifications, and \mnLamParticipation{} (standard error
+\mnSeLamParticipation) for participation.
+
+The size of the coefficient on $A_{it}(\lambda)$ depends on $\lambda$. How much experienced returns differ
+between households changes with $\lambda$, so the same difference in behaviour corresponds to a different
+coefficient at each $\lambda$. \emph{Coefficients estimated
+at different values of $\lambda$ are in different units.} I compare coefficients across periods or outcomes
+only at one common $\lambda$, or through the standardised effect defined below.
+
+\subsection{The Models}
+
+For participation I estimate the probit
+\begin{equation}\label{eq:probit}
+    P(y_{it} = 1 \mid \mathbf{x}_{it}, A_{it}(\lambda)) = \Phi\!\left(\beta\, A_{it}(\lambda) + \boldsymbol{\gamma}'\mathbf{x}_{it} + \eta_t\right),
+\end{equation}
+where $\eta_t$ is a full set of year effects. The year effects absorb everything that is common to all
+households in a wave: the level of the market, aggregate sentiment, changes in the cost of holding stocks.
+The coefficient $\beta$ is therefore identified from differences in experienced returns between households
+of different ages in the same wave, and, because the controls include a dummy for every year of age, from
+the way those differences change from wave to wave. Experienced returns are not collinear with age and year
+effects because the return history of a given age differs from wave to wave; this is how the approach
+avoids the age-period-cohort problem \citep{HeckmanRobb1985, AmeriksZeldes2004}. It also shows what the
+approach needs: enough waves for the differences between ages to vary.
+
+The controls $\mathbf{x}_{it}$ are a dummy for every year of age; log income and its square; log liquid
+assets and its square, each interacted with the year effects; three education dummies; dummies for a white
+non-Hispanic head, a married head, retirement and self-employment; the number of children and its square;
+a dummy for coverage by a defined-benefit pension; and a dummy for whether the head or the spouse is in an
+account-type employer plan on the current job or is eligible for one. The last control deserves a remark.
+Access to an employer plan makes holding equity much easier and has spread over the sample period, so it
+should be controlled for; but \emph{holding} such a plan is in part the outcome itself. I therefore control
+for eligibility and not for holding, and Section~\ref{sec:robust} shows the estimates under the alternatives.
+
+Risk tolerance is modelled by an ordered probit with the same right-hand side. The risky share of
+participants is modelled by least squares and the risky share of all households, zeros included, by a
+fractional probit.
+
+\subsection{Choosing $\lambda$ and Saying How Well It Is Known}
+
+For each outcome and sample, I compute $A_{it}(\lambda)$ on a grid of \lamPoints{} values of $\lambda$ from
+\lamMin{} to \lamMax{} in steps of \lamStep, estimate the model at each grid point on each of the five
+implicates, and choose the $\lambda$ with the highest log-likelihood summed over the implicates.
+\citet{MalmendierNagel2011} maximise the likelihood over $\beta$ and $\lambda$ jointly, starting from a grid
+search; where the likelihood has a single peak, the two procedures differ by at most half a grid step in
+$\lambda$. The grid
+includes negative values so that an optimum at zero cannot be an artefact of the grid's edge.
+
+A point estimate of $\lambda$ says nothing about how well the data determine it. I carry that uncertainty
+into the results in three ways.
+
+\emph{The set of $\lambda$ the data allow.} For each outcome and sample I report every grid point whose
+log-likelihood, taken as the mean over the five implicates, is within \lamCutoff{} of the best. This is the
+set a likelihood-ratio test of one parameter would not reject at the 5 per cent level. With survey weights
+and imputed data it is a rough guide and not an exact confidence set.
+
+\emph{Comparisons at a common $\lambda$.} Whenever two periods are compared, I report them at each period's
+own $\lambda$ and at one $\lambda$ for both.
+
+\emph{A bootstrap that repeats the search.} I draw households with replacement within each wave, keeping
+the five implicates of a household together, \bootDraws{} times. In every draw the whole grid search is
+repeated and the coefficient is recorded at the $\lambda$ that the draw chooses. The percentile interval of
+these coefficients treats $\lambda$ as estimated. For comparison I also record the coefficient of each draw
+at the $\lambda$ the full sample chose; the interval of those treats $\lambda$ as known.
+
+Where $\lambda$ is well determined the two bootstrap intervals agree and the conventional standard error
+is adequate. Where it is not, the conventional standard error understates the uncertainty, sometimes by a
+large factor. For every post-2008 estimate I therefore show the interval with $\lambda$ searched next to
+the standard error.
+
+\subsection{Standard Errors and Tests}
+
+The standard errors in the main tables use the 999 replicate weights that the Federal Reserve
+publishes for the SCF, which reflect its sample design: the model is re-estimated with each set of
+replicate weights on the first implicate, and the variance across the replicates is added to the variance
+across the five implicates. Table~\ref{tab:standard_errors} in the appendix sets them against
+heteroskedasticity-robust standard errors and against standard errors clustered by survey wave and
+five-year birth cohort. All three hold $\lambda$ fixed. Joint tests of several coefficients use the $D_1$
+statistic of \citet{LiRaghunathanRubin1991} for multiply imputed data, with robust variances.
+
+\subsection{The Standardised Effect}
+
+To compare the strength of the experience effect across periods whose $\lambda$ differ, I use a measure in
+units that do not depend on $\lambda$: the average marginal effect of the experienced return on the
+probability of participation, multiplied by the gap between the 90th and the 10th percentile of the
+experienced return in that subsample. It is the difference in participation, in percentage points, between
+a household with high and a household with low experienced returns. Because the percentiles are taken
+across all waves of a subsample, part of the gap is a difference between waves, which the year effects
+absorb; I therefore also report a version that measures the experienced return from its mean in the wave.
+
+\subsection{Extensions}
+
+\emph{Before and after \crisisYear.} I estimate equation~\eqref{eq:probit} separately on the waves before
+and after \crisisYear, each with its own $\lambda$, and compare the two coefficients. Separate samples let
+every coefficient differ between the periods. To see which differences matter, I also estimate one probit
+on all waves with a coefficient on the experienced return for each period and common coefficients on the
+controls, under three assumptions about age: one set of age dummies for both periods, one set plus a linear
+tilt in age after \crisisYear, and a separate set for each period.
+
+\emph{Gains and losses.} I split each year's return into its positive and its negative part and build an
+experienced gain $A^{+}_{it}(\lambda)$ and an experienced loss $A^{-}_{it}(\lambda)$ with the same weights,
+\begin{equation}\label{eq:asymmetric}
+    P(y_{it} = 1) = \Phi\!\left(\beta_{\text{gains}}\, A^{+}_{it}(\lambda) + \beta_{\text{losses}}\, A^{-}_{it}(\lambda) + \boldsymbol{\gamma}'\mathbf{x}_{it} + \eta_t\right).
+\end{equation}
+Since $A^{+} + A^{-} = A$, the symmetric model is the special case $\beta_{\text{gains}} =
+\beta_{\text{losses}}$, and I estimate \eqref{eq:asymmetric} at the $\lambda$ the symmetric model chooses.
+A larger coefficient on losses would mean that bad years move participation more than good years of the
+same size.
+
+\emph{Account types.} I estimate equation~\eqref{eq:probit} for taxable and for retirement participation.
+Buying stocks in a taxable account is an active decision, while equity in a retirement account can result
+from an employer's default, so the two outcomes need not respond to experience in the same way.
+
+\emph{The shape of the weights.} The power weights of equation~\eqref{eq:experience} impose a shape. I check
+it in two ways. A step function replaces $A_{it}(\lambda)$ by the simple mean return in each half, third or
+quarter of the household head's life so far, entered together; equal coefficients would mean equal weights.
+And I compare the power weights with two other one-parameter forms, exponential weights $e^{-\rho k}$ and
+hyperbolic weights $(1 + hk)^{-1}$.

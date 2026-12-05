@@ -378,3 +378,25 @@
 \newcommand{\thesisBetaShare}{\ensuremath{-}0.171}                                             % config/thesis_targets.csv [risky_share, pooled]: b
 \newcommand{\thesisMeanIncome}{149{,}099}                                                      % config/thesis_targets.csv [mean_real_income, pooled]: b
 \newcommand{\thesisRateRetirementPct}{49.9}                                                    % config/thesis_targets.csv [mean_retirement_participation, pooled]: b
+\newcommand{\betaPreShort}{10.0}                                                               % replicate_se.csv [spec=participation_pre]: b, se_rep
+\newcommand{\sePreShort}{2.3}                                                                  % replicate_se.csv [spec=participation_pre]: b, se_rep
+\newcommand{\bootLoPostShort}{\ensuremath{-}24.6}                                              % bootstrap.csv [sample=post, stat=beta_chosen_p2.5]: value
+\newcommand{\bootHiPostShort}{19.8}                                                            % bootstrap.csv [sample=post, stat=beta_chosen_p97.5]: value
+\newcommand{\nPreWaves}{7}                                                                     % config/config.do: waves, post_start
+\newcommand{\nPostWaves}{4}                                                                    % config/config.do: waves, post_start
+\newcommand{\nWavesWord}{eleven}                                                               % the same count in words
+\newcommand{\nPreWavesWord}{seven}                                                             % the same count in words
+\newcommand{\nPostWavesWord}{four}                                                             % the same count in words
+\newcommand{\lamCutoff}{1.92}                                                                  % code/03_output/lookup.py: CUTOFF (half the 95 per cent point of chi-squared with one degree of freedom)
+\newcommand{\spreadCommonPtsPre}{3.2}                                                          % strength.csv [panel=standardised, model=split, item=common, stat=spread_pre]: est
+\newcommand{\spreadCommonPtsPost}{1.2}                                                         % strength.csv [panel=standardised, model=split, item=common, stat=spread_post]: est
+\newcommand{\effectCommonPtsPre}{8.7}                                                          % strength.csv [panel=standardised, model=split, item=common, stat=delta_pre]: est, se_rep
+\newcommand{\seEffectCommonPtsPre}{2.0}                                                        % strength.csv [panel=standardised, model=split, item=common, stat=delta_pre]: est, se_rep
+\newcommand{\betaPreThesisTiming}{9.467}                                                       % bridge_table.csv [profile=reteq, outcome=participation, sample=pre, rule=sum5]: b, se, lambda
+\newcommand{\sePreThesisTiming}{2.191}                                                         % bridge_table.csv [profile=reteq, outcome=participation, sample=pre, rule=sum5]: b, se, lambda
+\newcommand{\lamPreThesisTiming}{1.3}                                                          % bridge_table.csv [profile=reteq, outcome=participation, sample=pre, rule=sum5]: b, se, lambda
+\newcommand{\lamPostThesisTiming}{2.6}                                                         % bridge_table.csv [profile=reteq, outcome=participation, sample=post, rule=sum5]: lambda
+\newcommand{\betaPreCalendarTiming}{9.172}                                                     % bridge_table.csv [profile=timing, outcome=participation, sample=pre, rule=sum5]: b, se, lambda
+\newcommand{\sePreCalendarTiming}{2.671}                                                       % bridge_table.csv [profile=timing, outcome=participation, sample=pre, rule=sum5]: b, se, lambda
+\newcommand{\lamPreCalendarTiming}{1.1}                                                        % bridge_table.csv [profile=timing, outcome=participation, sample=pre, rule=sum5]: b, se, lambda
+\newcommand{\lamPostCalendarTiming}{2.5}                                                       % bridge_table.csv [profile=timing, outcome=participation, sample=post, rule=sum5]: lambda

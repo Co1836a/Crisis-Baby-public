@@ -1,0 +1,61 @@
+\section{Introduction}\label{sec:intro}
+
+Do people who have lived through bad stock markets stay away from stocks? \citet{MalmendierNagel2011} showed
+that they do. In the Survey of Consumer Finances (SCF) from \mnFirstYear{} to \mnLastYear, households whose
+lifetimes contained higher real stock returns were more likely to own stocks, held a larger share of their
+liquid assets in them and reported a greater willingness to take financial risk. Their measure of experience
+is a weighted average of the returns a household head has lived through, in which a single parameter,
+$\lambda$, decides how fast the weight on a year falls as it recedes into the past. They estimated $\lambda$
+at about \mnLamParticipationShort{} for participation: recent years count for more, but returns from decades
+ago still matter.
+
+Their sample ends in \mnLastYear. In \crisisYear{} the real return on U.S.\ stocks was \crisisReturnPct{}
+per cent, and the \nPostWavesWord{} waves of the survey from \postStart{} to \lastWave{} were collected in
+its aftermath. This paper asks two questions of the \nWavesWord{} waves from \firstWave{} to \lastWave. Does the experience effect replicate on a sample
+that overlaps theirs in only \nPreWavesWord{} waves, and that uses none of their waves before \firstWave?
+And did the effect, or the way households weight their past, change after \crisisYear?
+
+The answer to the first question is yes. On the \nPreWavesWord{} waves before \crisisYear{} the probit
+coefficient on the experienced return is \betaPre{} (standard error \sePre) at $\lambda = \lamPre$, and the
+values of $\lambda$ the data allow run from \lamSetPre. A household at the 90th percentile of experienced
+returns is \effectPtsPre{} percentage points more likely to hold stocks than one at the 10th, against
+\mnEffectParticipationPts{} points in \citet{MalmendierNagel2011}. On all \nWavesWord{} waves the coefficient
+is \betaPooled{} (\sePooled) at $\lambda = \lamPooled$. Self-reported risk tolerance moves with experienced
+returns as well. A step function that puts no structure on the weights confirms that recent returns count
+for more than early ones, and the power weights of \citeauthor{MalmendierNagel2011} fit better than
+exponential or hyperbolic ones.
+
+The answer to the second question is that the \nPostWavesWord{} waves after \crisisYear{} cannot say. The
+likelihood of the post-crisis sample is nearly flat in $\lambda$: three separate ranges of $\lambda$, one of
+them negative, fit about equally well. Because the size of the coefficient depends on $\lambda$, an
+uncertain $\lambda$ makes the coefficient uncertain too. At the best-fitting $\lambda$ the post-2008
+coefficient is \betaPost{} with a conventional standard error of \sePost, which looks like a clear effect;
+when the search for $\lambda$ is repeated in every bootstrap draw, the 95 per cent interval runs from
+\bootLoPost{} to \bootHiPost. I therefore report every post-2008 estimate with the interval that treats
+$\lambda$ as estimated, and I do not claim that the response to experience weakened, that it stayed the
+same, or that memory changed its shape.
+
+Two further results qualify what can be said. First, one specification does show a significant fall in the
+coefficient after \crisisYear: a single probit on all waves in which the two periods share one set of age
+effects. When the age effects may differ between the periods, the estimated fall is much smaller and far from
+significant. The data cannot separate a weaker experience effect from a change in the age profile of
+stockholding. Second, a measure that can be compared across values of $\lambda$, the difference in
+participation between households at the 90th and the 10th percentile of experienced returns, is
+\effectPtsPre{} points before \crisisYear{} and \effectPtsPost{} after. It is smaller after \crisisYear{} in
+\bootEffectSmallerPct{} per cent of bootstrap draws, although the 95 per cent interval for the change,
+\bootEffectChangeLoPts{} to \bootEffectChangeHiPts{} points, includes zero. Most of that fall comes from the
+experienced returns themselves and not from the response to them: after \crisisYear{} the young and the old
+have lived through more similar returns, so there is less difference in experience for any coefficient to
+act on.
+
+The paper also tests two refinements of the experience hypothesis. Splitting experienced returns into
+gains and losses gives no evidence that losses weigh more than gains, but the estimate is too imprecise to
+rule out a moderate asymmetry in either direction. Splitting stock ownership into taxable and retirement
+accounts shows an experience effect in both before \crisisYear; after \crisisYear{} neither outcome
+identifies $\lambda$, and I report no coefficient.
+
+Section~\ref{sec:lit} places the paper in the literature. Section~\ref{sec:data} describes the data and
+Section~\ref{sec:strategy} the estimation, including the three ways in which the uncertainty about
+$\lambda$ is carried into the results. Section~\ref{sec:results} reports the results,
+Section~\ref{sec:discussion} discusses what they do and do not show, and Section~\ref{sec:conclusion}
+concludes.

@@ -21,7 +21,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from lookup import (CFG, D, L, boot, chosen, draw_groups, form_gaps, implicate_optima,  # noqa: E402
+import pandas as pd  # noqa: E402
+
+from lookup import (CFG, CUTOFF, D, L, boot, chosen, draw_groups, form_gaps, implicate_optima,  # noqa: E402
                     lambda_set, rep, segment_ratios, strength, summary, tests, thesis, tstat, wave_rates)
 
 OUT = ROOT / "paper" / "numbers.tex"
@@ -288,16 +290,59 @@ add("thesisMeanIncome", ",.0f", thesis("mean_real_income", "pooled"))
 add("thesisRateRetirementPct", ".1f", D(thesis("mean_retirement_participation", "pooled").source(),
                                         lambda: 100 * thesis("mean_retirement_participation", "pooled").values()[0]))
 
+# ---- added for the text of version 1 (step A3) ------------------------------------------------------------
+# the abstract quotes one decimal
+pair("PreShort", rep("participation_pre", ["b", "se_rep"]), ".1f")
+for name, look in zip(("bootLoPostShort", "bootHiPostShort"), boot("post", "beta_chosen_p2.5", "beta_chosen_p97.5")):
+    add(name, ".1f", look)
+add("nPreWaves", "d", D("config/config.do: waves, post_start",
+                        lambda: sum(w < CFG["post_start"] for w in CFG["waves"])))
+add("nPostWaves", "d", D("config/config.do: waves, post_start",
+                         lambda: sum(w >= CFG["post_start"] for w in CFG["waves"])))
+WORDS = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
+         "seventeen eighteen nineteen twenty").split()
+for name in ("nWaves", "nPreWaves", "nPostWaves"):          # the same counts as words, for running text
+    count = next(text for macro, text, _ in MACROS if macro == name)
+    add(name + "Word", "s", D("the same count in words", lambda c=count: WORDS[int(c)]))
+add("lamCutoff", ".2f", D("code/03_output/lookup.py: CUTOFF (half the 95 per cent point of chi-squared with one "
+                          "degree of freedom)", lambda: CUTOFF))
+# the 10th-to-90th percentile gap of the experienced return at the pooled lambda, in both periods
+for tag, s in SAMPLES[1:]:
+    add("spreadCommonPts" + tag, ".1f", strength("common", f"spread_{s}", scale=100))
+est("effectCommonPtsPre", strength("common", "delta_pre", ["est", "se_rep"], scale=100), ".1f")
+# return timing: the bridge step before the change of timing (thesis timing) and the step after it (calendar
+# timing), each sample at the lambda its five implicates choose; thesis controls and model standard errors
+for tag, profile in (("ThesisTiming", "reteq"), ("CalendarTiming", "timing")):
+    look = L("bridge_table.csv", ["b", "se", "lambda"], profile=profile, outcome="participation", sample="pre",
+             rule="sum5")
+    pair("Pre" + tag, look)
+    add("lamPre" + tag, ".1f", look, 2)
+    add("lamPost" + tag, ".1f", L("bridge_table.csv", "lambda", profile=profile, outcome="participation",
+                                  sample="post", rule="sum5"))
+
+# ---- numbers quoted from other papers (config/literature.csv), each with the place it was checked against ----
+LITERATURE = []
+for _, r in pd.read_csv(ROOT / "config" / "literature.csv").iterrows():
+    if not r.macro.isalpha() or any(r.macro == m[0] for m in MACROS + LITERATURE):
+        raise ValueError(f"literature.csv: macro name {r.macro}")
+    LITERATURE.append((r.macro, tex_number(float(r.value) * float(r.scale), r.format), f"{r.source}; {r.checked}"))
+
+
+def write_file(out, macros, head):
+    width = max(len(name) + len(text) for name, text, _ in macros) + 16
+    lines = head + [f"\\newcommand{{\\{name}}}{{{text}}}".ljust(width) + f"% {source}" for name, text, source in macros]
+    out.parent.mkdir(exist_ok=True)
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    print(f"{out.relative_to(ROOT)}: {len(macros)} macros")
+
 
 def write():
-    lines = ["% Written by code/03_output/paper_numbers.py from output/tables and config/config.do. Do not edit by hand.",
-             "% Each macro is one number of the text; the comment names its source."]
-    width = max(len(name) + len(text) for name, text, _ in MACROS) + 16
-    for name, text, source in MACROS:
-        lines.append(f"\\newcommand{{\\{name}}}{{{text}}}".ljust(width) + f"% {source}")
-    OUT.parent.mkdir(exist_ok=True)
-    OUT.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
-    print(f"{OUT.relative_to(ROOT)}: {len(MACROS)} macros")
+    write_file(OUT, MACROS,
+               ["% Written by code/03_output/paper_numbers.py from output/tables and config/config.do. Do not edit by hand.",
+                "% Each macro is one number of the text; the comment names its source."])
+    write_file(OUT.with_name("numbers_literature.tex"), LITERATURE,
+               ["% Written by code/03_output/paper_numbers.py from config/literature.csv. Do not edit by hand.",
+                "% Numbers quoted from other papers; the comment names the table and what it was checked against."])
 
 
 if __name__ == "__main__":

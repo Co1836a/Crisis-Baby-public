@@ -28,6 +28,29 @@ the corrected data, participation by wave, the series and correlations behind Fi
 real return of 2008. With it every row of the map has its source; the literature numbers are checked
 against the published sources in step A3.
 
+## The literature numbers after step A3 (decision 116)
+
+The rows marked "citation" below were checked on 6 December 2026. The numbers that stay are in
+`config/literature.csv` and reach the text as macros of `paper/numbers_literature.tex`.
+
+| Thesis lines | Number | Outcome |
+| --- | --- | --- |
+| 62, 79, 249, 883, 934 | Malmendier and Nagel: lambda of about 1.3 | kept: 1.325 (0.209), Table III, column (ii) |
+| 75, 96, 925 | their sample, 1960 to 2007 | kept |
+| 96, 208 | their lambda "about 1.2 to 1.7" and "1.1 to 1.7" | corrected: 1.166 to 1.924 over Tables II to IV (1.2 to 1.9) |
+| 262 | their risk-tolerance lambda "1.4 to 1.7" | corrected: 1.433 and 1.834 (Table II); the text quotes column (ii), 6.692 (1.180) at 1.433 |
+| 132 | 34.2 per cent; 0.071 and 0.900; 1.826 | kept (Table I); the share is of liquid assets, which the text now says |
+| 134 | 6.2 to 11.9 per cent | kept, as the 10th and 90th percentiles at lambda 1.5 (the thesis called it the interquartile range) |
+| 171, 179 | "replicates Figure I" | reworded: their Figure I plots log participation against the 50-year minus the 20-year average return |
+| 92 | 75 per cent without stocks in 1983 (Haliassos and Bertaut) | 75 per cent kept from the abstract; the year dropped; article not read |
+| 92 | 50 per cent more likely (Guiso and others) | number removed; not checked against the article |
+| 98 | 0.8 per cent (Malmendier and Shen) | number removed; not checked against the article |
+| 100 | 0.6 percentage point (Giglio and others) | number removed; the NBER summary of the working paper gives about 0.7 |
+| 907 | loss-aversion parameter 2.25 | passage dropped (plan Step 1.8) |
+
+The Malmendier and Nagel numbers were read from the authors' final manuscript of the published article, as
+extracted text; a comparison with the typeset tables in the journal is still to do (H. Chen).
+
 ## Tables
 
 | Thesis table | Title (short) | Lines | Version 1 | Source |
