@@ -75,6 +75,13 @@ global segment_specs "2 3 4"
 
 global base_seed    20261121
 
+* Descriptive exhibits (code/02_analysis/21_summary.do: thesis Table 1 and the series behind Figures 1, 2, 7).
+* "Old" heads are older than old_above and "young" heads are young_upto or younger, as in Figure I of
+* Malmendier and Nagel. crisis_year: the calendar year whose real stock return the introduction quotes.
+global old_above    60
+global young_upto   40
+global crisis_year  2008
+
 * Step 1.4. Replicate weights: the Fed's 999 bootstrap replicate weights (data/raw/scf/replicate_weights/), used
 * on implicate 1 (code/lib/replicate.py). rep_check: how many of the replicate fits of each spec Stata redoes, as
 * its check of the Python loop (17_replicate_se.do).
