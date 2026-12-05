@@ -5,14 +5,14 @@ since the 2000s, and why? Survey of Consumer Finances, 1989-2025. The project st
 from an undergraduate thesis (May 2026) that replicated and extended Malmendier and
 Nagel (2011), and rebuilds it into a paper and a replication package.
 
-Status: Phase 1 under way (23 November 2026); Steps 1.1 to 1.7 done (`docs/phase1_results.md`), and Steps 2.1 and 2.2 of Phase 2 run ahead of Gate 1 for the mentor meeting of 23 November (`docs/phase2_results.md`). Phase 0 is closed and Gate 0 is met. The five fixes found in
+Status (5 December 2026): writing-sample version 1 under way (decision 112 in `docs/decision_log.md`): the map from the thesis to its replacement is done (`docs/exhibit_map.md`), and `code/03_output` writes the paper's numbers, tables and figures into `paper/`; the summary statistics (`21_summary`) still wait for their Stata run. Steps 1.1 to 1.7 of Phase 1 are done (`docs/phase1_results.md`), and Steps 2.1 and 2.2 of Phase 2 were run ahead of Gate 1 (`docs/phase2_results.md`). Phase 0 is closed and Gate 0 is met. The five fixes found in
 the audit and the switch to the 2025-dollar extracts are in place, one commit each; `docs/bridge_table.md` shows
 what each one does to the thesis numbers. `config/config.do` now holds the corrected settings; the thesis
 settings are `profile_thesis`, rebuilt and checked against thesis Tables 2 and 3 at the end of every run.
 The 2022 and 2025 waves are built from a whitelist only and the rest is sealed until Phase 4.
 The main specification controls for eligibility for an employer plan (`pension_control` in `config/config.do`);
 the thesis control is a robustness row. Main standard errors use the Fed's replicate weights (Step 1.4).
-Next: plan Steps 1.8 and 1.9, then Step 2.3.
+Next: the text of version 1 (plan Step 1.8), then the coding sample; the identification work of decision 111 after both.
 
 ## How to run
 
@@ -46,6 +46,13 @@ lambda pair of each two-period model), `python code/02_analysis/19_age_profiles.
 can be stopped and started again), `python code/02_analysis/20_strength.py grid`, then `run_stata_phase2.bat`
 (`do run_all.do only 19_age_profiles 20_strength`, a few minutes; `run_stata_tables.bat` runs them too) and the
 `python`, `compare` and `table` modes of the two scripts.
+Summary statistics (thesis Table 1 and the series behind Figures 1, 2 and 7): `run_stata_summary.bat`
+(`do run_all.do only 21_summary`, under a minute; `run_stata_tables.bat` runs it too), then
+`python code/02_analysis/21_summary.py python | compare | table`.
+The paper's inputs, once every table above is there: `python code/03_output/paper_numbers.py` (every number of the
+text as a LaTeX macro, `paper/numbers.tex`), `python code/03_output/paper_tables.py` (`paper/tables/*.tex`) and
+`python code/03_output/paper_figures.py` (`paper/figures/*.pdf`). They estimate nothing: each value is looked up
+in `output/tables`. `python code/03_output/exhibit_map.py check` rewrites `docs/exhibit_map.md`.
 Stata builds the data and the main tables; Python (`code/00_audit`, later `code/02_analysis`) does the
 grid searches, bootstraps and simulations and reads the same `config/config.do`.
 
@@ -56,15 +63,15 @@ grid searches, bootstraps and simulations and reads the same `config/config.do`.
 | `config/` | `config.do`: every parameter (lambda grid, sample years, seeds, draws, switches, profiles, `holdout_open`). `thesis_targets.csv`: the thesis numbers that the first bridge row must match | yes |
 | `code/00_audit/` | Checks on the thesis numbers (Python, no Stata needed) | yes |
 | `code/01_build/` | Clean the SCF, build experienced returns and exposure measures | yes |
-| `code/02_analysis/` | Estimation, tests, bootstrap, simulation. `0x`: Gate 0 and the bridge; `10`: grid searches; `11`-`13`: plan Steps 1.1 to 1.3; `14`: Step 1.5 (pension control); `15`: Step 1.6 (risky share, risk tolerance); `16`: Step 1.7 (probit scale); `17`, `18`: Step 1.4 (replicate-weight standard errors, bootstrap); `19`: Step 2.1 (age profiles); `20`: Step 2.2 (strength at a fixed lambda); each as a Stata script and its Python twin | yes |
-| `code/03_output/` | Tables, figures, numbers quoted in the text | yes |
+| `code/02_analysis/` | Estimation, tests, bootstrap, simulation. `0x`: Gate 0 and the bridge; `10`: grid searches; `11`-`13`: plan Steps 1.1 to 1.3; `14`: Step 1.5 (pension control); `15`: Step 1.6 (risky share, risk tolerance); `16`: Step 1.7 (probit scale); `17`, `18`: Step 1.4 (replicate-weight standard errors, bootstrap); `19`: Step 2.1 (age profiles); `20`: Step 2.2 (strength at a fixed lambda); `21`: summary statistics and the series behind the descriptive figures; each as a Stata script and its Python twin | yes |
+| `code/03_output/` | Formats what `output/tables` holds, and estimates nothing: `paper_numbers.py`, `paper_tables.py`, `paper_figures.py`, the look-ups they share (`lookup.py`) and the map from the thesis to its replacement (`exhibit_map.py`) | yes |
 | `code/lib/` | Reusable functions, Stata (`rubin.do`, `lambda.do`, `profiles.do`, `holdout.do`, `estimate.do`) and Python (probit, other estimators in `models.py`, grid search, bootstrap, replicate weights, the two-period model in `twoperiod.py`, Rubin, config, per-implicate fits, Stata-Python comparison) | yes |
 | `tests/` | Known-truth tests: `python -m pytest tests`; the Stata seal test runs inside `run_all.do` | yes |
 | `data/raw/` | Downloads, never edited. See `data/README.md` | no |
 | `data/derived/` | Built by code only. `profiles/<name>/` holds the same build under a named profile (the thesis settings, the bridge steps) | no |
 | `data/sealed/` | 2022 and 2025 outcome and asset variables. Empty until Phase 4: built only when `holdout_open` is 1 | no |
 | `output/` | `tables/`, `figures/`, `numbers/`, `logs/`, all written by code | yes |
-| `paper/` | Paper source; reads `output/` | yes |
+| `paper/` | Paper source. `numbers.tex`, `tables/` and `figures/` are written by `code/03_output` and never edited by hand; `Initial Latex/` is the thesis source as submitted | yes |
 | `docs/` | Plan, thesis, audit, decision log, holdout disclosure log | yes |
 | `archive/thesis_2026-05/` | The thesis code, logs and data exactly as they were. Read-only | code and logs only |
 
@@ -82,7 +89,7 @@ The heavy jobs of the plan, costed in Step 0.3 (`output/tables/computing_budget.
 `docs/phase0_checks.md`): about 28 core-hours in all, 14 hours on two cores. A Stata SE probit takes 1.4 s;
 the Python probit 0.13 s cold and 0.06 to 0.085 s warm, so every loop of fits runs in Python.
 
-Python 3.10; packages and versions in `requirements.txt` (numpy, pandas, scipy; pytest and statsmodels for the tests).
+Python 3.10; packages and versions in `requirements.txt` (numpy, pandas, scipy; pytest and statsmodels for the tests; matplotlib for the figures).
 
 ## Data and software
 
