@@ -11,8 +11,8 @@ lambda. Macros ending in Pct or Pts are multiplied by 100 (per cent, percentage 
 sign or the word. A minus sign is set in math mode, so the macros work in text and in formulas. Standard
 errors are the replicate-weight ones unless the name says Model or Cluster.
 
-The macros from summary.csv (thesis Table 1, the figures' correlations, the 2008 return) are written only
-once Stata has run code/02_analysis/21_summary.do; until then the script says so and leaves them out.
+Macros that start with thesis are numbers as the thesis printed them (config/thesis_targets.csv), for the
+appendix on what changed.
 """
 import math
 import sys
@@ -21,8 +21,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from lookup import (CFG, TABLES, D, L, boot, chosen, draw_groups, form_gaps, implicate_optima,  # noqa: E402
-                    lambda_set, rep, segment_ratios, strength, tests, tstat)
+from lookup import (CFG, D, L, boot, chosen, draw_groups, form_gaps, implicate_optima,  # noqa: E402
+                    lambda_set, rep, segment_ratios, strength, summary, tests, thesis, tstat, wave_rates)
 
 OUT = ROOT / "paper" / "numbers.tex"
 MACROS = []          # (name, text, source)
@@ -194,9 +194,6 @@ for tag, outcome in (("Taxable", "taxable"), ("Retirement", "retirement")):
         add("lam" + tag + stag, ".1f", look, 2)
     add("lamSet" + tag + "Post", "s", lambda_set(outcome, "post"))
     pair(tag + "PooledThesisLam", L("lambda_rule.csv", ["b", "se"], outcome=outcome, sample="pooled", item="thesis"))
-for tag, outcome in (("Participation", "stock"), ("Taxable", "taxable"), ("Retirement", "retirement")):
-    add("rate" + tag + "Pct", ".1f", L("bridge_table.csv", "b", scale=100, profile="vintage",
-                                       outcome=f"mean_{outcome}_participation", sample="pooled"))
 
 # ---- gains and losses (model standard errors: decision 91) ------------------------------------------------
 for tag, sample in SAMPLES:
@@ -252,39 +249,44 @@ omega = L("probit_scale.csv", ["est", "se"], table="hetprobit", sample="pooled",
 est("omegaScale", omega)
 add("sigmaRatio", ".2f", D(omega.source() + ", exponentiated", lambda: math.exp(omega.values()[0])))
 
-# ---- summary statistics, figures' correlations, the crisis return (Stata: 21_summary.do) ------------------
-if (TABLES / "summary.csv").exists():
-    def summary(table, sample, variable, stat, scale=1):
-        return L("summary.csv", "value", scale=scale, table=table, sample=str(sample), variable=variable, stat=stat)
+# ---- summary statistics, figures' correlations, the crisis return (21_summary.do) --------------------------
+add("lamFigures", ".1f", summary("lambda", "pooled", "experience", "lambda"))
+for tag, variable, fmt in (("Age", "age", ".1f"), ("Liquid", "real_liq", ",.0f"), ("Financial", "real_fin", ",.0f"),
+                           ("Income", "real_income", ",.0f"), ("RiskTolerance", "risktol", ".2f")):
+    add("mean" + tag, fmt, summary("stats", "all", variable, "mean"))
+    if variable.startswith("real"):
+        add("median" + tag, fmt, summary("stats", "all", variable, "p50"))
+for stat, word in (("mean", "Mean"), ("p10", "PTen"), ("p50", "Median"), ("p90", "PNinety")):
+    add(f"share{word}", ".3f", summary("stats", "participants", "risky_share", stat))
+    add(f"experience{word}Pct", ".1f", summary("stats", "all", "experience", stat, 100))
+for tag, variable in (("Participation", "stock_participation"), ("Taxable", "taxable_participation"),
+                      ("Retirement", "retirement_participation")):
+    add(f"rate{tag}Pct", ".1f", summary("stats", "all", variable, "mean", 100))
+    rates = wave_rates(variable)
+    add(f"peakWave{tag}", "d", rates, 0)
+    for i, name in enumerate(("Peak", "FirstWave", "FirstPostWave", "LastWave"), 1):
+        add(f"rate{name}{tag}Pct", ".1f", rates, i)
+for tag, sample in SAMPLES:
+    look = summary("corr", sample, "old_minus_young", "corr", cols=["value", "n"])
+    add("corrOldYoung" + tag, ".3f", look, 0)
+    add("corrOldYoungWaves" + tag, ".0f", look, 1)
+cfg("oldAbove", "old_above")
+cfg("youngUpTo", "young_upto")
+cfg("crisisYear", "crisis_year")
+add("crisisReturnPct", ".1f", summary("returns", CFG["crisis_year"], "real_return", "value", 100))
 
-    add("lamFigures", ".1f", summary("lambda", "pooled", "experience", "lambda"))
-    for tag, variable, fmt in (("Age", "age", ".1f"), ("Liquid", "real_liq", ",.0f"), ("Financial", "real_fin", ",.0f"),
-                               ("Income", "real_income", ",.0f"), ("RiskTolerance", "risktol", ".2f")):
-        add("mean" + tag, fmt, summary("stats", "all", variable, "mean"))
-        if variable.startswith("real"):
-            add("median" + tag, fmt, summary("stats", "all", variable, "p50"))
-    for stat, word in (("mean", "Mean"), ("p10", "PTen"), ("p50", "Median"), ("p90", "PNinety")):
-        add(f"share{word}", ".3f", summary("stats", "participants", "risky_share", stat))
-        add(f"experience{word}Pct", ".1f", summary("stats", "all", "experience", stat, 100))
-    for tag, variable in (("Participation", "stock_participation"), ("Taxable", "taxable_participation"),
-                          ("Retirement", "retirement_participation")):
-        add(f"rate{tag}AllPct", ".1f", summary("stats", "all", variable, "mean", 100))
-        rates = D(f"summary.csv [wave, {variable}, mean]: the wave with the highest rate, the rate there, and the "
-                  "rates of the first and last waves",
-                  lambda v=variable: (lambda r: [max(r, key=r.get), max(r.values()), r[CFG["waves"][0]], r[CFG["waves"][-1]]])(
-                      {w: summary("wave", w, v, "mean", 100).values()[0] for w in CFG["waves"]}))
-        add(f"peakWave{tag}", "d", rates, 0)
-        add(f"ratePeak{tag}Pct", ".1f", rates, 1)
-        add(f"rateFirstWave{tag}Pct", ".1f", rates, 2)
-        add(f"rateLastWave{tag}Pct", ".1f", rates, 3)
-    for tag, sample in SAMPLES:
-        add("corrOldYoung" + tag, ".3f", summary("corr", sample, "old_minus_young", "corr"))
-    cfg("oldAbove", "old_above")
-    cfg("youngUpTo", "young_upto")
-    cfg("crisisYear", "crisis_year")
-    add("crisisReturnPct", ".1f", summary("returns", CFG["crisis_year"], "real_return", "value", 100))
-else:
-    print("output/tables/summary.csv is not there yet (run_stata_summary.bat): its macros are left out")
+# ---- the thesis as printed (config/thesis_targets.csv), for the appendix on what changed ------------------
+for tag, sample in SAMPLES:
+    add("thesisBeta" + tag, ".3f", thesis("participation", sample))
+    add("thesisSe" + tag, ".3f", thesis("participation", sample, "se"))
+    add("thesisLam" + tag, ".1f", thesis("participation", sample, "lambda"))
+    add("thesisCorrOldYoung" + tag, ".3f", thesis("corr_old_young", sample))
+add("thesisLamFigures", ".1f", thesis("corr_old_young", "pooled", "lambda"))
+add("thesisBetaRisk", ".3f", thesis("risk_tolerance", "pooled"))
+add("thesisBetaShare", ".3f", thesis("risky_share", "pooled"))
+add("thesisMeanIncome", ",.0f", thesis("mean_real_income", "pooled"))
+add("thesisRateRetirementPct", ".1f", D(thesis("mean_retirement_participation", "pooled").source(),
+                                        lambda: 100 * thesis("mean_retirement_participation", "pooled").values()[0]))
 
 
 def write():

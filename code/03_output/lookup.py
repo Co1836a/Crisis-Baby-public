@@ -149,6 +149,31 @@ def segment_ratios(sample):
     return D("`tests_rubin.csv` [step_function]: most recent segment / earliest segment", func)
 
 
+def summary(tab, sample, variable, stat, scale=1, cols="value"):
+    """A number of the summary statistics (21_summary.do); `sample` may be a wave."""
+    return L("summary.csv", cols, scale=scale, table=tab, sample=str(sample), variable=variable, stat=stat)
+
+
+def wave_rates(variable):
+    """Per cent of households with an indicator, by wave: the wave with the highest rate, the rate there, and
+    the rates of the first wave, the first post-2008 wave and the last wave."""
+    def func():
+        r = {w: summary("wave", w, variable, "mean", 100).values()[0] for w in CFG["waves"]}
+        return [max(r, key=r.get), max(r.values()), r[CFG["waves"][0]], r[CFG["post_start"]], r[CFG["waves"][-1]]]
+    return D(f"`summary.csv` [wave, {variable}, mean]: highest, first, first post-2008 and last wave", func)
+
+
+def thesis(outcome, sample, col="b"):
+    """A number as the thesis printed it (config/thesis_targets.csv)."""
+    def func():
+        t = pd.read_csv(ROOT / "config" / "thesis_targets.csv")
+        r = t[(t.outcome == outcome) & (t["sample"] == sample)]
+        if len(r) != 1:
+            raise LookupError(f"thesis_targets.csv {outcome} {sample}: {len(r)} rows")
+        return r[col].iloc[0]
+    return D(f"`config/thesis_targets.csv` [{outcome}, {sample}]: {col}", func)
+
+
 def config(*keys):
     return D("`config/config.do`: " + ", ".join(keys), lambda: [CFG[k] for k in keys])
 

@@ -14,3 +14,6 @@ mean_stock_participation,pooled,,0.541,,Table 1
 mean_taxable_participation,pooled,,0.245,,Table 1
 mean_retirement_participation,pooled,,0.499,,Table 1
 mean_real_income,pooled,,149099,,Table 1
+corr_old_young,pooled,1.5,0.801,,Figure 1
+corr_old_young,pre,1.5,0.778,,Figure 7
+corr_old_young,post,1.5,0.682,,Figure 7

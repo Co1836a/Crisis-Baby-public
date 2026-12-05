@@ -1,0 +1,37 @@
+% Written by code/03_output/paper_tables.py from output/tables. Do not edit by hand.
+% Needs booktabs, threeparttable and adjustbox (a table wider than the text is scaled down to fit).
+\begin{table}[htbp]
+\centering
+\caption{Summary statistics}\label{tab:summary}
+\begin{adjustbox}{max width=\textwidth}
+\begin{threeparttable}
+\small
+\begin{tabular}{lccccc}
+\toprule
+ & Mean & SD & p10 & p50 & p90 \\
+\midrule
+\multicolumn{6}{l}{\textit{Panel A: All households ($N = 44{,}473$)}} \\[3pt]
+Age & 48.4 & 13.8 & 30.0 & 48.0 & 68.0 \\
+Liquid assets (\$) & 32{,}717 & 86{,}819 & 343 & 5{,}999 & 74{,}211 \\
+Financial assets (\$) & 352{,}280 & 2{,}323{,}372 & 755 & 40{,}189 & 648{,}410 \\
+Income (\$) & 121{,}542 & 144{,}716 & 25{,}564 & 83{,}251 & 233{,}239 \\
+Holds stocks & 0.542 &  &  &  &  \\
+\quad in taxable accounts & 0.244 &  &  &  &  \\
+\quad in retirement accounts & 0.458 &  &  &  &  \\
+Risk tolerance (1--4) & 1.87 & 0.83 & 1.00 & 2.00 & 3.00 \\
+Experienced return ($\lambda = 1.1$) & 0.0821 & 0.0126 & 0.0697 & 0.0792 & 0.0981 \\
+\midrule
+\multicolumn{6}{l}{\textit{Panel B: Stock-market participants ($N = 28{,}216$)}} \\[3pt]
+Liquid assets (\$) & 50{,}012 & 109{,}486 & 1{,}271 & 12{,}680 & 122{,}258 \\
+Income (\$) & 166{,}358 & 174{,}991 & 46{,}858 & 118{,}159 & 311{,}272 \\
+Risky share & 0.451 & 0.286 & 0.076 & 0.431 & 0.880 \\
+Risk tolerance (1--4) & 2.12 & 0.79 & 1.00 & 2.00 & 3.00 \\
+Experienced return ($\lambda = 1.1$) & 0.0826 & 0.0127 & 0.0701 & 0.0795 & 0.0985 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} SCF 1989--2019, household heads aged 25--75 with positive liquid assets; SCF weights. Each statistic is computed on each implicate and averaged over the five; $N$ is the number of households in the first implicate. Dollar amounts are in the dollars of the Federal Reserve's extract (2025); income and liquid assets are winsorised at the 1st and 99th percentiles within each wave. Risk tolerance runs from 1 (no financial risk) to 4 (substantial risk). The experienced return is taken at the $\lambda$ of the pooled participation probit.
+\end{tablenotes}
+\end{threeparttable}
+\end{adjustbox}
+\end{table}

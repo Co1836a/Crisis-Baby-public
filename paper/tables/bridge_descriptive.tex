@@ -1,0 +1,30 @@
+% Written by code/03_output/paper_tables.py from output/tables. Do not edit by hand.
+% Needs booktabs, threeparttable and adjustbox (a table wider than the text is scaled down to fit).
+\begin{table}[htbp]
+\centering
+\caption{From the thesis to this version: descriptive numbers}\label{tab:bridge_descriptive}
+\begin{adjustbox}{max width=\textwidth}
+\begin{threeparttable}
+\small
+\begin{tabular}{lcc}
+\toprule
+ & Thesis as printed & This version \\
+\midrule
+\multicolumn{3}{l}{\textit{Households (Table~\ref{tab:summary})}} \\
+Holds stocks & 0.541 & 0.542 \\
+\quad in taxable accounts & 0.245 & 0.244 \\
+\quad in retirement accounts & 0.499 & 0.458 \\
+Mean income (\$) & 149{,}099 & 121{,}542 \\[3pt]
+\multicolumn{3}{l}{\textit{Correlation across waves of the old-minus-young differences in experienced returns and in participation}} \\
+\quad All waves (11) & 0.801 & 0.572 \\
+\quad Waves before 2008 (7) & 0.778 & 0.446 \\
+\quad Waves after 2008 (4) & 0.682 & 0.843 \\
+\quad $\lambda$ of the experienced return & 1.5 & 1.1 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \textit{Notes:} SCF 1989--2019, household heads aged 25--75 with positive liquid assets; SCF weights. The thesis computed these numbers on the first implicate; here each is the mean over the five implicates, and dollar amounts are in the dollars of the Federal Reserve's extract (2025). Behind the differences: the thesis deflated dollar amounts twice; it built retirement equity as a residual, which counted some households without retirement equity as holders; and its return histories ended a year early. The correlations are those of Figures~\ref{fig:old_young} and \ref{fig:old_young_periods}: old heads are over 60, young heads 40 or younger; the number of waves is in parentheses. The thesis drew the figures at a fixed $\lambda$, this version at the $\lambda$ of the pooled participation probit. The change in the correlation is not attributed to one of these causes.
+\end{tablenotes}
+\end{threeparttable}
+\end{adjustbox}
+\end{table}

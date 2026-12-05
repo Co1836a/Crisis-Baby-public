@@ -212,9 +212,6 @@
 \newcommand{\lamSetRetirementPost}{\ensuremath{-}1.0 to 5.0}                                   % lambda_profile.csv [power, retirement, post]: grid points within 1.92 of the best (mean of five implicates)
 \newcommand{\betaRetirementPooledThesisLam}{5.840}                                             % lambda_rule.csv [outcome=retirement, sample=pooled, item=thesis]: b, se
 \newcommand{\seRetirementPooledThesisLam}{1.853}                                               % lambda_rule.csv [outcome=retirement, sample=pooled, item=thesis]: b, se
-\newcommand{\rateParticipationPct}{54.1}                                                       % bridge_table.csv [profile=vintage, outcome=mean_stock_participation, sample=pooled]: b
-\newcommand{\rateTaxablePct}{24.5}                                                             % bridge_table.csv [profile=vintage, outcome=mean_taxable_participation, sample=pooled]: b
-\newcommand{\rateRetirementPct}{45.7}                                                          % bridge_table.csv [profile=vintage, outcome=mean_retirement_participation, sample=pooled]: b
 \newcommand{\betaGainsPooled}{9.826}                                                           % tests_rubin.csv [table=gains_losses, sample=pooled, spec=asymmetric, item=gains]: b, se
 \newcommand{\seGainsPooled}{3.123}                                                             % tests_rubin.csv [table=gains_losses, sample=pooled, spec=asymmetric, item=gains]: b, se
 \newcommand{\betaLossesPooled}{3.980}                                                          % tests_rubin.csv [table=gains_losses, sample=pooled, spec=asymmetric, item=losses]: b, se
@@ -319,3 +316,65 @@
 \newcommand{\omegaScale}{\ensuremath{-}0.142}                                                  % probit_scale.csv [table=hetprobit, sample=pooled, item=common, stat=lnsigma]: est, se
 \newcommand{\seOmegaScale}{0.028}                                                              % probit_scale.csv [table=hetprobit, sample=pooled, item=common, stat=lnsigma]: est, se
 \newcommand{\sigmaRatio}{0.87}                                                                 % probit_scale.csv [table=hetprobit, sample=pooled, item=common, stat=lnsigma]: est, se, exponentiated
+\newcommand{\lamFigures}{1.1}                                                                  % summary.csv [table=lambda, sample=pooled, variable=experience, stat=lambda]: value
+\newcommand{\meanAge}{48.4}                                                                    % summary.csv [table=stats, sample=all, variable=age, stat=mean]: value
+\newcommand{\meanLiquid}{32{,}717}                                                             % summary.csv [table=stats, sample=all, variable=real_liq, stat=mean]: value
+\newcommand{\medianLiquid}{5{,}999}                                                            % summary.csv [table=stats, sample=all, variable=real_liq, stat=p50]: value
+\newcommand{\meanFinancial}{352{,}280}                                                         % summary.csv [table=stats, sample=all, variable=real_fin, stat=mean]: value
+\newcommand{\medianFinancial}{40{,}189}                                                        % summary.csv [table=stats, sample=all, variable=real_fin, stat=p50]: value
+\newcommand{\meanIncome}{121{,}542}                                                            % summary.csv [table=stats, sample=all, variable=real_income, stat=mean]: value
+\newcommand{\medianIncome}{83{,}251}                                                           % summary.csv [table=stats, sample=all, variable=real_income, stat=p50]: value
+\newcommand{\meanRiskTolerance}{1.87}                                                          % summary.csv [table=stats, sample=all, variable=risktol, stat=mean]: value
+\newcommand{\shareMean}{0.451}                                                                 % summary.csv [table=stats, sample=participants, variable=risky_share, stat=mean]: value
+\newcommand{\experienceMeanPct}{8.2}                                                           % summary.csv [table=stats, sample=all, variable=experience, stat=mean]: value
+\newcommand{\sharePTen}{0.076}                                                                 % summary.csv [table=stats, sample=participants, variable=risky_share, stat=p10]: value
+\newcommand{\experiencePTenPct}{7.0}                                                           % summary.csv [table=stats, sample=all, variable=experience, stat=p10]: value
+\newcommand{\shareMedian}{0.431}                                                               % summary.csv [table=stats, sample=participants, variable=risky_share, stat=p50]: value
+\newcommand{\experienceMedianPct}{7.9}                                                         % summary.csv [table=stats, sample=all, variable=experience, stat=p50]: value
+\newcommand{\sharePNinety}{0.880}                                                              % summary.csv [table=stats, sample=participants, variable=risky_share, stat=p90]: value
+\newcommand{\experiencePNinetyPct}{9.8}                                                        % summary.csv [table=stats, sample=all, variable=experience, stat=p90]: value
+\newcommand{\rateParticipationPct}{54.2}                                                       % summary.csv [table=stats, sample=all, variable=stock_participation, stat=mean]: value
+\newcommand{\peakWaveParticipation}{2007}                                                      % summary.csv [wave, stock_participation, mean]: highest, first, first post-2008 and last wave
+\newcommand{\ratePeakParticipationPct}{60.5}                                                   % summary.csv [wave, stock_participation, mean]: highest, first, first post-2008 and last wave
+\newcommand{\rateFirstWaveParticipationPct}{39.2}                                              % summary.csv [wave, stock_participation, mean]: highest, first, first post-2008 and last wave
+\newcommand{\rateFirstPostWaveParticipationPct}{56.0}                                          % summary.csv [wave, stock_participation, mean]: highest, first, first post-2008 and last wave
+\newcommand{\rateLastWaveParticipationPct}{55.5}                                               % summary.csv [wave, stock_participation, mean]: highest, first, first post-2008 and last wave
+\newcommand{\rateTaxablePct}{24.4}                                                             % summary.csv [table=stats, sample=all, variable=taxable_participation, stat=mean]: value
+\newcommand{\peakWaveTaxable}{2001}                                                            % summary.csv [wave, taxable_participation, mean]: highest, first, first post-2008 and last wave
+\newcommand{\ratePeakTaxablePct}{33.0}                                                         % summary.csv [wave, taxable_participation, mean]: highest, first, first post-2008 and last wave
+\newcommand{\rateFirstWaveTaxablePct}{22.8}                                                    % summary.csv [wave, taxable_participation, mean]: highest, first, first post-2008 and last wave
+\newcommand{\rateFirstPostWaveTaxablePct}{20.2}                                                % summary.csv [wave, taxable_participation, mean]: highest, first, first post-2008 and last wave
+\newcommand{\rateLastWaveTaxablePct}{20.2}                                                     % summary.csv [wave, taxable_participation, mean]: highest, first, first post-2008 and last wave
+\newcommand{\rateRetirementPct}{45.8}                                                          % summary.csv [table=stats, sample=all, variable=retirement_participation, stat=mean]: value
+\newcommand{\peakWaveRetirement}{2007}                                                         % summary.csv [wave, retirement_participation, mean]: highest, first, first post-2008 and last wave
+\newcommand{\ratePeakRetirementPct}{53.3}                                                      % summary.csv [wave, retirement_participation, mean]: highest, first, first post-2008 and last wave
+\newcommand{\rateFirstWaveRetirementPct}{24.2}                                                 % summary.csv [wave, retirement_participation, mean]: highest, first, first post-2008 and last wave
+\newcommand{\rateFirstPostWaveRetirementPct}{50.9}                                             % summary.csv [wave, retirement_participation, mean]: highest, first, first post-2008 and last wave
+\newcommand{\rateLastWaveRetirementPct}{49.8}                                                  % summary.csv [wave, retirement_participation, mean]: highest, first, first post-2008 and last wave
+\newcommand{\corrOldYoungPooled}{0.572}                                                        % summary.csv [table=corr, sample=pooled, variable=old_minus_young, stat=corr]: value, n
+\newcommand{\corrOldYoungWavesPooled}{11}                                                      % summary.csv [table=corr, sample=pooled, variable=old_minus_young, stat=corr]: value, n
+\newcommand{\corrOldYoungPre}{0.446}                                                           % summary.csv [table=corr, sample=pre, variable=old_minus_young, stat=corr]: value, n
+\newcommand{\corrOldYoungWavesPre}{7}                                                          % summary.csv [table=corr, sample=pre, variable=old_minus_young, stat=corr]: value, n
+\newcommand{\corrOldYoungPost}{0.843}                                                          % summary.csv [table=corr, sample=post, variable=old_minus_young, stat=corr]: value, n
+\newcommand{\corrOldYoungWavesPost}{4}                                                         % summary.csv [table=corr, sample=post, variable=old_minus_young, stat=corr]: value, n
+\newcommand{\oldAbove}{60}                                                                     % config/config.do: old_above
+\newcommand{\youngUpTo}{40}                                                                    % config/config.do: young_upto
+\newcommand{\crisisYear}{2008}                                                                 % config/config.do: crisis_year
+\newcommand{\crisisReturnPct}{\ensuremath{-}35.6}                                              % summary.csv [table=returns, sample=2008, variable=real_return, stat=value]: value
+\newcommand{\thesisBetaPooled}{7.991}                                                          % config/thesis_targets.csv [participation, pooled]: b
+\newcommand{\thesisSePooled}{1.689}                                                            % config/thesis_targets.csv [participation, pooled]: se
+\newcommand{\thesisLamPooled}{1.0}                                                             % config/thesis_targets.csv [participation, pooled]: lambda
+\newcommand{\thesisCorrOldYoungPooled}{0.801}                                                  % config/thesis_targets.csv [corr_old_young, pooled]: b
+\newcommand{\thesisBetaPre}{8.985}                                                             % config/thesis_targets.csv [participation, pre]: b
+\newcommand{\thesisSePre}{2.199}                                                               % config/thesis_targets.csv [participation, pre]: se
+\newcommand{\thesisLamPre}{1.2}                                                                % config/thesis_targets.csv [participation, pre]: lambda
+\newcommand{\thesisCorrOldYoungPre}{0.778}                                                     % config/thesis_targets.csv [corr_old_young, pre]: b
+\newcommand{\thesisBetaPost}{3.410}                                                            % config/thesis_targets.csv [participation, post]: b
+\newcommand{\thesisSePost}{2.538}                                                              % config/thesis_targets.csv [participation, post]: se
+\newcommand{\thesisLamPost}{0.0}                                                               % config/thesis_targets.csv [participation, post]: lambda
+\newcommand{\thesisCorrOldYoungPost}{0.682}                                                    % config/thesis_targets.csv [corr_old_young, post]: b
+\newcommand{\thesisLamFigures}{1.5}                                                            % config/thesis_targets.csv [corr_old_young, pooled]: lambda
+\newcommand{\thesisBetaRisk}{\ensuremath{-}1.328}                                              % config/thesis_targets.csv [risk_tolerance, pooled]: b
+\newcommand{\thesisBetaShare}{\ensuremath{-}0.171}                                             % config/thesis_targets.csv [risky_share, pooled]: b
+\newcommand{\thesisMeanIncome}{149{,}099}                                                      % config/thesis_targets.csv [mean_real_income, pooled]: b
+\newcommand{\thesisRateRetirementPct}{49.9}                                                    % config/thesis_targets.csv [mean_retirement_participation, pooled]: b

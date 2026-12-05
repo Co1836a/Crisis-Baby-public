@@ -22,7 +22,7 @@ stars: the tables give standard errors and intervals.
     pension_control   Step 1.5
     standard_errors   Step 1.4
     probit_scale, controls                  Step 1.7; the control coefficients before and after 2008
-    bridge, bridge_other                    appendix: from the thesis numbers to the corrected ones
+    bridge, bridge_other, bridge_descriptive    appendix: from the thesis numbers to the corrected ones
 """
 import math
 import sys
@@ -623,9 +623,42 @@ def bridge():
            "post-2008 columns of the account split are omitted (Table~\\ref{tab:accounts})."], size="\\footnotesize", colsep=4)
 
 
+def bridge_descriptive():
+    targets = pd.read_csv(ROOT / "config" / "thesis_targets.csv")
+
+    def printed(outcome, sample, col="b"):
+        r = targets[(targets.outcome == outcome) & (targets["sample"] == sample)]
+        assert len(r) == 1, (outcome, sample)
+        return r[col].iloc[0]
+
+    s = lambda tab, sample, variable, stat, col="value": g("summary.csv", col, table=tab, sample=sample, variable=variable, stat=stat)  # noqa: E731
+    lines = [row("", "Thesis as printed", "This version"), "\\midrule", panel("Households (Table~\\ref{tab:summary})", 3)]
+    for text, outcome, variable in (("Holds stocks", "mean_stock_participation", "stock_participation"),
+                                    ("\\quad in taxable accounts", "mean_taxable_participation", "taxable_participation"),
+                                    ("\\quad in retirement accounts", "mean_retirement_participation", "retirement_participation")):
+        lines.append(row(text, num(printed(outcome, "pooled")), num(s("stats", "all", variable, "mean"))))
+    lines.append(row("Mean income (\\$)", num(printed("mean_real_income", "pooled"), 0), num(s("stats", "all", "real_income", "mean"), 0)) + "[3pt]")
+    lines.append(panel("Correlation across waves of the old-minus-young differences in experienced returns and in participation", 3))
+    for sample, text in (("pooled", "All waves"), ("pre", "Waves before 2008"), ("post", "Waves after 2008")):
+        lines.append(row(f"\\quad {text} ({num(s('corr', sample, 'old_minus_young', 'corr', 'n'), 0)})",
+                         num(printed("corr_old_young", sample)), num(s("corr", sample, "old_minus_young", "corr"))))
+    lines.append(row("\\quad $\\lambda$ of the experienced return", num(printed("corr_old_young", "pooled", "lambda"), 1),
+                     num(s("lambda", "pooled", "experience", "lambda"), 1)))
+    write("bridge_descriptive", "From the thesis to this version: descriptive numbers", "lcc", lines,
+          [f"{sample_text()}. The thesis computed these numbers on the first implicate; here each is the mean over the "
+           "five implicates, and dollar amounts are in the dollars of the Federal Reserve's extract "
+           f"({CFG['extract_vintage'][-7:-3]}). Behind the differences: the thesis deflated dollar amounts twice; it built retirement "
+           "equity as a residual, which counted some households without retirement equity as holders; and its return "
+           "histories ended a year early. The correlations are those of Figures~\\ref{fig:old_young} and "
+           f"\\ref{{fig:old_young_periods}}: old heads are over {CFG['old_above']}, young heads {CFG['young_upto']} or "
+           "younger; the number of waves is in parentheses. The thesis drew the figures at a fixed $\\lambda$, this "
+           "version at the $\\lambda$ of the pooled participation probit. The change in the correlation is not "
+           "attributed to one of these causes."])
+
+
 TABLE_FUNCTIONS = {f.__name__: f for f in (summary, main, periods, gains_losses, accounts, step_function, forms, bootstrap,
                                            age_profiles, strength, standardised_effect, pension_control, standard_errors,
-                                           probit_scale, controls, bridge)}
+                                           probit_scale, controls, bridge, bridge_descriptive)}
 
 if __name__ == "__main__":
     names = sys.argv[1:] or list(TABLE_FUNCTIONS)

@@ -9,7 +9,7 @@ typed: each is looked up in `output/tables` or `config/config.do` when the scrip
 are the replicate-weight ones unless a row says "model". Step A2 turns the same look-ups into
 `paper/numbers.tex` and the LaTeX tables.
 
-In-text rows: 77 replaced from `output/tables`, 10 from `config/config.do`, 7 to add, 23 dropped, 16 citations, 8 wording only.
+In-text rows: 84 replaced from `output/tables`, 10 from `config/config.do`, 0 to add, 23 dropped, 16 citations, 8 wording only.
 
 ## Choices made by H. Chen, 5 December 2026 (decision 113)
 
@@ -21,18 +21,18 @@ In-text rows: 77 replaced from `output/tables`, 10 from `config/config.do`, 7 to
 6. **Internet interaction** (Section 6.4 and footnote 9). Dropped with the passages on why the effect changed; it belongs to the mechanisms work.
 7. **Correlation and VIF of gains and losses.** Dropped; the post-2008 row of `tests_rubin.csv` shows that the split is not informative.
 
-## What step A2 has to add (no regression among them)
+## Added in step A2
 
-- Thesis Table 1 on the corrected data, with participation rates by wave.
-- The series behind Figures 1, 2 and 7, and their three correlations.
-- The real return of 2008, from the return series.
-- Everything else in the map already has its source in `output/tables`.
+`code/02_analysis/21_summary.do` (with its Python twin) writes `output/tables/summary.csv`: thesis Table 1 on
+the corrected data, participation by wave, the series and correlations behind Figures 1, 2 and 7, and the
+real return of 2008. With it every row of the map has its source; the literature numbers are checked
+against the published sources in step A3.
 
 ## Tables
 
 | Thesis table | Title (short) | Lines | Version 1 | Source |
 | --- | --- | --- | --- | --- |
-| 1 | Summary statistics | 137-169 | kept, on the corrected data | to add: a new summary file from the build (Stata, with its Python twin). Pooled participation rates and mean income are already in `bridge_table.csv` [profile=vintage] |
+| 1 | Summary statistics | 137-169 | kept, on the corrected data; each statistic is the mean over the five implicates | `summary.csv` [table=stats] (`21_summary.do`) |
 | 2 | Experienced returns and risk taking (three outcomes) | 281-324 | kept; risk tolerance stays in it (decision 112); a column for the risky share of all households is added | `replicate_se.csv` [participation_pooled, risky_share_pooled, share_all_pooled, risk_tolerance_pooled]: b, se_rep, lambda, n_imp1; thesis-control rows from `risky_share.csv`. Of the controls only the pension control is shown, from `pension_control.csv` (decision 113) |
 | 3 | Before and after 2008 | 346-382 | kept and widened: each period at its own lambda and at the common one, the set of lambdas the data allow, and the interval with lambda searched next to every post-2008 number | `replicate_se.csv` [participation_pre, participation_post, participation_pre_common, participation_post_common]; `bootstrap.csv`; `lambda_profile.csv`; pension control from `pension_control.csv` |
 | 4 | Placebo break dates | 429-450 | dropped (decision 112) |  |
@@ -48,8 +48,8 @@ In-text rows: 77 replaced from `output/tables`, 10 from `config/config.do`, 7 to
 
 | Thesis figure | Title (short) | Lines | Version 1 | Source |
 | --- | --- | --- | --- | --- |
-| 1 | Participation and experienced returns, old minus young, by wave | 173-180 | redrawn by code | to add: from `data/derived/scf_households.dta` and `experience_lookup.dta`; its correlation goes to `paper/numbers.tex`. Drawn at the pooled chosen lambda (decision 113) |
-| 2 | Mean experienced return over time | 184-191 | redrawn by code | as Figure 1 |
+| 1 | Participation and experienced returns, old minus young, by wave | 173-180 | redrawn by code | `summary.csv` [table=wave: old_minus_young; table=corr]. Drawn at the pooled chosen lambda (decision 113) |
+| 2 | Mean experienced return over time | 184-191 | redrawn by code | `summary.csv` [table=wave, experience, mean] |
 | 3 | Participation: log-likelihood by lambda | 251-258 | redrawn: mean of five implicates, normalised weights, grid from -1 | `lambda_profile.csv` [power, participation, pooled] |
 | 4 | Coefficient by lambda, three outcomes | 264-271 | redrawn, five-implicate mean | `lambda_profile.csv`: beta_mean5 [participation, risky_share, risk_tolerance] |
 | 5 | Log-likelihood by lambda, before and after 2008 (standardised) | 392-399 | redrawn on the raw scale: log points below each period's best, with the 1.92 line (plan Step 2.6) | `lambda_profile.csv` [power, participation, pre and post] |
@@ -63,7 +63,7 @@ In-text rows: 77 replaced from `output/tables`, 10 from `config/config.do`, 7 to
 
 | Exhibit | Source |
 | --- | --- |
-| Appendix: what changed since the thesis | `bridge_table.csv` (panels A to D of `bridge_table.md`); the change of pension control from `pension_control.csv`; the change of standard errors from `replicate_se.csv` |
+| Appendix: what changed since the thesis (three tables: participation, the other regressions, the descriptive numbers) | `bridge_table.csv`; the change of pension control from `pension_control.csv`; the change of standard errors from `replicate_se.csv`; descriptive numbers and the Figure 1 correlation from `summary.csv`, against `config/thesis_targets.csv` |
 | Age profiles before and after 2008 (Step 2.1) | `age_profiles.csv` |
 | Strength at a fixed lambda and the standardised effect (Step 2.2) | `strength.csv` |
 | Pension control: holding, eligibility, offer, none (Step 1.5) | `pension_control.csv` |
@@ -94,7 +94,7 @@ In-text rows: 77 replaced from `output/tables`, 10 from `config/config.do`, 7 to
 | Line | Thesis | Version 1 | Source |
 | --- | --- | --- | --- |
 | 75 | Malmendier and Nagel's sample, 1960 to 2007 | citation, unchanged | `paper/numbers_literature.tex`, checked against the source |
-| 75 | 2008: "roughly 37 per cent" off the real value of the S&P 500 | **to add:** the real return of 2008 from `data/derived/returns_annual.dta`, written to `paper/numbers.tex` |  |
+| 75 | 2008: "roughly 37 per cent" off the real value of the S&P 500 | -35.6 per cent: the real total return of calendar year 2008 | `summary.csv` [table=returns, sample=2008, variable=real_return, stat=value]: value; `config/config.do`: crisis_year |
 | 77 | eleven waves, 1989 to 2019 | 11 waves, 1989 to 2019 | `config/config.do`: waves |
 | 79 | beta = 7.99, t = 4.73 | 7.735 (1.610), t = 4.80, at lambda 1.1 | `replicate_se.csv` [spec=participation_pooled]: b, se_rep; t = coefficient / standard error; `replicate_se.csv` [spec=participation_pooled]: lambda |
 | 79 | 1.83 percentage points; 8.1 pp gap | before 2008: marginal effect 2.799 (0.622); p10-p90 gap of the experienced return 3.3 points; standardised effect 9.3 points (2.1), 5.0 to 14.5 with lambda searched | `strength.csv` [panel=standardised, model=split, item=own, stat=ame_pre]: est, se_rep; `strength.csv` [panel=standardised, model=split, item=own, stat=spread_pre]: est; `strength.csv` [panel=standardised, model=split, item=own, stat=delta_pre]: est, se_rep; `strength.csv` [panel=bootstrap, model=split, item=search, stat=delta_pre_p2.5]: est; `strength.csv` [panel=bootstrap, model=split, item=search, stat=delta_pre_p97.5]: est. decision 113 |
@@ -126,14 +126,14 @@ In-text rows: 77 replaced from `output/tables`, 10 from `config/config.do`, 7 to
 | 121 | constant September 2019 dollars, CPI-U-RS; winsorised at the 1st and 99th percentiles | dollars of the Fed's extract (extract_2025usd), not deflated again; winsorising stays (`02_clean_scf.do`) | `config/config.do`: extract_vintage |
 | 123 | Shiller's data from 1871; histories of up to 75 years | oldest head 75 | `config/config.do`: age_max |
 | 130 | 44,473 household-implicate observations per wave; eleven surveys, 1989 and 2019; ages 25 to 75 | 44,473 households in implicate 1 (sentence reworded: plan Step 1.8) | `replicate_se.csv` [spec=participation_pooled]: n_imp1 |
-| 132 | mean age 48.4; liquid assets $39,303 (median $7,469); income $149,099 (median $101,573) | **to add:** new Table 1. Mean income is already in the bridge table: $121,606 | `bridge_table.csv` [profile=vintage, outcome=mean_real_income, sample=pooled]: b |
-| 132 | participation 54.1 per cent | 54.1% | `bridge_table.csv` [profile=vintage, outcome=mean_stock_participation, sample=pooled]: b |
+| 132 | mean age 48.4; liquid assets $39,303 (median $7,469); income $149,099 (median $101,573) | age 48.4; liquid assets $32,717 (median $5,999); income $121,542 (median $83,251) | `summary.csv` [table=stats, sample=all, variable=age, stat=mean]: value; `summary.csv` [table=stats, sample=all, variable=real_liq, stat=mean]: value; `summary.csv` [table=stats, sample=all, variable=real_liq, stat=p50]: value; `summary.csv` [table=stats, sample=all, variable=real_income, stat=mean]: value; `summary.csv` [table=stats, sample=all, variable=real_income, stat=p50]: value. dollars of the extract; mean over the five implicates |
+| 132 | participation 54.1 per cent | 54.2 per cent | `summary.csv` [table=stats, sample=all, variable=stock_participation, stat=mean]: value |
 | 132 | 34.2 per cent, 1960-2007; 0.071 and 0.900; 1.826 (Malmendier and Nagel) | citation, unchanged | `paper/numbers_literature.tex`, checked against the source |
-| 132 | by wave: participation 60.8% (2001), 55.5% (2019); taxable 33.5% (2001), about 20 per cent (2010); 1980 | **to add:** participation rates by wave, in the file behind the new Table 1 |  |
-| 132 | risky share: mean 0.450, p10 0.075, p90 0.880; risk tolerance 1.87 | **to add:** new Table 1 |  |
-| 134 | experienced return at lambda 1.5: mean 8.1 per cent, p10 6.1, p90 10.5 | **to add:** new Table 1, at the pooled lambda. The p10-p90 gap by period exists: 0.0332 before, 0.0212 after 2008 | `strength.csv` [panel=standardised, model=split, item=own, stat=spread_pre]: est; `strength.csv` [panel=standardised, model=split, item=own, stat=spread_post]: est |
+| 132 | by wave: participation 60.8% (2001), 55.5% (2019); taxable 33.5% (2001), about 20 per cent (2010); 1980 | participation highest in 2007 at 60.5 per cent, 55.5 in the last wave; taxable highest in 2001 at 33.0 per cent, 20.2 in the first post-2008 wave | `summary.csv` [wave, stock_participation, mean]: highest, first, first post-2008 and last wave; `summary.csv` [wave, taxable_participation, mean]: highest, first, first post-2008 and last wave |
+| 132 | risky share: mean 0.450, p10 0.075, p90 0.880; risk tolerance 1.87 | risky share: mean 0.451, p10 0.076, p90 0.880; risk tolerance 1.87 | `summary.csv` [table=stats, sample=participants, variable=risky_share, stat=mean]: value; `summary.csv` [table=stats, sample=participants, variable=risky_share, stat=p10]: value; `summary.csv` [table=stats, sample=participants, variable=risky_share, stat=p90]: value; `summary.csv` [table=stats, sample=all, variable=risktol, stat=mean]: value |
+| 134 | experienced return at lambda 1.5: mean 8.1 per cent, p10 6.1, p90 10.5 | at lambda 1.1: mean 8.2 per cent, p10 7.0, p90 9.8 | `summary.csv` [table=lambda, sample=pooled, variable=experience, stat=lambda]: value; `summary.csv` [table=stats, sample=all, variable=experience, stat=mean]: value; `summary.csv` [table=stats, sample=all, variable=experience, stat=p10]: value; `summary.csv` [table=stats, sample=all, variable=experience, stat=p90]: value |
 | 134 | 6.2 to 11.9 per cent (Malmendier and Nagel); 1989; 1930s through the 1960s | citation, unchanged | `paper/numbers_literature.tex`, checked against the source |
-| 171 | correlation 0.801 (old minus young, by wave); ages 60 and 40 | **to add:** written to `paper/numbers.tex` by the script that redraws Figure 1 |  |
+| 171 | correlation 0.801 (old minus young, by wave); ages 60 and 40 | 0.572 over 11 waves, at lambda 1.1; old: over 60, young: 40 or younger | `summary.csv` [table=corr, sample=pooled, variable=old_minus_young, stat=corr]: value, n; `summary.csv` [table=lambda, sample=pooled, variable=experience, stat=lambda]: value; `config/config.do`: old_above, young_upto. the text around Figure 1 is softened, and the thesis value and this one stand side by side in the appendix table `bridge_descriptive` (instruction of 6 Dec) |
 | 182 | Figure 2 described at lambda 1.5 (peak in 2001; 1990s; 2010 onward; 2019) | to rewrite from the redrawn figure, drawn at the pooled chosen lambda (decision 113) |  |
 
 ### 4. Empirical strategy
@@ -191,7 +191,7 @@ In-text rows: 77 replaced from `output/tables`, 10 from `config/config.do`, 7 to
 | 343 | s.e. 2.538 conditional on lambda = 0; bootstrap interval -5.70 to 8.83 | -24.58 to 19.77 with lambda searched; 0.21 to 17.10 at the fixed lambda of 2.2 | `bootstrap.csv` [sample=post, stat=beta_chosen_p2.5]: value; `bootstrap.csv` [sample=post, stat=beta_chosen_p97.5]: value; `bootstrap.csv` [sample=post, stat=beta_full_p2.5]: value; `bootstrap.csv` [sample=post, stat=beta_full_p97.5]: value; `lambda_choice.csv` [form=power, outcome=participation, sample=post, rule=sum5]: param |
 | 388 | LR = 162.01 | 150.11 (mean of five implicates; 142.08 on implicate 1), 64 extra parameters; kept as a description | `likelihoods.csv` [table=split_lr, sample=all, form=power]: ll_mean5, ll_imp1, k |
 | 390 | footnote 6: "population-weighted ... tens of millions" | rewritten: weights normalised to mean one (wgt_norm); a pseudo-likelihood with lambda searched, so no chi-squared distribution |  |
-| 410 | rho = 0.778 before, 0.682 after 2008 | **to add:** written by the script that redraws Figure 7 |  |
+| 410 | rho = 0.778 before, 0.682 after 2008 | 0.446 before (7 waves), 0.843 after 2008 (4 waves): reported, not compared | `summary.csv` [table=corr, sample=pre, variable=old_minus_young, stat=corr]: value, n; `summary.csv` [table=corr, sample=post, variable=old_minus_young, stat=corr]: value, n. four points after 2008: the two correlations cannot carry a claim |
 
 ### 5.4 Placebo break tests
 
@@ -270,7 +270,7 @@ In-text rows: 77 replaced from `output/tables`, 10 from `config/config.do`, 7 to
 | 907 | 8.06 against 7.87, Wald p = 0.876 | gains 9.826 (3.123), losses 3.980 (4.410); gains minus losses 5.845 (6.642), 95% interval -7.20 to 18.89, p = 0.379 | `tests_rubin.csv` [table=gains_losses, sample=pooled, spec=asymmetric, item=gains]: b, se; `tests_rubin.csv` [table=gains_losses, sample=pooled, spec=asymmetric, item=losses]: b, se; `tests_rubin.csv` [table=gains_losses, sample=pooled, spec=asymmetric, item=gains_minus_losses]: b, se, lo, hi, p |
 | 907 | loss-aversion parameter of about 2.25 (Tversky and Kahneman) | citation, unchanged | `paper/numbers_literature.tex`, checked against the source. prospect-theory framing goes (plan Step 1.8) |
 | 914 | retirement 6.29 against taxable 3.28 | taxable 2.538 (1.374) at lambda 0.6; retirement 6.165 (1.303) at lambda 1.5; different lambdas, so not comparable as they stand (decision 70) | `replicate_se.csv` [spec=taxable_pooled]: b, se_rep, lambda; `replicate_se.csv` [spec=retirement_pooled]: b, se_rep, lambda |
-| 914 | base rates 49.9 against 24.5 per cent | 45.7% against 24.5% | `bridge_table.csv` [profile=vintage, outcome=mean_retirement_participation, sample=pooled]: b; `bridge_table.csv` [profile=vintage, outcome=mean_taxable_participation, sample=pooled]: b |
+| 914 | base rates 49.9 against 24.5 per cent | 45.8 against 24.4 per cent | `summary.csv` [table=stats, sample=all, variable=retirement_participation, stat=mean]: value; `summary.csv` [table=stats, sample=all, variable=taxable_participation, stat=mean]: value |
 | 916 | internet interaction -0.132 (t = -0.08); footnote 9: 9.6 per cent (1998), 48.6 per cent (2019), -1.88 (t = -0.74), 1.64 (t = 0.58), t = 4.00; 2006 | **dropped.** not re-estimated on the corrected data; dropped with the passages on why the effect changed (decision 113) |  |
 | 918 | rolling-window paragraph (1990s and 2000s; rebound in 2013-2019; wealth quartiles) | **dropped.** Table 5 and Figure 8 are dropped (decision 112) |  |
 | 925 | limitations: waves of 1960-1983; sample begins in 1989 | citation, unchanged | `paper/numbers_literature.tex`, checked against the source |

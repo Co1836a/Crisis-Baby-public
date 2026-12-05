@@ -12,7 +12,7 @@ are typed from the thesis; the check mode confirms that each one stands on the l
 Kinds of row
     replaced   the number exists in output/tables; the look-up is the source
     config     a structural number (waves, grid, ages) read from config/config.do
-    add        no source in output/tables yet; step A2 has to produce it
+    add        no source in output/tables yet (none is left since 21_summary.do)
     dropped    the passage goes, with the reason
     cite       a number from the literature: typed once, in paper/numbers_literature.tex, and checked
                against the published source (decision 80 for Malmendier and Nagel)
@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from lookup import (CFG, GRID, WAVES, D, L, boot, chosen, config, draw_groups, form_gaps,  # noqa: E402
-                    implicate_optima, lambda_set, rep, segment_ratios, strength, tests, tstat)
+                    implicate_optima, lambda_set, rep, segment_ratios, strength, summary, tests, tstat, wave_rates)
 
 THESIS = ROOT / "paper" / "Initial Latex" / "main (6).tex"
 OUT = ROOT / "docs" / "exhibit_map.md"
@@ -118,8 +118,9 @@ use(62, '"more strongly through retirement than taxable participation, with both
 
 section("1. Introduction")
 row(75, "Malmendier and Nagel's sample, 1960 to 2007", "cite")
-row(75, '2008: "roughly 37 per cent" off the real value of the S&P 500', "add",
-    "the real return of 2008 from `data/derived/returns_annual.dta`, written to `paper/numbers.tex`")
+row(75, '2008: "roughly 37 per cent" off the real value of the S&P 500', "replaced",
+    "{:.1f} per cent: the real total return of calendar year {}", [summary("returns", CFG["crisis_year"], "real_return",
+                                                                          "value", 100), config("crisis_year")])
 row(77, "eleven waves, 1989 to 2019", "config", "{} waves, {} to {}", [WAVES])
 use(79, "beta = 7.99, t = 4.73", BETA_POOLED)
 use(79, "1.83 percentage points; 8.1 pp gap", AME, D113)
@@ -154,21 +155,33 @@ row(121, "constant September 2019 dollars, CPI-U-RS; winsorised at the 1st and 9
 row(123, "Shiller's data from 1871; histories of up to 75 years", "config", "oldest head {}", [config("age_max")])
 row(130, "44,473 household-implicate observations per wave; eleven surveys, 1989 and 2019; ages 25 to 75", "replaced",
     "{:,.0f} households in implicate 1 (sentence reworded: plan Step 1.8)", [rep("participation_pooled", "n_imp1")])
-row(132, "mean age 48.4; liquid assets $39,303 (median $7,469); income $149,099 (median $101,573)", "add",
-    "new Table 1. Mean income is already in the bridge table: ${:,.0f}",
-    [L("bridge_table.csv", "b", profile="vintage", outcome="mean_real_income", sample="pooled")])
-row(132, "participation 54.1 per cent", "replaced", "{:.1%}",
-    [L("bridge_table.csv", "b", profile="vintage", outcome="mean_stock_participation", sample="pooled")])
+row(132, "mean age 48.4; liquid assets $39,303 (median $7,469); income $149,099 (median $101,573)", "replaced",
+    "age {:.1f}; liquid assets ${:,.0f} (median ${:,.0f}); income ${:,.0f} (median ${:,.0f})",
+    [summary("stats", "all", "age", "mean"), summary("stats", "all", "real_liq", "mean"),
+     summary("stats", "all", "real_liq", "p50"), summary("stats", "all", "real_income", "mean"),
+     summary("stats", "all", "real_income", "p50")], "dollars of the extract; mean over the five implicates")
+row(132, "participation 54.1 per cent", "replaced", "{:.1f} per cent",
+    [summary("stats", "all", "stock_participation", "mean", 100)])
 row(132, "34.2 per cent, 1960-2007; 0.071 and 0.900; 1.826 (Malmendier and Nagel)", "cite")
 row(132, "by wave: participation 60.8% (2001), 55.5% (2019); taxable 33.5% (2001), about 20 per cent (2010); 1980",
-    "add", "participation rates by wave, in the file behind the new Table 1")
-row(132, "risky share: mean 0.450, p10 0.075, p90 0.880; risk tolerance 1.87", "add", "new Table 1")
-row(134, "experienced return at lambda 1.5: mean 8.1 per cent, p10 6.1, p90 10.5", "add",
-    "new Table 1, at the pooled lambda. The p10-p90 gap by period exists: {:.4f} before, {:.4f} after 2008",
-    [strength("own", "spread_pre"), strength("own", "spread_post")])
+    "replaced", "participation highest in {0} at {1:.1f} per cent, {4:.1f} in the last wave; taxable highest in {5} at "
+    "{6:.1f} per cent, {8:.1f} in the first post-2008 wave", [wave_rates("stock_participation"),
+                                                              wave_rates("taxable_participation")])
+row(132, "risky share: mean 0.450, p10 0.075, p90 0.880; risk tolerance 1.87", "replaced",
+    "risky share: mean {:.3f}, p10 {:.3f}, p90 {:.3f}; risk tolerance {:.2f}",
+    [*[summary("stats", "participants", "risky_share", s) for s in ("mean", "p10", "p90")],
+     summary("stats", "all", "risktol", "mean")])
+row(134, "experienced return at lambda 1.5: mean 8.1 per cent, p10 6.1, p90 10.5", "replaced",
+    "at lambda {:.1f}: mean {:.1f} per cent, p10 {:.1f}, p90 {:.1f}",
+    [summary("lambda", "pooled", "experience", "lambda"),
+     *[summary("stats", "all", "experience", s, 100) for s in ("mean", "p10", "p90")]])
 row(134, "6.2 to 11.9 per cent (Malmendier and Nagel); 1989; 1930s through the 1960s", "cite")
-row(171, "correlation 0.801 (old minus young, by wave); ages 60 and 40", "add",
-    "written to `paper/numbers.tex` by the script that redraws Figure 1")
+row(171, "correlation 0.801 (old minus young, by wave); ages 60 and 40", "replaced",
+    "{:.3f} over {:.0f} waves, at lambda {:.1f}; old: over {}, young: {} or younger",
+    [summary("corr", "pooled", "old_minus_young", "corr", cols=["value", "n"]),
+     summary("lambda", "pooled", "experience", "lambda"), config("old_above", "young_upto")],
+    "the text around Figure 1 is softened, and the thesis value and this one stand side by side in the appendix "
+    "table `bridge_descriptive` (instruction of 6 Dec)")
 row(182, "Figure 2 described at lambda 1.5 (peak in 2001; 1990s; 2010 onward; 2019)", "text",
     "to rewrite from the redrawn figure, drawn at the pooled chosen lambda (" + D113 + ")")
 
@@ -265,7 +278,11 @@ row(388, "LR = 162.01", "replaced",
 row(390, 'footnote 6: "population-weighted ... tens of millions"', "text",
     "rewritten: weights normalised to mean one (wgt_norm); a pseudo-likelihood with lambda searched, so no "
     "chi-squared distribution")
-row(410, "rho = 0.778 before, 0.682 after 2008", "add", "written by the script that redraws Figure 7")
+row(410, "rho = 0.778 before, 0.682 after 2008", "replaced",
+    "{:.3f} before ({:.0f} waves), {:.3f} after 2008 ({:.0f} waves): reported, not compared",
+    [summary("corr", "pre", "old_minus_young", "corr", cols=["value", "n"]),
+     summary("corr", "post", "old_minus_young", "corr", cols=["value", "n"])],
+    "four points after 2008: the two correlations cannot carry a claim")
 
 section("5.4 Placebo break tests")
 row((426, 456), "the whole subsection: LR 159.36, 148.70, 162.01, 127.61 (127.6 to 162.0; 159.4); lambdas 3.4, 3.4, "
@@ -407,9 +424,8 @@ use(907, "8.06 against 7.87, Wald p = 0.876", GAINS)
 row(907, "loss-aversion parameter of about 2.25 (Tversky and Kahneman)", "cite",
     note="prospect-theory framing goes (plan Step 1.8)")
 use(914, "retirement 6.29 against taxable 3.28", ACCOUNT)
-row(914, "base rates 49.9 against 24.5 per cent", "replaced", "{:.1%} against {:.1%}",
-    [L("bridge_table.csv", "b", profile="vintage", outcome=f"mean_{o}_participation", sample="pooled")
-     for o in ("retirement", "taxable")])
+row(914, "base rates 49.9 against 24.5 per cent", "replaced", "{:.1f} against {:.1f} per cent",
+    [summary("stats", "all", f"{o}_participation", "mean", 100) for o in ("retirement", "taxable")])
 row(916, "internet interaction -0.132 (t = -0.08); footnote 9: 9.6 per cent (1998), 48.6 per cent (2019), -1.88 "
     "(t = -0.74), 1.64 (t = 0.58), t = 4.00; 2006", "dropped",
     "not re-estimated on the corrected data; dropped with the passages on why the effect changed (" + D113 + ")")
@@ -440,9 +456,8 @@ row(942, '"the 2022 SCF wave would ... test whether the 2020 COVID-19 crash ..."
 # ---- exhibits ---------------------------------------------------------------------------------------------
 
 TABLE_ROWS = [
-    ("1", "Summary statistics", (137, 169), "kept, on the corrected data",
-     "to add: a new summary file from the build (Stata, with its Python twin). Pooled participation rates and mean "
-     "income are already in `bridge_table.csv` [profile=vintage]"),
+    ("1", "Summary statistics", (137, 169), "kept, on the corrected data; each statistic is the mean over the five "
+     "implicates", "`summary.csv` [table=stats] (`21_summary.do`)"),
     ("2", "Experienced returns and risk taking (three outcomes)", (281, 324),
      "kept; risk tolerance stays in it (decision 112); a column for the risky share of all households is added",
      "`replicate_se.csv` [participation_pooled, risky_share_pooled, share_all_pooled, risk_tolerance_pooled]: b, "
@@ -475,9 +490,8 @@ TABLE_ROWS = [
 
 FIGURE_ROWS = [
     ("1", "Participation and experienced returns, old minus young, by wave", (173, 180), "redrawn by code",
-     "to add: from `data/derived/scf_households.dta` and `experience_lookup.dta`; its correlation goes to "
-     "`paper/numbers.tex`. Drawn at the pooled chosen lambda (decision 113)"),
-    ("2", "Mean experienced return over time", (184, 191), "redrawn by code", "as Figure 1"),
+     "`summary.csv` [table=wave: old_minus_young; table=corr]. Drawn at the pooled chosen lambda (decision 113)"),
+    ("2", "Mean experienced return over time", (184, 191), "redrawn by code", "`summary.csv` [table=wave, experience, mean]"),
     ("3", "Participation: log-likelihood by lambda", (251, 258),
      "redrawn: mean of five implicates, normalised weights, grid from -1",
      "`lambda_profile.csv` [power, participation, pooled]"),
@@ -498,8 +512,10 @@ FIGURE_ROWS = [
 ]
 
 NEW_ROWS = [
-    ("Appendix: what changed since the thesis", "`bridge_table.csv` (panels A to D of `bridge_table.md`); the change "
-     "of pension control from `pension_control.csv`; the change of standard errors from `replicate_se.csv`"),
+    ("Appendix: what changed since the thesis (three tables: participation, the other regressions, the descriptive "
+     "numbers)", "`bridge_table.csv`; the change of pension control from `pension_control.csv`; the change of standard "
+     "errors from `replicate_se.csv`; descriptive numbers and the Figure 1 correlation from `summary.csv`, against "
+     "`config/thesis_targets.csv`"),
     ("Age profiles before and after 2008 (Step 2.1)", "`age_profiles.csv`"),
     ("Strength at a fixed lambda and the standardised effect (Step 2.2)", "`strength.csv`"),
     ("Pension control: holding, eligibility, offer, none (Step 1.5)", "`pension_control.csv`"),
@@ -582,11 +598,11 @@ def render():
         "",
     ]
     out += [f"{i}. {c}" for i, c in enumerate(CHOICES, 1)]
-    out += ["", "## What step A2 has to add (no regression among them)", "",
-            "- Thesis Table 1 on the corrected data, with participation rates by wave.",
-            "- The series behind Figures 1, 2 and 7, and their three correlations.",
-            "- The real return of 2008, from the return series.",
-            "- Everything else in the map already has its source in `output/tables`.",
+    out += ["", "## Added in step A2", "",
+            "`code/02_analysis/21_summary.do` (with its Python twin) writes `output/tables/summary.csv`: thesis Table 1 on",
+            "the corrected data, participation by wave, the series and correlations behind Figures 1, 2 and 7, and the",
+            "real return of 2008. With it every row of the map has its source; the literature numbers are checked",
+            "against the published sources in step A3.",
             "", "## Tables", ""]
     out += exhibit_table(TABLE_ROWS, "Thesis table")
     out += ["", "## Figures", ""]
