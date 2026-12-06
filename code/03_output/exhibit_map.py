@@ -105,7 +105,7 @@ use(62, "pooled lambda 1.0", LAMBDA_POOLED)
 row(62, "Malmendier and Nagel's lambda of approximately 1.3", "cite")
 row(62, '"does not extend to the risky asset share or self-reported risk tolerance"', "replaced",
     "risky share of participants {:.3f} ({:.3f}) at lambda {:.1f}; risk tolerance {:.3f} ({:.3f}) at lambda {:.1f}: "
-    "risk tolerance now replicates and returns to the main table (decision 112)",
+    "risk tolerance now has their sign and is significant, at under half the size of their coefficient, and returns to the main table (decisions 112, 117)",
     [rep("risky_share_pooled", ["b", "se_rep", "lambda"]), rep("risk_tolerance_pooled", ["b", "se_rep", "lambda"])])
 use(62, "pre-crisis lambda 1.2", LAMBDA_PRE)
 use(62, "post-2008 bootstrap: lambda about 2.5 in 51% of draws, 0 in 42%, 7% elsewhere", LAMBDA_POST)
@@ -411,7 +411,7 @@ use(883, 'marginal effect 1.830; 10th to 90th percentile about 4.4 pp; "roughly 
 row(883, "approximately 1.3 (Malmendier and Nagel)", "cite")
 row(885, "DC/IRA share coefficient 0.369; 401(k); late 1990s; Pension Protection Act of 2006; 1960-2007", "dropped",
     "the control is dropped (decision 74); the passage on why the risky-share result fails goes with it")
-row(885, '"non-replication" of risk tolerance', "replaced", "rewritten: it replicates, {:.3f} ({:.3f})",
+row(885, '"non-replication" of risk tolerance', "replaced", "rewritten: same sign and significant, {:.3f} ({:.3f}), at under half the size of their coefficient (decision 117)",
     [rep("risk_tolerance_pooled", ["b", "se_rep"])])
 row(892, "lambda 1.2 before; peaks near 0 and about 2.5 after 2008", "replaced",
     "{:.1f} before; after 2008, within 1.92 of the best: {}",
