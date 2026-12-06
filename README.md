@@ -150,6 +150,7 @@ specification (`spec_tag` in `code/lib/config.py`), so they are never mixed with
 | `code/lib/` | Shared functions in Stata and Python: experienced returns, probit and the other estimators, Rubin's rules, replicate weights, bootstrap, the two-period model. |
 | `tests/` | Known-truth tests (`python -m pytest`), and Stata tests run by `run_all.do`: lambda by value, Rubin's rules, the thesis rebuild (Gate 0), the seal on the held-back waves. |
 | `paper/` | `main.tex` and `sections/`. No number of the results is typed: all come from `numbers.tex`. `Initial Latex/` is the thesis source as submitted. |
+| `coding_sample/` | A self-contained excerpt of the estimation (experienced returns, the lambda search, Rubin's rules, replicate standard errors) with an example on simulated data that needs no SCF files; see its README. |
 | `archive/thesis_2026-05/` | The thesis code and logs as they were. Nothing runs from here. |
 
 ### License for code
