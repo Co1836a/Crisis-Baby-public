@@ -20,45 +20,13 @@
 * Python twin and check: code/02_analysis/17_replicate_se.py (python, compare, table).
 set varabbrev off
 
-* --- the first rep_check replicate weights, for the check
+* --- the data, with the first rep_check replicate weights for the check (rw1 ...: replicate_check_weights in
+*     code/lib/estimate.do reads them from the raw files and merges them on)
 local K = $rep_check
-tempfile rw
-local first = 1
-foreach y of global waves {
-    local yy = substr("`y'", 3, 2)
-    local file "p`yy'_rw1.dta"
-    if `y' == 2001 local file "scf2001rw1s.dta"
-    local wt ""
-    local mm ""
-    forvalues r = 1/`K' {
-        local wt "`wt' wt1b`r'"
-        local mm "`mm' mm`r'"
-    }
-    * Names: lower case in 2001 and 2019; upper case with YY1 in 1992-2016; upper case with XX1 in 1989
-    capture use yy1 `wt' `mm' using "$root/data/raw/scf/replicate_weights/`file'", clear
-    if _rc {
-        capture use YY1 `=upper("`wt' `mm'")' using "$root/data/raw/scf/replicate_weights/`file'", clear
-        if _rc use XX1 `=upper("`wt' `mm'")' using "$root/data/raw/scf/replicate_weights/`file'", clear
-        rename *, lower
-        capture rename xx1 yy1
-    }
-    confirm variable yy1
-    forvalues r = 1/`K' {
-        gen double rw`r' = cond(missing(wt1b`r'), 0, wt1b`r'*mm`r')
-    }
-    keep yy1 rw*
-    gen int year = `y'
-    if `first' == 0 append using `rw'
-    save `rw', replace
-    local first = 0
-}
-
 use_analysis
 confirm variable wgt_norm risktol
 gen double cluster_id = year*1000 + 5*floor((year - age)/5)
-merge m:1 year yy1 using `rw', keep(master match)
-assert _merge == 3 if implicate == 1
-drop _merge
+replicate_check_weights
 
 local specs ""
 foreach o in participation taxable retirement {
