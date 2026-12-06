@@ -25,15 +25,15 @@
 | 5 timing | 7.601 (1.904) | 9.239 (2.688) | 2.140 (2.867) |
 | 6 vintage | 7.601 (1.904) | 9.239 (2.688) | 2.140 (2.867) |
 
-**B. Participation probit: the lambda each step would choose, and the coefficient there.** First number: best lambda on implicate 1 (the thesis rule). Second: best lambda on the log-likelihood summed over five implicates (the Step 1.3 rule), with the coefficient at that lambda. Grid 0 to 5; a star marks a lambda at the edge of the grid.
+**B. Participation probit: the lambda each step would choose, and the coefficient there.** First number: best lambda on implicate 1 (the thesis rule). Second: best lambda on the log-likelihood summed over five implicates (the Step 1.3 rule), with the coefficient at that lambda. Grid -1 to 5; a star marks a lambda at the edge of the grid.
 
 | Step | Pooled: lambda | Pooled: coefficient | Pre-2008: lambda | Pre-2008: coefficient | Post-2008: lambda | Post-2008: coefficient |
 | --- | --- | --- | --- | --- | --- | --- |
-| 0 thesis | 1.0 / 1.2 | 7.741 (1.588) | 1.2 / 1.3 | 9.017 (2.180) | 0.0* / 2.6 | 3.030 (1.819) |
-| 1 educ | 0.9 / 1.0 | 8.534 (1.691) | 1.2 / 1.3 | 9.672 (2.190) | 0.0* / 2.6 | 3.199 (1.822) |
-| 2 deflation | 0.9 / 1.1 | 8.209 (1.637) | 1.2 / 1.3 | 9.467 (2.191) | 0.0* / 2.6 | 3.197 (1.821) |
-| 3 risk | 0.9 / 1.1 | 8.209 (1.637) | 1.2 / 1.3 | 9.467 (2.191) | 0.0* / 2.6 | 3.197 (1.821) |
-| 4 reteq | 0.9 / 1.1 | 8.209 (1.637) | 1.2 / 1.3 | 9.467 (2.191) | 0.0* / 2.6 | 3.197 (1.821) |
+| 0 thesis | 1.0 / 1.2 | 7.741 (1.588) | 1.2 / 1.3 | 9.017 (2.180) | -0.2 / 2.6 | 3.030 (1.819) |
+| 1 educ | 0.9 / 1.0 | 8.534 (1.691) | 1.2 / 1.3 | 9.672 (2.190) | -0.2 / 2.6 | 3.199 (1.822) |
+| 2 deflation | 0.9 / 1.1 | 8.209 (1.637) | 1.2 / 1.3 | 9.467 (2.191) | -0.2 / 2.6 | 3.197 (1.821) |
+| 3 risk | 0.9 / 1.1 | 8.209 (1.637) | 1.2 / 1.3 | 9.467 (2.191) | -0.2 / 2.6 | 3.197 (1.821) |
+| 4 reteq | 0.9 / 1.1 | 8.209 (1.637) | 1.2 / 1.3 | 9.467 (2.191) | -0.2 / 2.6 | 3.197 (1.821) |
 | 5 timing | 0.8 / 0.9 | 7.687 (1.927) | 1.0 / 1.1 | 9.172 (2.671) | 2.5 / 2.5 | 7.866 (4.306) |
 | 6 vintage | 0.8 / 0.9 | 7.687 (1.927) | 1.0 / 1.1 | 9.172 (2.671) | 2.5 / 2.5 | 7.867 (4.305) |
 

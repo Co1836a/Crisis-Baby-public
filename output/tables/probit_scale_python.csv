@@ -15,7 +15,7 @@ controls,pre,common,plan_eligible,1.1,0.8820831912,0.03088349794
 probit,post,common,b,1.1,-1.734077691,11.07580996
 probit,post,common,ame,1.1,-0.4322628,2.756271786
 probit,post,common,ratio_college,1.1,-2.493694156,15.70177574
-probit,post,common,lpm,1.1,-0.9503737537,2.931811742
+probit,post,common,lpm,1.1,-0.9503737538,2.931811742
 controls,post,common,educ_hs,1.1,0.2528879695,0.04894087208
 controls,post,common,educ_somecol,1.1,0.4166180142,0.04939657146
 controls,post,common,educ_college,1.1,0.7062219819,0.05146571712
