@@ -72,3 +72,20 @@ def test_commands():
 def test_config_has_what_the_pipeline_reads():
     cfg = rp.load_config()
     assert int(cfg["rep_jobs"]) >= 1 and int(cfg["boot_jobs"]) >= 1 and str(cfg["bridge_run"]).split()
+
+
+def test_missing_packages(tmp_path):
+    req = tmp_path / "requirements.txt"
+    req.write_text("pytest==9.2.0\n# a comment\n\nno_such_package_for_this_test==1.0\n")
+    assert rp.missing_packages(req) == ["no_such_package_for_this_test==1.0"]
+    assert rp.missing_packages() == []                     # this Python has what requirements.txt lists
+
+
+def test_preflight_names_what_is_missing(monkeypatch):
+    monkeypatch.setattr(rp, "missing_packages", lambda: ["pytest==9.2.0"])
+    monkeypatch.setattr(rp, "stata_program", lambda: ("C:/nowhere/Stata.exe", False))
+    plan = [("build", [("stata", (("run_all.log",), []))]), ("tests", [("python", ["python", "-m", "pytest"])])]
+    problems = rp.preflight(plan)
+    assert len(problems) == 2 and "pytest==9.2.0" in problems[0] and "pip install" in problems[0]
+    assert "C:/nowhere/Stata.exe" in problems[1]
+    assert rp.preflight([("paper", [("latex", ["pdflatex"])])]) == []

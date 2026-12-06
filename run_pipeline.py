@@ -37,9 +37,12 @@ Stata is started through run_stata.bat on Windows (the path of the Stata program
 through the program named in the environment variable STATA_EXE, in batch mode. A Stata stage has succeeded
 when its log ends with the line "Finished ..." and holds no Stata error code.
 
-The pipeline stops at the first command that fails and says how to go on. Every command, with its time, is
+Before anything runs, the pipeline checks that the Python packages of requirements.txt can be imported and
+that Stata can be found, so that a missing package does not stop it after the build. It stops at the first
+command that fails and says how to go on. Every command, with its time, is
 appended to output/logs/pipeline.log. Run from the project root. Nothing here opens the sealed waves.
 """
+import importlib.util
 import os
 import re
 import shutil
@@ -138,6 +141,39 @@ def show(kind, what):
     return " ".join(str(x) for x in argv) + ("   (in paper/)" if kind == "latex" else "")
 
 
+# ---- checks before anything runs --------------------------------------------------------------------------------
+def missing_packages(requirements=ROOT / "requirements.txt"):
+    """The lines of requirements.txt whose package cannot be imported by this Python."""
+    lines = [x.strip() for x in Path(requirements).read_text().splitlines() if x.strip() and not x.startswith("#")]
+    return [x for x in lines if importlib.util.find_spec(re.split(r"[=<>~!\[ ]", x)[0].replace("-", "_")) is None]
+
+
+def stata_program():
+    """Where Stata is expected, and whether it is there: (text for a message, found)."""
+    if os.name == "nt":
+        bat = ROOT / "run_stata.bat"
+        m = re.search(r'^set STATA="?([^"\r\n]+)"?', bat.read_text(errors="replace"), re.M) if bat.exists() else None
+        return (m.group(1) if m else "run_stata.bat"), bool(m) and Path(m.group(1)).exists()
+    program = os.environ.get("STATA_EXE", "")
+    return (program or "the environment variable STATA_EXE"), bool(program) and shutil.which(program) is not None
+
+
+def preflight(plan):
+    """Problems that would stop the run later, as messages; empty if there are none."""
+    kinds = {kind for _, cmds in plan for kind, _ in cmds}
+    problems = []
+    if "python" in kinds:
+        missing = missing_packages()
+        if missing:
+            problems.append("Python packages that this Python cannot import: " + ", ".join(missing) + "\n"
+                            f"    install them with:  \"{sys.executable}\" -m pip install " + " ".join(missing))
+    if "stata" in kinds:
+        where, found = stata_program()
+        if not found:
+            problems.append(f"Stata was not found ({where}): set the path in run_stata.bat (Windows) or STATA_EXE")
+    return problems
+
+
 # ---- running --------------------------------------------------------------------------------------------------
 def record(line):
     LOGS.mkdir(parents=True, exist_ok=True)
@@ -224,6 +260,9 @@ def main(argv):
             for kind, what in cmds:
                 print(f"    {show(kind, what)}")
         return
+    problems = preflight(plan)
+    if problems:
+        sys.exit("Nothing was run.\n" + "\n".join(problems))
     record(f"pipeline started: stages {' '.join(stages)}")
     start = time.time()
     for stage, cmds in plan:
