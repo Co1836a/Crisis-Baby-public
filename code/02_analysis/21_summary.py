@@ -123,8 +123,8 @@ def run_python():
             int(rows.sum()))
 
     r = pd.read_stata(cfg["derived"] / "returns_annual.dta")
-    # the row labelled y holds the return from January of y-1 to January of y: calendar year y-1 (01_returns.do)
-    crisis = r.loc[r.year == cfg["crisis_year"] + 1, "real_return"]
+    # the row labelled y holds the return of calendar year y (01_returns.do)
+    crisis = r.loc[r.year == cfg["crisis_year"], "real_return"]
     assert len(crisis) == 1
     add("returns", cfg["crisis_year"], "real_return", "value", float(crisis.iloc[0]))
 

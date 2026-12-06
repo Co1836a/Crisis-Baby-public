@@ -30,6 +30,22 @@ def test_recent_years_weigh_more_when_lambda_positive():
     assert np.all(np.diff(w) < 0)            # k = 1 (last year) first
 
 
+def test_rows_are_labelled_by_calendar_year(cfg, returns):
+    """Row y is the return of calendar year y: 2008 is the crash and 2009 the rebound (decision 121)."""
+    crash = cfg["crisis_year"]
+    assert returns[crash] < -0.30 and returns[crash + 1] > 0.20
+    assert returns.index.min() == 1871                     # Shiller's first January is 1871
+
+
+def test_most_recent_year_of_a_history(returns):
+    """A household head aged 2 has one year of history: the year before the survey under calendar timing,
+    two years before under the thesis timing."""
+    for wave in (2007, 2010):
+        assert experience(returns, 2, wave, 1.0, SHIFT["calendar"]) == returns[wave - 1]
+        assert experience(returns, 2, wave, 1.0, SHIFT["thesis"]) == returns[wave - 2]
+    assert SHIFT["calendar"] == 0                          # the code is the formula of the paper: R[t - k]
+
+
 def test_lambda_zero_is_plain_average(cfg, returns):
     shift = SHIFT[cfg["return_timing"]]
     for wave in cfg["waves"]:

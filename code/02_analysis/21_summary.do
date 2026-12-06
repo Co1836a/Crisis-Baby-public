@@ -105,9 +105,9 @@ foreach s in pooled pre post {
     display as text "correlation across waves, `s': " %6.3f `r' " (" `k' " waves)"
 }
 
-* --- returns: the row labelled y holds the return from January of y-1 to January of y, calendar year y-1
+* --- returns: the row labelled y holds the return of calendar year y (01_returns.do)
 use year real_return using "$derived/returns_annual.dta", clear
-quietly summarize real_return if year == $crisis_year + 1, meanonly
+quietly summarize real_return if year == $crisis_year, meanonly
 assert r(N) == 1
 post `results' ("returns") ("$crisis_year") ("real_return") ("value") (r(mean)) (.)
 postclose `results'

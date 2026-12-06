@@ -1,6 +1,8 @@
 * Experienced returns A(age, wave; lambda) on the lambda grid, merged onto the household file.
 *   A = sum_{k=1}^{age-1} (age-k)^lambda * R[wave-k+shift] / sum_{k=1}^{age-1} (age-k)^lambda
-*   shift = 0 (thesis timing) or 1 (calendar timing); R[y] is the row labelled y in returns_annual.dta.
+*   R[y] is the return of calendar year y (the row labelled y in returns_annual.dta). shift = 0 is calendar
+*   timing, the formula of the paper: the most recent year of a wave-t history is t-1. shift = -1 is the thesis
+*   timing, kept for Gate 0 and the bridge: the most recent year is t-2.
 * In:  data/derived/returns_annual.dta, data/derived/scf_households.dta
 * Out: data/derived/experience_lookup.dta   year x age, columns A_j, Apos_j, Aneg_j with lambda = min + j*step,
 *                                            for $waves and the holdout waves $holdout_waves (ages and years only)
@@ -13,8 +15,8 @@
 *      data/derived/scf_analysis.dta        the household file with experience_lookup.dta merged on
 set varabbrev off
 
-if      "$return_timing" == "thesis"   local shift = 0
-else if "$return_timing" == "calendar" local shift = 1
+if      "$return_timing" == "thesis"   local shift = -1
+else if "$return_timing" == "calendar" local shift = 0
 else {
     display as error "return_timing must be thesis or calendar"
     exit 198

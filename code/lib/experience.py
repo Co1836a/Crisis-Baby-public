@@ -2,15 +2,16 @@
 
     A_it(lambda) = sum_{k=1}^{age-1} w(k) R[t - k + shift],   w(k) = (age-k)^lambda / sum_j (age-j)^lambda
 
-R[y] is the row labelled y in data/derived/returns_annual.dta: the real total return from January
-y-1 to January y. shift = 0 is the thesis timing (the most recent return in a wave-t history is the
-row t-1, i.e. calendar year t-2); shift = 1 is calendar timing (calendar year t-1). This is the same
-formula as code/01_build/03_experience.do; tests/test_experience.py checks the two agree.
+R[y] is the row labelled y in data/derived/returns_annual.dta: the real total return of calendar year y
+(January of y to January of y+1). shift = 0 is calendar timing, the formula of the paper: the most recent
+return in a wave-t history is that of year t-1. shift = -1 is the thesis timing, kept for Gate 0 and the
+bridge: the most recent year is t-2. This is the same formula as code/01_build/03_experience.do;
+tests/test_experience.py checks the two agree.
 """
 import numpy as np
 import pandas as pd
 
-SHIFT = {"thesis": 0, "calendar": 1}
+SHIFT = {"thesis": -1, "calendar": 0}
 
 
 def history_weights(age, lam):
