@@ -24,12 +24,14 @@ Reserve no longer serves; see below. The paper's main results do not need them.
 
 ### Statement about rights
 
-- [ ] I certify that the author of the manuscript has legitimate access to and permission to use the data used in
+- [x] I certify that the author of the manuscript has legitimate access to and permission to use the data used in
   this manuscript.
 - [ ] I certify that the author of the manuscript has documented permission to redistribute/publish the data
-  contained within this replication package. *(Not applicable: no data are included; see below.)*
+  contained within this replication package.
 
-*(To be ticked by the author before publication.)*
+The second box is not ticked. The package redistributes no SCF data. It does keep, in
+`archive/thesis_2026-05/data_shiller_manual/`, three spreadsheets of the thesis built by hand from Shiller's freely
+posted series; no written permission to redistribute them is documented.
 
 ### License for data
 
@@ -155,7 +157,9 @@ specification (`spec_tag` in `code/lib/config.py`), so they are never mixed with
 
 ### License for code
 
-**[To be chosen by the author before publication.]**
+The code is released under the MIT License (`LICENSE`). The text of the paper (`paper/main.tex`,
+`paper/sections/`, `paper/main.pdf`) and its figures (`paper/figures/`) are (c) 2026 Hanbing Chen, all rights
+reserved; the MIT License does not cover them.
 
 ## Instructions to replicators
 
