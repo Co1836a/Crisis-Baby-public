@@ -619,9 +619,9 @@ def render():
             "| 98 | 0.8 per cent (Malmendier and Shen) | number removed; not checked against the article |",
             "| 100 | 0.6 percentage point (Giglio and others) | number removed; the NBER summary of the working paper gives about 0.7 |",
             "| 907 | loss-aversion parameter 2.25 | passage dropped (plan Step 1.8) |",
-            "", "The 23 Malmendier and Nagel numbers were read from the authors' final manuscript of the published article",
-            "twice, independently, on 6 December 2026, and all match (decision 117); H. Chen spot-checks 10.627, 6.692",
-            "and 1.325 against the typeset tables in the journal.",
+            "", "The 23 Malmendier and Nagel numbers were read twice, independently, from the authors' final manuscript, and",
+            "then checked by H. Chen against the published article (QJE 126(1), Tables I to IV and the 10.2 pp sentence",
+            "on p. 392), all on 6 December 2026: all match (decision 117).",
             "", "## Tables", ""]
     out += exhibit_table(TABLE_ROWS, "Thesis table")
     out += ["", "## Figures", ""]
