@@ -86,6 +86,9 @@ global crisis_year  2008
 * on implicate 1 (code/lib/replicate.py). rep_check: how many of the replicate fits of each spec Stata redoes, as
 * its check of the Python loop (17_replicate_se.do).
 global rep_check    3
+* Worker processes of the replicate loops (17_replicate_se.py, 19_age_profiles.py, 20_strength.py) when
+* run_pipeline.py starts them; --jobs on the command line overrides it. Any number gives the same results.
+global rep_jobs     2
 * Bootstrap that redoes the lambda search in every draw (18_bootstrap.py, run_bootstrap.bat): number of draws,
 * draws per chunk file (a stopped run loses at most the chunks in progress), worker processes (at most the
 * number of processor cores). Draw d uses the seed base_seed + d.

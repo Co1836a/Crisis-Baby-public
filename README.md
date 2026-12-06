@@ -16,6 +16,16 @@ Next: the text of version 1 (plan Step 1.8), then the coding sample; the identif
 
 ## How to run
 
+**Everything in one command:** `python run_pipeline.py` (or double-click `run_pipeline.bat`). It runs, in order: the
+Stata build and tests with the bridge steps, `pytest`, the lambda searches, the replicate loops, the bootstrap, the
+Stata tables, the Python twins (`python`, `compare`, `table`; a comparison that does not print MATCH stops the run),
+the bridge table, the paper's numbers, tables and figures, and `pdflatex` on `paper/main.tex`. Several hours on a
+first run; replicate fits and bootstrap draws of an unchanged specification are skipped on the next. `--list` prints
+the commands without running them, `--from <stage>`, `--only <stage> ...` and `--skip <stage> ...` choose stages,
+`--scripts <name> ...` restricts the table stages to some scripts. It stops at the first failure and says how to go
+on; `output/logs/pipeline.log` records each command and its time. The paragraphs below describe the same steps one
+by one.
+
 Double-click `run_stata.bat` (runs Stata in the background, no window), or in Stata (StataNow 19.5): `cd` to
 this folder, then `do run_all.do`. About two minutes. The log is `output/logs/run_all.log`.
 `run_all.do` builds the data under the settings in `config/config.do` (into `data/derived/`) and then runs

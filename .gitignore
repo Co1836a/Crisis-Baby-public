@@ -49,3 +49,8 @@ archive/**/data_shiller_manual/Shiller.xls
 /run_request.txt
 /runner.log
 /runner_status.txt
+
+# LaTeX log of the paper, and the record run_pipeline.py keeps of its commands
+/paper/*.log
+/paper/*.toc
+/output/logs/pipeline.log
