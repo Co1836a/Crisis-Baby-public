@@ -20,13 +20,9 @@ foreach y of global waves {
     local yy = substr("`y'", 3, 2)
 
     * --- variables that the summary extract does not carry
-    capture use yy1 y1 x3014 x3822 x4135 x4136 x4137 x4138 x4735 x4736 x4737 x4738 ///
-        using "$root/data/raw/scf/full/p`yy'i6.dta", clear
-    if _rc {
-        use YY1 Y1 X3014 X3822 X4135 X4136 X4137 X4138 X4735 X4736 X4737 X4738 ///
-            using "$root/data/raw/scf/full/p`yy'i6.dta", clear
-        rename *, lower
-    }
+    *     (scf_use, code/lib/scf.do: lower or upper case, and the 1989 identifiers xx1 and x1 of a fresh download)
+    scf_use yy1 y1 x3014 x3822 x4135 x4136 x4137 x4138 x4735 x4736 x4737 x4738 ///
+        using "$root/data/raw/scf/full/p`yy'i6.dta"
     tempfile full
     save `full'
 

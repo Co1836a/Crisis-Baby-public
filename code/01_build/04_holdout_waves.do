@@ -22,8 +22,8 @@ program define holdout_sealed_part
     foreach y of local waves {
         local yy = substr("`y'", 3, 2)
         quietly {
-            use yy1 y1 x3014 x3822 x4135 x4136 x4137 x4138 x4735 x4736 x4737 x4738 ///
-                using "$root/data/raw/scf/full/p`yy'i6.dta", clear
+            scf_use yy1 y1 x3014 x3822 x4135 x4136 x4137 x4138 x4735 x4736 x4737 x4738 ///
+                using "$root/data/raw/scf/full/p`yy'i6.dta"
             save `full', replace
             use yy1 y1 lf occat1 income networth liq fin equity stocks stmutf reteq thrift irakh dbplant ///
                 internet iinternet using "$root/data/raw/scf/`vintage'/rscfp`y'.dta", clear

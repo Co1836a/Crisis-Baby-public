@@ -63,9 +63,8 @@ package (`output/tables/bridge_table.csv`, `gate0_comparison.csv`), so the appen
 SCF pages: the current survey at <https://www.federalreserve.gov/econres/scfindex.htm>, earlier surveys at
 `https://www.federalreserve.gov/econres/scf_YEAR.htm` (linked from "Previous Surveys"). Unzip each Stata file into
 the folder above. Variable names may come in upper or lower case, and the 1989 files may name the identifiers
-`X1` and `XX1` in place of `Y1` and `YY1`; the code accepts these in the extracts and the replicate weights.
-**Known issue:** it does not yet accept them in the 1989 full public file, so a fresh download of `p89i6.dta`
-with those names stops the build. `data/README.md` describes each folder in more detail.
+`X1` and `XX1` in place of `Y1` and `YY1`; the code accepts every one of these spellings (`scf_use` in
+`code/lib/scf.do` reads the full public files). `data/README.md` describes each folder in more detail.
 
 Shiller revises his file from time to time (the most recent months and the CPI). A file downloaded later than
 30 January 2026 can therefore give slightly different returns for the last years of the sample.

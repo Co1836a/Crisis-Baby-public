@@ -26,7 +26,7 @@ if _rc {
     exit 601
 }
 do "$root/config/config.do"
-foreach lib in rubin holdout lambda profiles estimate {
+foreach lib in rubin holdout lambda profiles estimate scf {
     do "$root/code/lib/`lib'.do"
 }
 
@@ -75,6 +75,8 @@ display _newline "=== tests/stata/test_lambda ==="
 do "$root/tests/stata/test_lambda.do"
 display _newline "=== tests/stata/test_rubin ==="
 do "$root/tests/stata/test_rubin.do"
+display _newline "=== tests/stata/test_scf_use ==="
+do "$root/tests/stata/test_scf_use.do"
 if "$check_gate0" == "1" {
     local ++step
     display _newline "=== tests/stata/test_gate0 ==="
