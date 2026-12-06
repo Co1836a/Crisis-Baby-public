@@ -35,8 +35,9 @@ every draw is \bootLoPooled{} to \bootHiPooled, and with $\lambda$ held at \lamP
 95 per cent interval of \ciLoRisk{} to \ciHiRisk; the values of $\lambda$ within \lamCutoff{} of the best
 run from \lamSetRisk. Households with higher experienced returns say that they are willing to take more
 financial risk. \citet{MalmendierNagel2011} report \mnBetaRiskTolerance{} (\mnSeBetaRiskTolerance) at
-$\lambda = \mnLamRiskTolerance$ on the waves of their sample that ask the question. My estimate has the same sign and a
-similar $\lambda$, and is smaller.
+$\lambda = \mnLamRiskTolerance$ on the waves of their sample that ask the question. My estimate has the same sign and is
+statistically significant, but it is under half the size of theirs; their $\lambda$ lies inside the set my
+data allow.
 
 \emph{Risky share.} Among stock-market participants, column~(2), the coefficient is \betaShare{}
 (\seShare) and the chosen $\lambda$ is \lamShare: negative, and with a negative $\lambda$.
@@ -109,8 +110,8 @@ pieces of that set, the coefficient is \betaPostAtZero. The bootstrap makes the 
 \bootPostDraws{} draws the chosen $\lambda$ has a median of \bootLamMedPost{} and a 95 per cent range of
 \bootLamLoPost{} to \bootLamHiPost; it is negative in \bootNegLamPctPost{} per cent of draws. The 95 per
 cent interval of the coefficient with $\lambda$ searched is \bootLoPost{} to \bootHiPost, against
-\bootFixedLoPost{} to \bootFixedHiPost{} with $\lambda$ held at \lamPost. The standard deviation of the
-coefficient across draws is \bootSdPost, several times the conventional standard error. Before
+\bootFixedLoPost{} to \bootFixedHiPost{} with $\lambda$ held at \lamPost. With $\lambda$ searched, the standard
+deviation of the coefficient across draws is \bootSdPost, several times the conventional standard error. Before
 \crisisYear{} the corresponding numbers are \bootSdPre{} and \sePre.
 
 \input{tables/bootstrap}
@@ -215,6 +216,12 @@ interval is \bootEffectChangeLoPts{} to \bootEffectChangeHiPts{} points, and the
 \bootEffectWithinChangeLoPts{} to \bootEffectWithinChangeHiPts, and the effect is smaller in
 \bootEffectWithinSmallerPct{} per cent of draws.
 
+With $\lambda$ held at the pooled value of \lamPooled{} in both periods, the change in the standardised effect
+is larger, \effectCommonChangePts{} points (\seEffectCommonChangePts), and would be significant on its own
+standard error. That standard error holds fixed a $\lambda$ which the post-2008 data do not determine, and
+at that $\lambda$ the post-2008 gap in experienced returns is especially small (see below); the interval with
+$\lambda$ searched, given above, is the one to read.
+
 This is the nearest the paper comes to a finding about the period after \crisisYear: experienced returns
 probably account for less of the differences in stockholding between households than they did before.
 The intervals include no change, so it is a statement about where most of the evidence lies and not a
@@ -260,7 +267,9 @@ $\lambda = \lamTaxablePooled$, and \betaRetirementPooled{} (\seRetirementPooled)
 $\lambda = \lamRetirementPooled$. Before \crisisYear{} the coefficients are \betaTaxablePre{}
 (\seTaxablePre) at $\lambda = \lamTaxablePre$ and \betaRetirementPre{} (\seRetirementPre) at
 $\lambda = \lamRetirementPre$. Experienced returns predict both kinds of stock ownership before
-\crisisYear. The two outcomes choose different values of $\lambda$, so their coefficients are in different
+\crisisYear. On all waves the taxable coefficient is less well determined: its 95 per cent interval is
+\ciLoTaxablePooled{} to \ciHiTaxablePooled, and the values of $\lambda$ within \lamCutoff{} of the best run
+from \lamSetTaxablePooled, the whole grid. The two outcomes choose different values of $\lambda$, so their coefficients are in different
 units; Panel~B of the table puts them at one $\lambda$, where on all waves they are
 \betaTaxablePooledThesisLam{} (\seTaxablePooledThesisLam) and \betaRetirementPooledThesisLam{}
 (\seRetirementPooledThesisLam). I draw no conclusion about which account type responds more.
@@ -282,10 +291,11 @@ coefficients rise from the earliest piece of life to the most recent: for thirds
 \betaThirdOnePooled, \betaThirdTwoPooled{} and \betaThirdThreePooled. The pattern before \crisisYear{} is
 the same (thirds: \betaThirdOnePre, \betaThirdTwoPre, \betaThirdThreePre; $p = \pStepThirdsPre$). Recent
 returns count for more than early ones, as a positive $\lambda$ implies, and no functional form is needed
-to see it. After \crisisYear{} the pattern is not there: the thirds are \betaThirdOnePost,
-\betaThirdTwoPost{} and \betaThirdThreePost, and equal coefficients are not rejected for them
-($p = \pStepThirdsPost$), though they are for halves ($p = \pStepHalvesPost$) and quarters
-($p = \pStepQuartersPost$).
+to see it. After \crisisYear{} the evidence is mixed. With halves, the recent half
+still carries the larger coefficient and equal coefficients are rejected ($p = \pStepHalvesPost$). With
+thirds the coefficients are \betaThirdOnePost, \betaThirdTwoPost{} and \betaThirdThreePost, and equal
+coefficients are not rejected ($p = \pStepThirdsPost$). With quarters they are rejected
+($p = \pStepQuartersPost$), but the coefficients do not rise from the earliest piece to the most recent.
 
 \input{tables/forms}
 

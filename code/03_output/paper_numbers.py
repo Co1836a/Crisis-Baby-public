@@ -195,6 +195,10 @@ for tag, outcome in (("Taxable", "taxable"), ("Retirement", "retirement")):
         add("t" + tag + stag, ".2f", tstat(look))
         add("lam" + tag + stag, ".1f", look, 2)
     add("lamSet" + tag + "Post", "s", lambda_set(outcome, "post"))
+    if outcome == "taxable":            # on all waves the taxable coefficient is not well determined (step A4)
+        for end, col in (("Lo", "lo_rep"), ("Hi", "hi_rep")):
+            add(f"ci{end}TaxablePooled", ".2f", rep("taxable_pooled", col))
+        add("lamSetTaxablePooled", "s", lambda_set(outcome, "pooled"))
     pair(tag + "PooledThesisLam", L("lambda_rule.csv", ["b", "se"], outcome=outcome, sample="pooled", item="thesis"))
 
 # ---- gains and losses (model standard errors: decision 91) ------------------------------------------------
@@ -310,6 +314,7 @@ add("lamCutoff", ".2f", D("code/03_output/lookup.py: CUTOFF (half the 95 per cen
 for tag, s in SAMPLES[1:]:
     add("spreadCommonPts" + tag, ".1f", strength("common", f"spread_{s}", scale=100))
 est("effectCommonPtsPre", strength("common", "delta_pre", ["est", "se_rep"], scale=100), ".1f")
+est("effectCommonChangePts", strength("common", "delta_diff", ["est", "se_rep"], scale=100), ".1f")
 # return timing: the bridge step before the change of timing (thesis timing) and the step after it (calendar
 # timing), each sample at the lambda its five implicates choose; thesis controls and model standard errors
 for tag, profile in (("ThesisTiming", "reteq"), ("CalendarTiming", "timing")):
@@ -326,6 +331,37 @@ for _, r in pd.read_csv(ROOT / "config" / "literature.csv").iterrows():
     if not r.macro.isalpha() or any(r.macro == m[0] for m in MACROS + LITERATURE):
         raise ValueError(f"literature.csv: macro name {r.macro}")
     LITERATURE.append((r.macro, tex_number(float(r.value) * float(r.scale), r.format), f"{r.source}; {r.checked}"))
+
+
+# ---- wording that rests on a comparison of two numbers: stop if it no longer holds ---------------------------
+def value(name, macros):
+    text = next(t for m, t, _ in macros if m == name)
+    return float(text.replace("\\ensuremath{-}", "-").replace("{,}", ""))
+
+
+THEIR_LAMBDA = float(pd.read_csv(ROOT / "config" / "literature.csv").set_index("macro").value["mnLamRiskTolerance"])
+WORDING = [("risk tolerance: 'same sign, under half the size' of Malmendier and Nagel's coefficient",
+            0 < value("betaRisk", MACROS) < 0.5 * value("mnBetaRiskTolerance", LITERATURE)),
+           ("risk tolerance: 'statistically significant' (95 per cent interval above zero)",
+            value("ciLoRisk", MACROS) > 0),
+           ("risk tolerance: 'their lambda lies inside the set my data allow'",
+            any(float(a) <= THEIR_LAMBDA <= float(b) for a, b in
+                (piece.split(" to ") for piece in lambda_set("risk_tolerance", "pooled").values()[0].split("; ")
+                 if " to " in piece)))]
+HALVES_POST = [tests("post", "halves", f"segment{i}", "b", tab="step_function").values()[0] for i in (1, 2)]
+QUARTERS_POST = [tests("post", "quarters", f"segment{i}", "b", tab="step_function").values()[0] for i in (1, 2, 3, 4)]
+WORDING += [("step function after 2008: 'with halves the recent half still carries the larger coefficient'",
+             HALVES_POST[1] > HALVES_POST[0]),
+            ("step function after 2008: 'with quarters the coefficients do not rise from the earliest to the most recent'",
+             QUARTERS_POST != sorted(QUARTERS_POST)),
+            ("taxable accounts, all waves: 'the whole grid' is within the cut-off",
+             value("lamMin", MACROS) == float(lambda_set("taxable", "pooled").values()[0].split(" to ")[0])
+             and value("lamMax", MACROS) == float(lambda_set("taxable", "pooled").values()[0].split(" to ")[-1])),
+            ("standardised effect at the pooled lambda: the change 'would be significant on its own standard error'",
+             abs(value("effectCommonChangePts", MACROS)) > 1.96 * value("seEffectCommonChangePts", MACROS))]
+for claim, holds in WORDING:
+    if not holds:
+        raise ValueError(f"the text says something the numbers no longer support: {claim}")
 
 
 def write_file(out, macros, head):

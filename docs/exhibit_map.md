@@ -48,8 +48,9 @@ The rows marked "citation" below were checked on 6 December 2026. The numbers th
 | 100 | 0.6 percentage point (Giglio and others) | number removed; the NBER summary of the working paper gives about 0.7 |
 | 907 | loss-aversion parameter 2.25 | passage dropped (plan Step 1.8) |
 
-The Malmendier and Nagel numbers were read from the authors' final manuscript of the published article, as
-extracted text; a comparison with the typeset tables in the journal is still to do (H. Chen).
+The 23 Malmendier and Nagel numbers were read from the authors' final manuscript of the published article
+twice, independently, on 6 December 2026, and all match (decision 117); H. Chen spot-checks 10.627, 6.692
+and 1.325 against the typeset tables in the journal.
 
 ## Tables
 

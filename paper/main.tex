@@ -8,7 +8,7 @@
 % figures/ (paper_tables.py, paper_figures.py). After any new run: python code/03_output/paper_numbers.py,
 % paper_tables.py, paper_figures.py, then compile.
 %
-% TO FILL (H. Chen): \papertitle, \thesiskind, \supervisor below.
+% Title and footnote: as given by H. Chen on 6 December 2026 (decision 117).
 
 \documentclass[12pt]{article}
 \usepackage[margin=1in]{geometry}
@@ -40,18 +40,17 @@
 \input{numbers}
 \input{numbers_literature}
 
-% ---- to fill ------------------------------------------------------------------------------------------------
-\newcommand{\papertitle}{Crisis Babies: Experienced Stock Returns and Stock Market Participation\\before and after 2008}
-\newcommand{\thesiskind}{\textbf{[kind of thesis]}}
-\newcommand{\supervisor}{\textbf{[supervisor]}}
-% -------------------------------------------------------------------------------------------------------------
+\newcommand{\papertitle}{Depression Babies After the Great Recession:\\Experience Effects in the Survey of
+Consumer Finances, \firstWave--\lastWave}
 
 \newcommand{\figurenote}[1]{\par\smallskip{\footnotesize\raggedright\textit{Notes:} #1\par}}
 
 \title{\textbf{\papertitle}%
-\thanks{This paper is a revised and corrected version of my \thesiskind{} thesis. I thank my supervisor,
-\supervisor, for guidance and comments. Appendix~\ref{app:changes} lists every change from the thesis and
-what each one did to the estimates. All errors are mine.}}
+\thanks{This paper is a revised and corrected version of my undergraduate thesis, ``From Depression Babies to
+Crisis Babies: Time-Varying Memory in Financial Risk-Taking'' (EC331, London School of Economics, 2026). I
+thank my supervisor, Matthew Levy, for guidance and comments. Appendix~\ref{app:changes} lists every change
+from the thesis and what each one did to the estimates. All errors are
+mine.}}
 \author{Hanbing Chen}
 \date{Version 1: December 2026}
 
@@ -69,9 +68,9 @@ weighted more heavily than distant ones, and a household at the 90th percentile 
 cannot tell whether the effect changed. The parameter that governs the shape of memory is not pinned down
 by the \nPostWavesWord{} post-crisis waves, and once it is searched over, the 95 per cent interval for the
 post-2008 coefficient runs from \bootLoPostShort{} to \bootHiPostShort. Neither a weaker response to
-experience nor a change in how households weight their past can be shown. The only specification with a
-significant post-2008 fall imposes one age profile on both periods; the fall disappears when the profile
-may differ by period. What the data do suggest is that experience explains less of who holds stocks after
+experience nor a change in how households weight their past can be shown. A significant post-2008 fall
+in the coefficient appears only when one age profile is imposed on both periods; it disappears when the profile may differ by
+period. What the data do suggest is that experience explains less of who holds stocks after
 2008, largely because households of different ages now have more similar return histories: the gap in
 participation between the 90th and 10th percentiles of experienced returns is smaller in
 \bootEffectSmallerPct{} per cent of bootstrap draws, though the 95 per cent interval still includes no

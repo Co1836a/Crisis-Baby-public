@@ -9,7 +9,7 @@ The SCF is a cross-sectional survey of household balance sheets, income and demo
 Reserve has run every three years in its present form since \firstWave. I use the \nWavesWord{} waves from
 \firstWave{} to \lastWave: \nPreWavesWord{} before the crisis of \crisisYear{} (\firstWave--\lastPreWave)
 and \nPostWavesWord{} after it (\postStart--\lastWave). No wave was collected in \crisisYear{} or the year
-after, so the split leaves no wave on both sides. \citet{MalmendierNagel2011} use the waves from
+after, so no wave straddles the split. \citet{MalmendierNagel2011} use the waves from
 \mnFirstYear{} to \mnLastYear, including the precursor surveys before 1983; I start in \firstWave{} because
 multiple imputation and consistent variable definitions begin with that wave. The waves of 2022 and 2025
 are not used anywhere in this paper. They are held back for an out-of-sample test of the specification
@@ -61,7 +61,7 @@ in \peakWaveParticipation, and was \rateFirstPostWaveParticipationPct{} per cent
 \rateLastWaveParticipationPct{} per cent in \lastWave. The two account types moved differently. Taxable
 participation peaked at \ratePeakTaxablePct{} per cent in \peakWaveTaxable{} and was
 \rateLastWaveTaxablePct{} per cent in \lastWave, below its level of \rateFirstWaveTaxablePct{} per cent in
-\firstWave. Retirement participation doubled, from \rateFirstWaveRetirementPct{} per cent in \firstWave{} to
+\firstWave. Retirement participation rose from \rateFirstWaveRetirementPct{} per cent in \firstWave{} to
 \ratePeakRetirementPct{} per cent in \peakWaveRetirement, and was \rateLastWaveRetirementPct{} per cent in
 \lastWave.
 
@@ -74,7 +74,8 @@ The experienced return at $\lambda = \lamFigures$, the value the pooled sample c
 Section~\ref{sec:results}, has a mean of \experienceMeanPct{} per cent and 10th and 90th percentiles of
 \experiencePTenPct{} and \experiencePNinetyPct{} per cent. In \citet{MalmendierNagel2011} the same
 percentiles, at $\lambda = \mnLamSummary$, are \mnExperiencePTenPct{} and \mnExperiencePNinetyPct{} per
-cent. Experienced returns differ less between households in my sample than in theirs. This matters for
+cent. On these numbers experienced returns differ less between households in my sample than in
+theirs, although the two sets of percentiles are taken at different values of $\lambda$. This matters for
 everything that follows: the experience effect is identified from differences in experienced returns
 between households of different ages in the same wave, and Section~\ref{sec:strength} shows that these
 differences shrink further after \crisisYear.

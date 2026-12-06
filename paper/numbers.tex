@@ -199,6 +199,9 @@
 \newcommand{\tTaxablePre}{3.03}                                                                % t = coefficient / standard error
 \newcommand{\lamTaxablePre}{0.7}                                                               % replicate_se.csv [spec=taxable_pre]: b, se_rep, lambda
 \newcommand{\lamSetTaxablePost}{\ensuremath{-}1.0 to \ensuremath{-}0.9; 0.2 to 0.8; 1.3 to 4.7}% lambda_profile.csv [power, taxable, post]: grid points within 1.92 of the best (mean of five implicates)
+\newcommand{\ciLoTaxablePooled}{\ensuremath{-}0.16}                                            % replicate_se.csv [spec=taxable_pooled]: lo_rep
+\newcommand{\ciHiTaxablePooled}{5.23}                                                          % replicate_se.csv [spec=taxable_pooled]: hi_rep
+\newcommand{\lamSetTaxablePooled}{\ensuremath{-}1.0 to 5.0}                                    % lambda_profile.csv [power, taxable, pooled]: grid points within 1.92 of the best (mean of five implicates)
 \newcommand{\betaTaxablePooledThesisLam}{2.320}                                                % lambda_rule.csv [outcome=taxable, sample=pooled, item=thesis]: b, se
 \newcommand{\seTaxablePooledThesisLam}{1.875}                                                  % lambda_rule.csv [outcome=taxable, sample=pooled, item=thesis]: b, se
 \newcommand{\betaRetirementPooled}{6.165}                                                      % replicate_se.csv [spec=retirement_pooled]: b, se_rep, lambda
@@ -392,6 +395,8 @@
 \newcommand{\spreadCommonPtsPost}{1.2}                                                         % strength.csv [panel=standardised, model=split, item=common, stat=spread_post]: est
 \newcommand{\effectCommonPtsPre}{8.7}                                                          % strength.csv [panel=standardised, model=split, item=common, stat=delta_pre]: est, se_rep
 \newcommand{\seEffectCommonPtsPre}{2.0}                                                        % strength.csv [panel=standardised, model=split, item=common, stat=delta_pre]: est, se_rep
+\newcommand{\effectCommonChangePts}{\ensuremath{-}9.2}                                         % strength.csv [panel=standardised, model=split, item=common, stat=delta_diff]: est, se_rep
+\newcommand{\seEffectCommonChangePts}{3.3}                                                     % strength.csv [panel=standardised, model=split, item=common, stat=delta_diff]: est, se_rep
 \newcommand{\betaPreThesisTiming}{9.467}                                                       % bridge_table.csv [profile=reteq, outcome=participation, sample=pre, rule=sum5]: b, se, lambda
 \newcommand{\sePreThesisTiming}{2.191}                                                         % bridge_table.csv [profile=reteq, outcome=participation, sample=pre, rule=sum5]: b, se, lambda
 \newcommand{\lamPreThesisTiming}{1.3}                                                          % bridge_table.csv [profile=reteq, outcome=participation, sample=pre, rule=sum5]: b, se, lambda

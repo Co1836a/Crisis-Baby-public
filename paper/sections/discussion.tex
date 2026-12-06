@@ -11,7 +11,8 @@ and excludes both equal weights ($\lambda = 0$) and weights that favour early li
 samples it makes no difference whether $\lambda$ is treated as known or as estimated.
 
 Three further results support the same reading. Self-reported risk tolerance rises with experienced
-returns (\betaRisk, standard error \seRisk). The step function, which imposes no shape on the weights,
+returns (\betaRisk, standard error \seRisk), although the coefficient is under half of their
+\mnBetaRiskTolerance. The step function, which imposes no shape on the weights,
 gives larger coefficients to recent returns than to early ones. And the power weights fit the pooled and
 pre-2008 data better than exponential or hyperbolic weights, whose log-likelihoods are lower (gaps of
 \gapExpPre{} to \gapHypPooled{} log points).
@@ -36,8 +37,8 @@ Nothing can be said about whether households weight their past differently after
 \emph{The response to experience.} With age profiles that may differ between the periods, the hypothesis
 that the coefficient is the same before and after \crisisYear{} is not rejected at any fixed $\lambda$
 ($p$ from \pEqualSlopesLowest{} to \pEqualSlopesHighest), and the sign of the estimated change depends on
-$\lambda$. The one significant fall, \betaChangeCommonProfile{} (\seChangeCommonProfile), comes from
-imposing a single age profile on both periods. The interval for the change with $\lambda$ searched, taken
+$\lambda$. A significant fall in the coefficient appears only when a single age profile is imposed on both
+periods (\betaChangeCommonProfile{} (\seChangeCommonProfile) at each period's own $\lambda$). The interval for the change with $\lambda$ searched, taken
 from the separately estimated coefficients, is \bootChangeLoOwn{} to \bootChangeHiOwn. A difference in the
 scale of the probit does not explain a fall either: the estimated error standard deviation after
 \crisisYear{} is \sigmaRatio{} of its earlier value, which works in the opposite direction.
@@ -45,8 +46,10 @@ scale of the probit does not explain a fall either: the estimated error standard
 \emph{The standardised effect.} The difference in participation between households with high and low
 experienced returns is \effectPtsPre{} points before \crisisYear{} and \effectPtsPost{} after. With
 $\lambda$ searched, the interval for the change is \bootEffectChangeLoPts{} to \bootEffectChangeHiPts{}
-points and the effect is smaller in \bootEffectSmallerPct{} per cent of draws. This is suggestive and not
-conclusive: at the conventional 95 per cent level, no change cannot be excluded.
+points and the effect is smaller in \bootEffectSmallerPct{} per cent of draws. With $\lambda$ held at the
+pooled value in both periods the change is \effectCommonChangePts{} points (\seEffectCommonChangePts), but
+that standard error rests on a $\lambda$ the post-2008 data do not determine. The evidence is suggestive and
+not conclusive: at the conventional 95 per cent level, no change cannot be excluded.
 
 \subsection{Why the Post-2008 Waves Say So Little}
 
@@ -107,8 +110,9 @@ Second, the experienced return is built from the return on the aggregate market,
 household earned or saw around it. It measures experience with error.
 
 Third, the sample starts in \firstWave. The earlier waves used by \citet{MalmendierNagel2011}, which
-contain cohorts with very different return histories, are not in it. Experienced returns differ less across
-households in my sample than in theirs, which makes every estimate less precise.
+contain cohorts with very different return histories, are not in it. Experienced returns appear to
+differ less across households in my sample than in theirs (Section~\ref{sec:data}), which would make every
+estimate less precise.
 
 Fourth, $\lambda$ is chosen on a grid, and the sets of $\lambda$ that I report are rough guides in the
 presence of survey weights and imputed data. The bootstrap intervals do not depend on that approximation.
@@ -124,7 +128,7 @@ Seventh, the timing of returns. I end each return history at the close of the ca
 survey, which is how \citet{MalmendierNagel2011} describe their measure, but I cannot verify their exact
 implementation. The choice matters for what identifies $\lambda$. Appendix~\ref{app:changes} shows the
 estimates under an alternative convention in which the history ends about a year earlier (the rows before and
-after the change of timing in Table~\ref{tab:bridge}). With that convention and the controls of the earlier specification,
+after the change of timing in Table~\ref{tab:bridge}). With that convention, and with the holding of a plan as the pension control as in those rows,
 the pre-2008 coefficient is \betaPreThesisTiming{} (\sePreThesisTiming) at $\lambda = \lamPreThesisTiming$,
 against \betaPreCalendarTiming{} (\sePreCalendarTiming) at $\lambda = \lamPreCalendarTiming$ under the
 timing used in this paper: the pre-2008 result does not depend on it. After \crisisYear{} the best-fitting
