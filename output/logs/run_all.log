@@ -3,11 +3,11 @@
        log:  C:\Research\Economic Research\On-going\Crisis Baby/output/logs/run
 > _all.log
   log type:  text
- opened on:   6 Dec 2026, 20:34:44
+ opened on:   7 Dec 2026, 15:20:24
 
 . display "Started $S_DATE $S_TIME | Stata `c(stata_version)' `c(edition_real)'
 > "
-Started  6 Dec 2026 20:34:44 | Stata 19.5 SE
+Started  7 Dec 2026 15:20:24 | Stata 19.5 SE
 
 . use_profile main
 Profile main: vintage=extract_2025usd educ=corrected deflation=single risk=corr
@@ -136,7 +136,7 @@ end of do-file
 . local cpi_base = r(mean)
 
 . save `cpi'
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000002.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000002.tmp saved as .dta
     format
 
 . 
@@ -146,32 +146,28 @@ file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000002.tmp saved as .dta
   2.     local yy = substr("`y'", 3, 2)
   3. 
 .     * --- variables that the summary extract does not carry
-.     capture use yy1 y1 x3014 x3822 x4135 x4136 x4137 x4138 x4735 x4736 x4737 
-> x4738 ///
->         using "$root/data/raw/scf/full/p`yy'i6.dta", clear
-  4.     if _rc {
-  5.         use YY1 Y1 X3014 X3822 X4135 X4136 X4137 X4138 X4735 X4736 X4737 X
-> 4738 ///
->             using "$root/data/raw/scf/full/p`yy'i6.dta", clear
-  6.         rename *, lower
-  7.     }
-  8.     tempfile full
-  9.     save `full'
- 10. 
+.     *     (scf_use, code/lib/scf.do: lower or upper case, and the 1989 identi
+> fiers xx1 and x1 of a fresh download)
+.     scf_use yy1 y1 x3014 x3822 x4135 x4136 x4137 x4138 x4735 x4736 x4737 x473
+> 8 ///
+>         using "$root/data/raw/scf/full/p`yy'i6.dta"
+  4.     tempfile full
+  5.     save `full'
+  6. 
 .     * --- summary extract
 .     use "$root/data/raw/scf/$extract_vintage/rscfp`y'.dta", clear
- 11.     capture rename *, lower
- 12.     capture rename x1 y1
- 13.     capture rename xx1 yy1
- 14.     capture confirm variable iinternet
- 15.     if _rc gen byte iinternet = .
- 16.     keep yy1 y1 wgt age married kids lf occat1 race educ edcl income netwo
+  7.     capture rename *, lower
+  8.     capture rename x1 y1
+  9.     capture rename xx1 yy1
+ 10.     capture confirm variable iinternet
+ 11.     if _rc gen byte iinternet = .
+ 12.     keep yy1 y1 wgt age married kids lf occat1 race educ edcl income netwo
 > rth liq fin ///
 >          equity stocks stmutf reteq thrift irakh dbplant iinternet
- 17.     merge 1:1 yy1 y1 using `full', assert(match) nogenerate
- 18.     gen int year = `y'
- 19.     merge m:1 year using `cpi', keep(match) nogenerate
- 20. 
+ 13.     merge 1:1 yy1 y1 using `full', assert(match) nogenerate
+ 14.     gen int year = `y'
+ 15.     merge m:1 year using `cpi', keep(match) nogenerate
+ 16. 
 .     * --- dollar amounts
 .     * d: the thesis deflator, January CPI of 2019 over January CPI of the sur
 > vey year (Shiller).
@@ -180,47 +176,47 @@ file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000002.tmp saved as .dta
 .     *    thesis deflation applies d a second time; single deflation leaves th
 > e extract as it is.
 .     local d = `cpi_base'/cpi[1]
- 21.     if      "$deflation" == "thesis" local f "`d'"
- 22.     else if "$deflation" == "single" local f "1"
- 23.     else {
- 24.         display as error "deflation must be thesis or single"
- 25.         exit 198
- 26.     }
- 27.     gen double real_income        = income   * `f'
- 28.     gen double real_networth      = networth * `f'
- 29.     gen double real_liq           = liq      * `f'
- 30.     gen double real_fin           = fin      * `f'
- 31.     gen double real_total_equity  = equity   * `f'
- 32. 
+ 17.     if      "$deflation" == "thesis" local f "`d'"
+ 18.     else if "$deflation" == "single" local f "1"
+ 19.     else {
+ 20.         display as error "deflation must be thesis or single"
+ 21.         exit 198
+ 22.     }
+ 23.     gen double real_income        = income   * `f'
+ 24.     gen double real_networth      = networth * `f'
+ 25.     gen double real_liq           = liq      * `f'
+ 26.     gen double real_fin           = fin      * `f'
+ 27.     gen double real_total_equity  = equity   * `f'
+ 28. 
 .     * --- taxable and retirement equity
 .     if "$retirement_equity" == "thesis" {
- 33.         * Thesis: stock mutual funds from the full file (X3822, nominal, t
+ 29.         * Thesis: stock mutual funds from the full file (X3822, nominal, t
 > imes d), and retirement equity
 .         * as what is left of total equity. Under single deflation the units a
 > re still mixed (extract
 .         * dollars and 2019 dollars); the reteq setting is what removes the pr
 > oblem.
 .         gen double real_taxable_equity    = stocks * `f' + x3822 * `d'
- 34.         gen double real_retirement_equity = max(real_total_equity - real_t
+ 30.         gen double real_retirement_equity = max(real_total_equity - real_t
 > axable_equity, 0)
- 35.     }
- 36.     else if "$retirement_equity" == "reteq" {
- 37.         * The Fed's own components: directly held stocks and stock mutual 
+ 31.     }
+ 32.     else if "$retirement_equity" == "reteq" {
+ 33.         * The Fed's own components: directly held stocks and stock mutual 
 > funds; equity in retirement accounts.
 .         gen double real_taxable_equity    = (stocks + stmutf) * `f'
- 38.         gen double real_retirement_equity = reteq * `f'
+ 34.         gen double real_retirement_equity = reteq * `f'
+ 35.     }
+ 36.     else {
+ 37.         display as error "retirement_equity must be thesis or reteq"
+ 38.         exit 198
  39.     }
- 40.     else {
- 41.         display as error "retirement_equity must be thesis or reteq"
- 42.         exit 198
- 43.     }
- 44.     drop cpi
- 45. 
+ 40.     drop cpi
+ 41. 
 .     if `first' == 0 append using `pooled'
- 46.     save `pooled', replace
- 47.     local first = 0
- 48. }
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000003.tmp saved as .dta
+ 42.     save `pooled', replace
+ 43.     local first = 0
+ 44. }
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000003.tmp saved as .dta
     format
 (15,715 missing values generated)
 
@@ -235,10 +231,10 @@ file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000003.tmp saved as .dta
     Not matched                             0
     Matched                            15,715  
     -----------------------------------------
-(file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000001.tmp not found)
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000001.tmp saved as .dta
+(file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000001.tmp not found)
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000004.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000004.tmp saved as .dta
     format
 (19,530 missing values generated)
 
@@ -253,9 +249,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000004.tmp saved as .dta
     Not matched                             0
     Matched                            19,530  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000005.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000005.tmp saved as .dta
     format
 (21,495 missing values generated)
 
@@ -270,9 +266,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000005.tmp saved as .dta
     Not matched                             0
     Matched                            21,495  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000006.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000006.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -286,9 +282,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000006.tmp saved as .dta
     Not matched                             0
     Matched                            21,525  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000007.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000007.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -302,9 +298,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000007.tmp saved as .dta
     Not matched                             0
     Matched                            22,210  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000008.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000008.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -318,9 +314,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000008.tmp saved as .dta
     Not matched                             0
     Matched                            22,595  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000009.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000009.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -334,9 +330,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000009.tmp saved as .dta
     Not matched                             0
     Matched                            22,085  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_00000a.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_00000a.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -350,9 +346,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_00000a.tmp saved as .dta
     Not matched                             0
     Matched                            32,410  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_00000b.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_00000b.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -366,9 +362,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_00000b.tmp saved as .dta
     Not matched                             0
     Matched                            30,075  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_00000c.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_00000c.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -382,9 +378,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_00000c.tmp saved as .dta
     Not matched                             0
     Matched                            31,240  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_00000d.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_00000d.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -398,7 +394,7 @@ file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_00000d.tmp saved as .dta
     Not matched                             0
     Matched                            28,885  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000001.tmp saved as .dta
     format
 
 . sort year y1
@@ -881,9 +877,9 @@ end of do-file
   5.     foreach y of local waves {
   6.         local yy = substr("`y'", 3, 2)
   7.         quietly {
-  8.             use yy1 y1 x3014 x3822 x4135 x4136 x4137 x4138 x4735 x4736 x47
-> 37 x4738 ///
->                 using "$root/data/raw/scf/full/p`yy'i6.dta", clear
+  8.             scf_use yy1 y1 x3014 x3822 x4135 x4136 x4137 x4138 x4735 x4736
+>  x4737 x4738 ///
+>                 using "$root/data/raw/scf/full/p`yy'i6.dta"
   9.             save `full', replace
  10.             use yy1 y1 lf occat1 income networth liq fin equity stocks stm
 > utf reteq thrift irakh dbplant ///
@@ -922,11 +918,11 @@ end of do-file
   7.     local first = 0
   8. }
 (2,785 observations deleted)
-(file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000001.tmp not found)
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000001.tmp saved as .dta
+(file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000001.tmp not found)
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000001.tmp saved as .dta
     format
 (2,670 observations deleted)
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000001.tmp saved as .dta
     format
 
 . gen byte implicate = mod(y1, 10)
@@ -1143,6 +1139,72 @@ RUBIN TEST: PASS
 . 
 end of do-file
 
+. display _newline "=== tests/stata/test_scf_use ==="
+
+=== tests/stata/test_scf_use ===
+
+. do "$root/tests/stata/test_scf_use.do"
+
+. * scf_use (code/lib/scf.do) reads the same variables from files that spell th
+> em in lower case, in upper case, and
+. * with the 1989 identifiers xx1 and x1. Run by run_all.do after the libraries
+>  are loaded.
+. set varabbrev off
+
+. tempfile lower upper old1989 old1989_upper
+
+. clear
+
+. set obs 3
+Number of observations (_N) was 0, now 3.
+
+. gen int yy1 = _n
+
+. gen int y1 = 10*_n + 1
+
+. gen double x3014 = _n + 0.5
+
+. save `lower'
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000001.tmp saved as .dta
+    format
+
+. rename *, upper
+
+. save `upper'
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000002.tmp saved as .dta
+    format
+
+. use `lower', clear
+
+. rename (yy1 y1) (xx1 x1)
+
+. save `old1989'
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000003.tmp saved as .dta
+    format
+
+. rename *, upper
+
+. save `old1989_upper'
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000004.tmp saved as .dta
+    format
+
+. foreach f in lower upper old1989 old1989_upper {
+  2.     scf_use yy1 y1 x3014 using "``f''"
+  3.     confirm variable yy1 y1 x3014
+  4.     assert c(k) == 3 & _N == 3
+  5.     assert yy1 == _n & y1 == 10*_n + 1 & x3014 == _n + 0.5
+  6. }
+
+. capture scf_use yy1 y1 x9999 using "`lower'"
+
+. assert _rc == 111
+
+. display as result "scf_use: lower, upper and 1989 spellings read alike"
+scf_use: lower, upper and 1989 spellings read alike
+
+. 
+end of do-file
+
 . if "$check_gate0" == "1" {
 .     local ++step
 .     display _newline "=== tests/stata/test_gate0 ==="
@@ -1283,7 +1345,7 @@ end of do-file
 . local cpi_base = r(mean)
 
 . save `cpi'
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000002.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000002.tmp saved as .dta
     format
 
 . 
@@ -1293,32 +1355,28 @@ file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000002.tmp saved as .dta
   2.     local yy = substr("`y'", 3, 2)
   3. 
 .     * --- variables that the summary extract does not carry
-.     capture use yy1 y1 x3014 x3822 x4135 x4136 x4137 x4138 x4735 x4736 x4737 
-> x4738 ///
->         using "$root/data/raw/scf/full/p`yy'i6.dta", clear
-  4.     if _rc {
-  5.         use YY1 Y1 X3014 X3822 X4135 X4136 X4137 X4138 X4735 X4736 X4737 X
-> 4738 ///
->             using "$root/data/raw/scf/full/p`yy'i6.dta", clear
-  6.         rename *, lower
-  7.     }
-  8.     tempfile full
-  9.     save `full'
- 10. 
+.     *     (scf_use, code/lib/scf.do: lower or upper case, and the 1989 identi
+> fiers xx1 and x1 of a fresh download)
+.     scf_use yy1 y1 x3014 x3822 x4135 x4136 x4137 x4138 x4735 x4736 x4737 x473
+> 8 ///
+>         using "$root/data/raw/scf/full/p`yy'i6.dta"
+  4.     tempfile full
+  5.     save `full'
+  6. 
 .     * --- summary extract
 .     use "$root/data/raw/scf/$extract_vintage/rscfp`y'.dta", clear
- 11.     capture rename *, lower
- 12.     capture rename x1 y1
- 13.     capture rename xx1 yy1
- 14.     capture confirm variable iinternet
- 15.     if _rc gen byte iinternet = .
- 16.     keep yy1 y1 wgt age married kids lf occat1 race educ edcl income netwo
+  7.     capture rename *, lower
+  8.     capture rename x1 y1
+  9.     capture rename xx1 yy1
+ 10.     capture confirm variable iinternet
+ 11.     if _rc gen byte iinternet = .
+ 12.     keep yy1 y1 wgt age married kids lf occat1 race educ edcl income netwo
 > rth liq fin ///
 >          equity stocks stmutf reteq thrift irakh dbplant iinternet
- 17.     merge 1:1 yy1 y1 using `full', assert(match) nogenerate
- 18.     gen int year = `y'
- 19.     merge m:1 year using `cpi', keep(match) nogenerate
- 20. 
+ 13.     merge 1:1 yy1 y1 using `full', assert(match) nogenerate
+ 14.     gen int year = `y'
+ 15.     merge m:1 year using `cpi', keep(match) nogenerate
+ 16. 
 .     * --- dollar amounts
 .     * d: the thesis deflator, January CPI of 2019 over January CPI of the sur
 > vey year (Shiller).
@@ -1327,47 +1385,47 @@ file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000002.tmp saved as .dta
 .     *    thesis deflation applies d a second time; single deflation leaves th
 > e extract as it is.
 .     local d = `cpi_base'/cpi[1]
- 21.     if      "$deflation" == "thesis" local f "`d'"
- 22.     else if "$deflation" == "single" local f "1"
- 23.     else {
- 24.         display as error "deflation must be thesis or single"
- 25.         exit 198
- 26.     }
- 27.     gen double real_income        = income   * `f'
- 28.     gen double real_networth      = networth * `f'
- 29.     gen double real_liq           = liq      * `f'
- 30.     gen double real_fin           = fin      * `f'
- 31.     gen double real_total_equity  = equity   * `f'
- 32. 
+ 17.     if      "$deflation" == "thesis" local f "`d'"
+ 18.     else if "$deflation" == "single" local f "1"
+ 19.     else {
+ 20.         display as error "deflation must be thesis or single"
+ 21.         exit 198
+ 22.     }
+ 23.     gen double real_income        = income   * `f'
+ 24.     gen double real_networth      = networth * `f'
+ 25.     gen double real_liq           = liq      * `f'
+ 26.     gen double real_fin           = fin      * `f'
+ 27.     gen double real_total_equity  = equity   * `f'
+ 28. 
 .     * --- taxable and retirement equity
 .     if "$retirement_equity" == "thesis" {
- 33.         * Thesis: stock mutual funds from the full file (X3822, nominal, t
+ 29.         * Thesis: stock mutual funds from the full file (X3822, nominal, t
 > imes d), and retirement equity
 .         * as what is left of total equity. Under single deflation the units a
 > re still mixed (extract
 .         * dollars and 2019 dollars); the reteq setting is what removes the pr
 > oblem.
 .         gen double real_taxable_equity    = stocks * `f' + x3822 * `d'
- 34.         gen double real_retirement_equity = max(real_total_equity - real_t
+ 30.         gen double real_retirement_equity = max(real_total_equity - real_t
 > axable_equity, 0)
- 35.     }
- 36.     else if "$retirement_equity" == "reteq" {
- 37.         * The Fed's own components: directly held stocks and stock mutual 
+ 31.     }
+ 32.     else if "$retirement_equity" == "reteq" {
+ 33.         * The Fed's own components: directly held stocks and stock mutual 
 > funds; equity in retirement accounts.
 .         gen double real_taxable_equity    = (stocks + stmutf) * `f'
- 38.         gen double real_retirement_equity = reteq * `f'
+ 34.         gen double real_retirement_equity = reteq * `f'
+ 35.     }
+ 36.     else {
+ 37.         display as error "retirement_equity must be thesis or reteq"
+ 38.         exit 198
  39.     }
- 40.     else {
- 41.         display as error "retirement_equity must be thesis or reteq"
- 42.         exit 198
- 43.     }
- 44.     drop cpi
- 45. 
+ 40.     drop cpi
+ 41. 
 .     if `first' == 0 append using `pooled'
- 46.     save `pooled', replace
- 47.     local first = 0
- 48. }
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000003.tmp saved as .dta
+ 42.     save `pooled', replace
+ 43.     local first = 0
+ 44. }
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000003.tmp saved as .dta
     format
 (15,715 missing values generated)
 
@@ -1382,10 +1440,10 @@ file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000003.tmp saved as .dta
     Not matched                             0
     Matched                            15,715  
     -----------------------------------------
-(file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000001.tmp not found)
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000001.tmp saved as .dta
+(file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000001.tmp not found)
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000004.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000004.tmp saved as .dta
     format
 (19,530 missing values generated)
 
@@ -1400,9 +1458,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000004.tmp saved as .dta
     Not matched                             0
     Matched                            19,530  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000005.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000005.tmp saved as .dta
     format
 (21,495 missing values generated)
 
@@ -1417,9 +1475,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000005.tmp saved as .dta
     Not matched                             0
     Matched                            21,495  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000006.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000006.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -1433,9 +1491,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000006.tmp saved as .dta
     Not matched                             0
     Matched                            21,525  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000007.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000007.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -1449,9 +1507,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000007.tmp saved as .dta
     Not matched                             0
     Matched                            22,210  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000008.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000008.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -1465,9 +1523,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000008.tmp saved as .dta
     Not matched                             0
     Matched                            22,595  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000009.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000009.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -1481,9 +1539,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000009.tmp saved as .dta
     Not matched                             0
     Matched                            22,085  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_00000a.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_00000a.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -1497,9 +1555,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_00000a.tmp saved as .dta
     Not matched                             0
     Matched                            32,410  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_00000b.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_00000b.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -1513,9 +1571,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_00000b.tmp saved as .dta
     Not matched                             0
     Matched                            30,075  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_00000c.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_00000c.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -1529,9 +1587,9 @@ file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_00000c.tmp saved as .dta
     Not matched                             0
     Matched                            31,240  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000001.tmp saved as .dta
     format
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_00000d.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_00000d.tmp saved as .dta
     format
 
     Result                      Number of obs
@@ -1545,7 +1603,7 @@ file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_00000d.tmp saved as .dta
     Not matched                             0
     Matched                            28,885  
     -----------------------------------------
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000001.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000001.tmp saved as .dta
     format
 
 . sort year y1
@@ -2232,13 +2290,13 @@ Sealed: wave 2025 is in the 2022/2025 holdout and holdout_open is off (config/c
 . tempfile rehearsal ages
 
 . holdout_sealed_part "2019" "$holdout_vintage" "`rehearsal'"
-Sealed part written: C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000001.tmp
+Sealed part written: C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000001.tmp
 
 . use yy1 y1 age using "$root/data/raw/scf/$holdout_vintage/rscfp2019.dta", cle
 > ar
 
 . save `ages'
-file C:\Users\chb26\AppData\Local\Temp\ST_8764_thqi_000002.tmp saved as .dta
+file C:\Users\chb26\AppData\Local\Temp\ST_3c68_t2qs_000002.tmp saved as .dta
     format
 
 . use "`rehearsal'", clear
@@ -2278,19 +2336,19 @@ SEAL TEST: PASS
 end of do-file
 
 . timer list
-   1:      0.25 /        1 =       0.2530
-   2:      3.35 /        1 =       3.3550
-   3:      1.75 /        1 =       1.7500
-   4:      0.22 /        1 =       0.2210
-   5:     43.79 /        1 =      43.7870
+   1:      0.38 /        1 =       0.3820
+   2:      8.57 /        1 =       8.5690
+   3:      2.01 /        1 =       2.0080
+   4:      0.23 /        1 =       0.2250
+   5:     47.59 /        1 =      47.5850
 
 . display "Finished $S_DATE $S_TIME"
-Finished  6 Dec 2026 20:35:33
+Finished  7 Dec 2026 15:21:24
 
 . log close master
       name:  master
        log:  C:\Research\Economic Research\On-going\Crisis Baby/output/logs/run
 > _all.log
   log type:  text
- closed on:   6 Dec 2026, 20:35:33
+ closed on:   7 Dec 2026, 15:21:24
 -------------------------------------------------------------------------------
