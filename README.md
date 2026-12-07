@@ -136,7 +136,7 @@ Storage: about 4.4 GB for the raw files and 1.3 GB for the derived files.
 | output and paper | 1 minute | |
 
 The package was last run in full on 6 December 2026 on a Windows laptop with an Intel Core Ultra 9 285H processor
-and **[RAM: to fill]** of memory. Finished replicate fits and bootstrap draws are filed under a tag of the
+and 32 GB of memory. Finished replicate fits and bootstrap draws are filed under a tag of the
 specification (`spec_tag` in `code/lib/config.py`), so they are never mixed with results of another specification.
 
 ## Description of programs and code
